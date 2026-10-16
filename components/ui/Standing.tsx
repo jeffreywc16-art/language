@@ -26,6 +26,13 @@ export function StandingProvider({
   children: React.ReactNode;
 }) {
   const [tier, setTier] = useState<Tier>(initial.tier);
+  // When the server's answer changes (Jack flips "Try basic mode", or tops up),
+  // follow it; a turn reporting a tier in between still updates it via saw().
+  const [from, setFrom] = useState<Tier>(initial.tier);
+  if (from !== initial.tier) {
+    setFrom(initial.tier);
+    setTier(initial.tier);
+  }
   const saw = useCallback((t: Tier) => setTier(t), []);
   const value = useMemo(
     () => ({ tier, balanceMicros: initial.balanceMicros, isAdmin: initial.isAdmin, saw }),

@@ -179,10 +179,10 @@ export default function Cards({
               <button
                 type="button"
                 onClick={s.skip}
-                disabled={s.step !== 'listening' && s.step !== 'echo'}
+                disabled={!['call', 'listening', 'answer', 'echo'].includes(s.step)}
                 className="h-14 flex-1 rounded-full bg-card text-lg shadow-sm disabled:opacity-40"
               >
-                {s.step === 'echo' ? 'Next' : 'Tell me'}
+                {s.step === 'echo' || s.step === 'answer' ? 'Next' : 'Tell me'}
               </button>
             </>
           )}

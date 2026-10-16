@@ -69,6 +69,13 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
   const sit = useRef<Sitting | null>(null);
   const run = useRef(0);
   const skip = useRef<AbortController | null>(null);
+  /**
+   * What the button asked for, whenever it was pressed (Jack, 2026-10-16: it
+   * only worked while the mic was open, so a press during speech was lost).
+   * "Tell me" while the cue plays or the mic waits; "Next" from the answer on.
+   */
+  const want = useRef<'tell' | 'next' | null>(null);
+  const asking = useRef(true);
   /** The card on screen, so a late check never lands on the next one. */
   const showing = useRef<string | null>(null);
   /** One mic for the whole sitting (components/audio/mic.ts says why). */
@@ -134,6 +141,8 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
       setCard(c);
       setSaid('');
       setGotIt(null);
+      want.current = null;
+      asking.current = true;
 
       setStep('call');
       speaker.prefetch(c.phrase, lang);
@@ -143,14 +152,19 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
       setStep('listening');
       setThinking(true);
       skip.current = new AbortController();
-      const clip = await mic
-        .current!.listen({
-          signal: skip.current.signal,
-          onLevel: setSpeaking,
-          onSpeech: () => setThinking(false),
-          noSpeechMs: thinkingMs,
-        })
-        .catch(() => null);
+      // "Tell me" during the cue skips the listening altogether.
+      const clip =
+        want.current === 'tell'
+          ? null
+          : await mic
+              .current!.listen({
+                signal: skip.current.signal,
+                onLevel: setSpeaking,
+                onSpeech: () => setThinking(false),
+                noSpeechMs: thinkingMs,
+              })
+              .catch(() => null);
+      asking.current = false;
       setThinking(false);
       setSpeaking(false);
       if (!live()) return;
@@ -183,7 +197,7 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
 
       // Say it back as often as they like; the phrase answers each time.
       setStep('echo');
-      for (let i = 0; i < MAX_ECHOES && live(); i++) {
+      for (let i = 0; i < MAX_ECHOES && live() && want.current !== 'next'; i++) {
         skip.current = new AbortController();
         const again = await mic
           .current!.listen({
@@ -193,7 +207,7 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
           })
           .catch(() => null);
         setSpeaking(false);
-        if (!again || !live()) break;
+        if (!again || !live() || want.current === 'next') break;
         await speaker.sayInTurn(`card|${c.id}`, c.phrase, lang);
       }
       if (!live()) return;
@@ -256,6 +270,10 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
     resume,
     pause,
     /** "Tell me" while thinking, "Next" while repeating. */
-    skip: () => skip.current?.abort(),
+    skip: () => {
+      want.current = asking.current ? 'tell' : 'next';
+      skip.current?.abort();
+      speaker.stop();
+    },
   };
 }
