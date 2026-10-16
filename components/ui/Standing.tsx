@@ -12,6 +12,8 @@ type Standing = {
   tier: Tier;
   balanceMicros: number;
   isAdmin: boolean;
+  /** Basic by choice (the owner's "Try basic mode"), not because credit ran out. */
+  forced: boolean;
   /** Called with the tier a response came back on. */
   saw: (tier: Tier) => void;
 };
@@ -22,7 +24,7 @@ export function StandingProvider({
   initial,
   children,
 }: {
-  initial: { tier: Tier; balanceMicros: number; isAdmin: boolean };
+  initial: { tier: Tier; balanceMicros: number; isAdmin: boolean; forced: boolean };
   children: React.ReactNode;
 }) {
   const [tier, setTier] = useState<Tier>(initial.tier);
@@ -35,8 +37,14 @@ export function StandingProvider({
   }
   const saw = useCallback((t: Tier) => setTier(t), []);
   const value = useMemo(
-    () => ({ tier, balanceMicros: initial.balanceMicros, isAdmin: initial.isAdmin, saw }),
-    [tier, initial.balanceMicros, initial.isAdmin, saw],
+    () => ({
+      tier,
+      balanceMicros: initial.balanceMicros,
+      isAdmin: initial.isAdmin,
+      forced: initial.forced,
+      saw,
+    }),
+    [tier, initial.balanceMicros, initial.isAdmin, initial.forced, saw],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

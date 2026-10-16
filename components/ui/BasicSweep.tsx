@@ -9,6 +9,9 @@ import { useStanding } from '@/components/ui/Standing';
 // whole screen"), then leaves a small "basic" mark that taps through to the
 // credit page. It plays once a day per device (localStorage), and again
 // whenever the tier changes mid-session. Reduced motion skips the wash.
+// When credit has actually run out (not the owner trying basic mode), a card
+// follows the wash with the choice: top up, or keep going in basic (Jack,
+// 2026-10-16).
 
 const SEEN = 'blethery-basic-swept';
 const today = () => new Date().toDateString();
@@ -27,8 +30,9 @@ function markSeen() {
 }
 
 export function BasicSweep() {
-  const { tier } = useStanding();
+  const { tier, forced } = useStanding();
   const [sweeping, setSweeping] = useState(false);
+  const [telling, setTelling] = useState(false);
   const was = useRef(tier);
 
   useEffect(() => {
@@ -36,22 +40,76 @@ export function BasicSweep() {
     was.current = tier;
     if (tier !== 'basic') return;
     if (!changed && seenToday()) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return markSeen();
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Start on the next frame, so the wash begins after the screen has painted.
     // It counts as seen only once it actually starts (a cancelled run doesn't).
     const raf = requestAnimationFrame(() => {
       markSeen();
-      setSweeping(true);
+      if (!still) setSweeping(true);
+      else if (!forced) setTelling(true);
     });
-    const t = setTimeout(() => setSweeping(false), 1900);
+    const t = still
+      ? undefined
+      : setTimeout(() => {
+          setSweeping(false);
+          if (!forced) setTelling(true);
+        }, 1900);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(t);
     };
-  }, [tier]);
+  }, [tier, forced]);
 
-  if (!sweeping) return null;
-  return <div aria-hidden className="basic-sweep pointer-events-none fixed inset-0 z-50" />;
+  return (
+    <>
+      {sweeping && (
+        <div aria-hidden className="basic-sweep pointer-events-none fixed inset-0 z-50" />
+      )}
+      {telling && tier === 'basic' && <OutOfCredit onClose={() => setTelling(false)} />}
+    </>
+  );
+}
+
+/** Credit has run out: top up, or carry on in basic mode. */
+function OutOfCredit({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+  const close = () => ref.current?.close();
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-labelledby="out-of-credit"
+      className="m-auto w-[calc(100%-32px)] max-w-sm rounded-3xl border border-line bg-card p-6 text-ink shadow-lift backdrop:bg-black/40"
+    >
+      <h2 id="out-of-credit" className="text-xl font-semibold">
+        Your credit has run out
+      </h2>
+      <p className="mt-2 text-ink-soft">
+        You can keep talking for free in basic mode, with simpler voices and a daily limit. Top
+        up to get the full voices back.
+      </p>
+      <div className="mt-6 flex flex-col gap-3">
+        <Link
+          href="/credit"
+          onClick={close}
+          className="flex h-12 items-center justify-center rounded-full bg-accent font-medium text-accent-ink"
+        >
+          Top up
+        </Link>
+        <button
+          type="button"
+          onClick={close}
+          className="h-12 rounded-full border border-line font-medium"
+        >
+          Keep going in basic
+        </button>
+      </div>
+    </dialog>
+  );
 }
 
 /** The small mark that stays in headers while in basic mode. */

@@ -18,7 +18,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const standing = await tierOf(user, 'other');
   const tier = standing.tier === 'resting' ? 'basic' : standing.tier;
   return (
-    <StandingProvider initial={{ tier, balanceMicros: user.balanceMicros, isAdmin: user.isAdmin }}>
+    <StandingProvider
+      initial={{
+        tier,
+        balanceMicros: user.balanceMicros,
+        isAdmin: user.isAdmin,
+        forced: !!user.prefs.forceBasic,
+      }}
+    >
       <BasicSweep />
       {children}
     </StandingProvider>
