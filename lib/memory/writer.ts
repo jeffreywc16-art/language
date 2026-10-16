@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, lt, or } from 'drizzle-orm';
 import { generateText } from 'ai';
 import { db } from '@/lib/db';
 import { conversations, turns, users } from '@/lib/db/schema';
@@ -150,5 +150,5 @@ async function fold(user: User, include?: string) {
     await db
       .update(conversations)
       .set({ memorizedAt: startedAt })
-      .where(and(eq(conversations.id, c.id), gt(sql`${startedAt}`, conversations.lastTurnAt)));
+      .where(and(eq(conversations.id, c.id), lt(conversations.lastTurnAt, startedAt)));
 }
