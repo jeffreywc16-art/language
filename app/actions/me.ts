@@ -6,7 +6,8 @@ import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { action } from '@/lib/auth/wrap';
 import { badRequest } from '@/lib/http';
-import { isPartner, isTranscriber } from '@/lib/ai/catalog';
+import { isPartner, transcribersFor } from '@/lib/ai/catalog';
+import { learningOf } from '@/lib/people/learning';
 import { languageOf, isLanguage } from '@/lib/languages';
 import { THINKING_TIMES, type Prefs } from '@/lib/ai/prefs';
 import type { Learning } from '@/lib/people/learning';
@@ -64,7 +65,9 @@ export const updateMemory = action(async (user, memory: string) => {
 export const updatePrefs = action(async (user, patch: Prefs) => {
   const clean: Prefs = {};
   if (patch.transcriber !== undefined) {
-    if (!isTranscriber(patch.transcriber)) throw badRequest('Unknown transcriber');
+    const codes = [user.homeLanguage, ...(await learningOf(user.id)).map((l) => l.code)];
+    if (!transcribersFor(codes).some((t) => t.id === patch.transcriber))
+      throw badRequest('That transcriber doesn’t handle one of your languages');
     clean.transcriber = patch.transcriber;
   }
   if (patch.partner !== undefined) {

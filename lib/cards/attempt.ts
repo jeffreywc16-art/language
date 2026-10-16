@@ -22,7 +22,7 @@ export async function checkAnswer(user: User, cardId: string, audio: Blob) {
   const mime = audio.type || 'audio/wav';
   const t0 = Date.now();
   const { text, by } = await hearWithBackup(bill, stack.checker, stack.checkerBackup, bytes, mime, {
-    hints: [lang.hint],
+    languages: [lang.code],
     expect: lang,
     terms: await phrasesOf(user.id, card.language),
     job: 'check',

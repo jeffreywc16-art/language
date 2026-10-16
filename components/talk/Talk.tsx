@@ -59,7 +59,10 @@ export default function Talk({
     speaker.onTier = saw;
     return speaker.subscribe((_on, key) => setSpeaking(key));
   }, [saw]);
-  useEffect(() => end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [lines]);
+  // Braces matter: scrollIntoView now returns a promise, which React would take for a cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [lines]);
 
   // A clip kept from a turn that failed earlier comes back with a retry.
   useEffect(() => {

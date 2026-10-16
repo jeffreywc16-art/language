@@ -4,7 +4,7 @@ import { generateText, Output } from 'ai';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { cards, conversations, turns } from '@/lib/db/schema';
-import { gateway } from '@/lib/ai/gateway';
+import { gateway, quick } from '@/lib/ai/gateway';
 import { gatewayCost, metered } from '@/lib/money/meter';
 import type { Bill } from '@/lib/money/math';
 import type { Stack } from '@/lib/ai/stacks';
@@ -128,7 +128,7 @@ export async function writeCards(
         prompt,
         output: Output.object({ schema: batchSchema }),
         maxOutputTokens: 8000,
-        providerOptions: { openai: { reasoningEffort: 'low' } },
+        providerOptions: quick(model),
         abortSignal: AbortSignal.timeout(200_000),
       });
       return {

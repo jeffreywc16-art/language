@@ -26,5 +26,16 @@ export const PARTNERS: Option[] = [
 /** Premium voices cost about this per minute of the friend speaking. */
 export const VOICE_PER_MINUTE = { cartesia: 0.035, elevenlabs: 0.15, gateway: 0.015 } as const;
 
+/**
+ * Transcribers that failed a language's check (tests/live) and so aren't
+ * offered to anyone who speaks it. Speechmatics writes Mandarin in traditional
+ * characters (2026-10-15).
+ */
+const NOT_FOR: Record<string, string[]> = { speechmatics: ['zh-Hans'] };
+
+/** The transcribers that passed every one of these languages. */
+export const transcribersFor = (codes: string[]) =>
+  TRANSCRIBERS.filter((t) => !codes.some((c) => NOT_FOR[t.id]?.includes(c)));
+
 export const isTranscriber = (id: unknown) => TRANSCRIBERS.some((t) => t.id === id);
 export const isPartner = (id: unknown) => PARTNERS.some((p) => p.id === id);

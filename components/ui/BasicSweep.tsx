@@ -36,10 +36,13 @@ export function BasicSweep() {
     was.current = tier;
     if (tier !== 'basic') return;
     if (!changed && seenToday()) return;
-    markSeen();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return markSeen();
     // Start on the next frame, so the wash begins after the screen has painted.
-    const raf = requestAnimationFrame(() => setSweeping(true));
+    // It counts as seen only once it actually starts (a cancelled run doesn't).
+    const raf = requestAnimationFrame(() => {
+      markSeen();
+      setSweeping(true);
+    });
     const t = setTimeout(() => setSweeping(false), 1900);
     return () => {
       cancelAnimationFrame(raf);

@@ -1,6 +1,6 @@
 import { route } from '@/lib/auth/wrap';
 import { badRequest } from '@/lib/http';
-import { hintsFor, isLanguage } from '@/lib/languages';
+import { isLanguage } from '@/lib/languages';
 import { breathOf, learningOf } from '@/lib/people/learning';
 import { billFor } from '@/lib/money/tier';
 import { hearWithBackup } from '@/lib/speech/stt';
@@ -32,7 +32,7 @@ export const POST = route(async (req, { user }) => {
       new Uint8Array(await audio.arrayBuffer()),
       audio.type || 'audio/wav',
       {
-        hints: hintsFor(breathOf(user, learning)),
+        languages: breathOf(user, learning),
       },
     );
     want = heard.text.trim().slice(0, 300);

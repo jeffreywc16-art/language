@@ -3,7 +3,7 @@ import { and, asc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
 import { generateText } from 'ai';
 import { db } from '@/lib/db';
 import { conversations, turns, users } from '@/lib/db/schema';
-import { gateway } from '@/lib/ai/gateway';
+import { gateway, quick } from '@/lib/ai/gateway';
 import { gatewayCost, metered } from '@/lib/money/meter';
 import { billFor } from '@/lib/money/tier';
 import { RESUME_MS } from '@/lib/talk/conversations';
@@ -128,7 +128,7 @@ async function fold(user: User, include?: string) {
         model: gw(stack.memoryWriter),
         prompt: memoryPrompt(user.callName || 'them', user.memory, talks),
         maxOutputTokens: 3000,
-        providerOptions: { openai: { reasoningEffort: 'low' } },
+        providerOptions: quick(stack.memoryWriter),
         abortSignal: AbortSignal.timeout(120_000),
       });
       return {

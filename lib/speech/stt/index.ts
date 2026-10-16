@@ -4,7 +4,7 @@ import { gateway } from '@/lib/ai/gateway';
 import { wavSeconds } from '@/lib/ai/prices';
 import { gatewayCost, metered } from '@/lib/money/meter';
 import type { Bill } from '@/lib/money/math';
-import type { Language } from '@/lib/languages';
+import { hintsFor, type Language } from '@/lib/languages';
 import { DEADLINE_MS } from '@/lib/speech/http';
 import { DIRECT } from '@/lib/speech/stt/direct';
 
@@ -13,8 +13,11 @@ import { DIRECT } from '@/lib/speech/stt/direct';
 // provider accepts.
 
 export type HearOpts = {
-  /** Languages they might use in one breath (home + targets), as hints. */
-  hints: string[];
+  /**
+   * Language codes they might use in one breath (home + targets). Each
+   * provider gets them in its own names (Speechmatics says "cmn" for Mandarin).
+   */
+  languages: string[];
   /**
    * Pins the language when it is known (a card answer): left to guess,
    * transcribers heard short accented French as English, Portuguese or
@@ -33,7 +36,7 @@ export async function hear(
   mime: string,
   opts: HearOpts,
 ): Promise<string> {
-  const { expect, terms, hints, job = 'transcribe' } = opts;
+  const { expect, terms, languages, job = 'transcribe' } = opts;
   const units = { audioSeconds: wavSeconds(audio.length) };
   return metered(bill, job, transcriber, async () => {
     if (transcriber.startsWith('gateway:')) {
@@ -59,7 +62,10 @@ export async function hear(
     const run = DIRECT[transcriber];
     if (!run) throw new Error(`Unknown transcriber ${transcriber}`);
     const pin = expect ? (expect.providerHints?.[transcriber] ?? expect.hint) : undefined;
-    return { value: await run(audio, mime, { hints, pin, terms }), units };
+    return {
+      value: await run(audio, mime, { hints: hintsFor(languages, transcriber), pin, terms }),
+      units,
+    };
   });
 }
 

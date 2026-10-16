@@ -6,7 +6,7 @@ import {
   isPartner,
   isTranscriber,
   PARTNERS,
-  TRANSCRIBERS,
+  transcribersFor,
   VOICE_PER_MINUTE,
 } from '@/lib/ai/catalog';
 import { DEFAULT_THINKING_MS, THINKING_TIMES } from '@/lib/ai/prefs';
@@ -52,11 +52,13 @@ export default async function SettingsPage() {
           current={
             isTranscriber(prefs.transcriber) ? prefs.transcriber! : config.defaultTranscriber
           }
-          options={TRANSCRIBERS.map((t) => ({
-            value: t.id,
-            label: t.label,
-            detail: price(t.perMinute),
-          }))}
+          options={transcribersFor([user.homeLanguage, ...learning.map((l) => l.code)]).map(
+            (t) => ({
+              value: t.id,
+              label: t.label,
+              detail: price(t.perMinute),
+            }),
+          )}
         />
       </Section>
 

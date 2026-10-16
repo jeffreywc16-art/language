@@ -31,3 +31,18 @@ export function looksLike(text: string, lang: Language): boolean {
   const mine = score(lang.code);
   return mine > 0 && Object.keys(STOP).every((c) => c === lang.code || score(c) <= mine);
 }
+
+/**
+ * The same question asked of a cheap model, for Latin-script text where common
+ * words can't decide it (a short card like "¿Puedes repetir?" has none). Test
+ * use only.
+ */
+export async function judgedAs(
+  text: string,
+  ask: (prompt: string) => Promise<string>,
+): Promise<string> {
+  const answer = await ask(
+    `Which language is this written in? Reply with only its ISO 639-1 code (for Portuguese, pt).\n\n${text}`,
+  );
+  return answer.trim().toLowerCase().slice(0, 2);
+}

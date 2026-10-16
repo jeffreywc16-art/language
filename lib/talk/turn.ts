@@ -4,7 +4,6 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { turns } from '@/lib/db/schema';
 import { languageOf } from '@/lib/languages';
-import { hintsFor } from '@/lib/languages';
 import { recordingPath, writeBlob } from '@/lib/blob';
 import { gatewayCost, metered } from '@/lib/money/meter';
 import { billFor } from '@/lib/money/tier';
@@ -12,6 +11,7 @@ import { hearWithBackup } from '@/lib/speech/stt';
 import { breathOf, learningOf, personFor } from '@/lib/people/learning';
 import { partnerStream, type TurnOut } from '@/lib/talk/partner';
 import { toSegments } from '@/lib/talk/segments';
+import { words } from '@/lib/cards/match';
 import {
   historyMessages,
   OPENER,
@@ -60,7 +60,7 @@ export async function runTurn(
         bytes,
         audio.type || 'audio/wav',
         {
-          hints: hintsFor(breathOf(user, learning)),
+          languages: breathOf(user, learning),
         },
       );
       heard = h.text;
@@ -127,6 +127,9 @@ export async function runTurn(
     });
   }
 
+  // A "recast" that only changes punctuation or apostrophes isn't one (gpt-oss
+  // does this); showing their own line twice would read as a correction.
+  if (words(out.recast).join(' ') === words(heard).join(' ')) out.recast = '';
   send({ t: 'recast', text: audio ? out.recast : '' });
   const reply = toSegments(out.reply, out.replyWords);
   const recast = audio && out.recast ? toSegments(out.recast, out.recastWords) : null;

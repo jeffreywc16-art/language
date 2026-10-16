@@ -18,3 +18,12 @@ export async function gateway() {
   if (!apiKey) throw new Error('No AI Gateway credentials (AI_GATEWAY_API_KEY or Vercel OIDC).');
   return createGateway({ apiKey });
 }
+
+/**
+ * Keeps reasoning models quick: gpt-oss reasons by default, and a friend
+ * answering in one breath needs little. Only for OpenAI's models: passed to
+ * Claude through the gateway, the same option switched on extended thinking
+ * (4,752 thinking tokens and 37 s for a one-line reply, 2026-10-15).
+ */
+export const quick = (model: string): Record<string, { reasoningEffort: string }> =>
+  model.startsWith('openai/') ? { openai: { reasoningEffort: 'low' } } : {};

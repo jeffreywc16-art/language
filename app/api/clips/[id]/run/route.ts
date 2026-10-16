@@ -29,7 +29,7 @@ export const POST = route<{ id: string }>(
     let result: Result;
     try {
       const text = await hear(bill, transcriber!, bytes, clip.mime, {
-        hints: LANGUAGES.map((l) => l.hint),
+        languages: LANGUAGES.map((l) => l.code),
         job: 'bakeoff',
       });
       result = { text, ms: Date.now() - t0 };

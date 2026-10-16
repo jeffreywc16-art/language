@@ -1,7 +1,7 @@
 import 'server-only';
 import { Output, streamText, type ModelMessage } from 'ai';
 import { z } from 'zod';
-import { gateway } from '@/lib/ai/gateway';
+import { gateway, quick } from '@/lib/ai/gateway';
 import type { Language } from '@/lib/languages';
 
 // The partner: a friend who talks with someone in one language. One streamed,
@@ -74,8 +74,7 @@ export async function partnerStream(
     messages,
     output: Output.object({ schema: turnSchema }),
     maxOutputTokens: 4000,
-    // gpt-oss reasons by default; a friend answering in one breath needs little.
-    providerOptions: { openai: { reasoningEffort: 'low' } },
+    providerOptions: quick(model),
     abortSignal: AbortSignal.timeout(90_000),
     onError: ({ error }) => onError(error),
   });
