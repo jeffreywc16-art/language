@@ -1,6 +1,8 @@
 import { pageUser } from '@/lib/auth/page';
 import { tierOf } from '@/lib/money/tier';
 import { toppedUpLately } from '@/lib/pages/credit';
+import { usageThisMonth } from '@/lib/pages/usage';
+import Usage from '@/components/pages/credit/Usage';
 import { cardLabel } from '@/lib/stripe/cards';
 import { stripeReady } from '@/lib/stripe/client';
 import CardOnFile from '@/components/pages/credit/CardOnFile';
@@ -18,15 +20,20 @@ export default async function CreditPage({
   const user = await pageUser();
   const { paid } = await searchParams;
   const back = typeof paid === 'string';
-  const [{ tier, config }, arrived] = await Promise.all([
+  const [{ tier, config }, arrived, usage] = await Promise.all([
     tierOf(user, 'other'),
     back ? toppedUpLately(user.id) : false,
+    usageThisMonth(user.id),
   ]);
   const card = user.card ? cardLabel(user.card) : null;
 
   return (
     <Shell title="Credit" back="/settings" right={<BasicMark />}>
-      <Balance initial={user.balanceMicros} paid={!back ? 'none' : arrived ? 'added' : 'waiting'} />
+      <Balance
+        key={user.balanceMicros}
+        initial={user.balanceMicros}
+        paid={!back ? 'none' : arrived ? 'added' : 'waiting'}
+      />
 
       <p className="mb-6 text-ink-soft">
         {user.billingExempt && !user.prefs.forceBasic
@@ -48,10 +55,12 @@ export default async function CreditPage({
         </div>
       )}
 
+      <Usage {...usage} markup={config.markup} owner={user.isAdmin} />
+
       <div className="mt-10 flex flex-col gap-3 text-sm text-ink-soft">
         <p>
-          You pay for what you use: what the AI costs, times {config.markup}. Talking usually costs
-          a few cents a minute, and Settings shows each choice&apos;s price.
+          You pay for what you use. Talking usually costs a few cents a minute, and Settings shows
+          the price of each choice.
         </p>
         <p>
           When your credit runs out you don&apos;t get cut off. You drop to basic mode, with cheaper

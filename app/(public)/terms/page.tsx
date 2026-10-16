@@ -20,9 +20,8 @@ export default function TermsPage() {
 
       <h2>Credit</h2>
       <p>
-        Talking costs money to run, so you pay ahead with credit. It’s priced at what it costs us
-        plus a markup. Credit isn’t refundable, unless Jack decides to refund it, and anything left
-        over is lost if you delete your account.
+        You pay ahead with credit, and it’s spent as you use {brand.name}. Credit isn’t refundable,
+        unless Jack decides to refund it, and anything left over is lost if you delete your account.
       </p>
       <p>
         When your credit runs out you can keep talking in basic mode, with simpler voices and a

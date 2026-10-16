@@ -1,5 +1,4 @@
 import 'server-only';
-import Stripe from 'stripe';
 import { brand } from '@/lib/brand';
 import { badRequest } from '@/lib/http';
 import { stripe } from '@/lib/stripe/client';
@@ -41,7 +40,7 @@ export async function chargeSaved(
     return pi.status === 'succeeded' ? 'paid' : 'needs-confirmation';
   } catch (e) {
     // The bank wants them to confirm, or the card was declined: let them pay on Stripe's page.
-    if (e instanceof Stripe.errors.StripeCardError) return 'needs-confirmation';
+    if ((e as { type?: string }).type === 'StripeCardError') return 'needs-confirmation';
     throw e;
   }
 }
@@ -52,6 +51,9 @@ export async function checkoutUrl(user: User, origin: string): Promise<string> {
     mode: 'payment',
     customer: await customerFor(user),
     client_reference_id: user.id,
+    // Normal processing, like the one-tap charges (Managed Payments, Stripe as the
+    // seller of record, is on by default for this account and adds 3.5%; Jack decides).
+    managed_payments: { enabled: false },
     payment_intent_data: { metadata: { userId: user.id, why: 'checkout' } },
     line_items: [
       {

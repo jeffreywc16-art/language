@@ -150,3 +150,18 @@ button {
     stroke-dashoffset: var(--ring);
   }
 }
+
+/* The install drawings' "tap here" ring (components/public/Phone.tsx). */
+.install-pulse {
+  animation: install-pulse 1.6s ease-in-out infinite;
+}
+@keyframes install-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-pulse {
+    animation: none;
+  }
+}

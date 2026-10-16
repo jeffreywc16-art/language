@@ -28,6 +28,10 @@ export async function cardSetupUrl(user: User, origin: string, returnTo: string)
   const session = await stripe().checkout.sessions.create({
     mode: 'setup',
     currency: 'usd',
+    // Managed Payments (on by default for this account) can't save cards at all.
+    managed_payments: { enabled: false },
+    // Only a card can be charged later with one tap (not Cash App, Klarna or a bank).
+    allowed_payment_method_types: ['card'],
     customer: await customerFor(user),
     client_reference_id: user.id,
     setup_intent_data: { metadata: { userId: user.id }, description: `${brand.name} top-ups` },
@@ -38,10 +42,12 @@ export async function cardSetupUrl(user: User, origin: string, returnTo: string)
   return session.url;
 }
 
+// Usually a card; Stripe's page also offers a bank through Link, which can be
+// charged later just the same.
 const cardOf = (pm: Stripe.PaymentMethod): SavedCard => ({
   paymentMethod: pm.id,
-  brand: pm.card?.display_brand ?? pm.card?.brand ?? 'card',
-  last4: pm.card?.last4 ?? '',
+  brand: pm.card?.display_brand ?? pm.card?.brand ?? pm.us_bank_account?.bank_name ?? pm.type,
+  last4: pm.card?.last4 ?? pm.us_bank_account?.last4 ?? '',
 });
 
 /**
@@ -75,5 +81,7 @@ export async function keepCard(
 export const needsCard = (user: Pick<User, 'card' | 'billingExempt'>) =>
   !!process.env.STRIPE_SECRET_KEY && !user.card && !user.billingExempt;
 
-export const cardLabel = (c: SavedCard) =>
-  `${c.brand.charAt(0).toUpperCase()}${c.brand.slice(1)} •••• ${c.last4}`;
+export const cardLabel = (c: SavedCard) => {
+  const name = `${c.brand.charAt(0).toUpperCase()}${c.brand.slice(1)}`;
+  return c.last4 ? `${name} •••• ${c.last4}` : name;
+};
