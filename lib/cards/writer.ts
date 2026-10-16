@@ -52,7 +52,7 @@ export function cardsPrompt(
       : `Write the next ${ask.n}, continuing from there, favouring what their life and their recent reaching call for.`;
   return `Help ${name} reach the point where they can say anything they mean in plain, basic ${lang.name} by talking around it, the way two friends get by with simple words: this thing is like that one but small; I want something good, not bad; I don't understand, what does that mean? They learn by ear, and spelling doesn't matter to them.
 
-Build that core as spoken chunks they can say whole (Lewis's lexical approach): start from the semantic primes every language shares (Wierzbicka) and the small paraphrasing core behind Ogden's Basic English, in the order that lets them say the most, soonest, with the phrases that keep a conversation going (asking what something means, asking to hear it again or slower, saying they didn't follow) coming early.
+Build that core as spoken chunks they can say whole, in the casual register friends use aloud rather than textbook grammar (Lewis's lexical approach): start from the semantic primes every language shares (Wierzbicka) and the small paraphrasing core behind Ogden's Basic English, in the order that lets them say the most, soonest, with the phrases that keep a conversation going (asking what something means, asking to hear it again or slower, saying they didn't follow) coming early.
 
 For each card give the chunk as a native speaker says it, ${sounds}${reading}, and the short, natural ${home.name} they would say in the same moment: the app reads that as the cue, they answer in ${lang.name}, and then hear the chunk.
 
