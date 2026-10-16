@@ -35,6 +35,13 @@ export default function TermsPage() {
         up costs on purpose.
       </p>
 
+      <h2>The name</h2>
+      <p>
+        {brand.name}™, the {brand.name} name and logo, and {brand.domain} are trademarks of Jack
+        Chen, used in commerce since October 2026. Please don’t use them, or anything confusingly
+        similar, for another product or service without Jack’s written permission.
+      </p>
+
       <h2>No promises</h2>
       <p>
         {brand.name} is provided as it is. It may be down sometimes, and it may change. Your partner

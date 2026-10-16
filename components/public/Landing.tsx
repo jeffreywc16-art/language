@@ -10,7 +10,11 @@ export default function Landing() {
     <main className="flex min-h-dvh flex-col items-center px-6 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
       <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-10">
         <div className="flex flex-col items-center gap-4">
-          <h1 className="font-display text-6xl leading-none">{brand.name}</h1>
+          <h1 className="font-display text-6xl leading-none">
+            {brand.name}
+            {/* Marks the name as claimed (terms, "The name"). */}
+            <sup className="ml-0.5 align-super text-base text-ink-faint">™</sup>
+          </h1>
           <p className="text-balance text-ink-soft">{brand.tagline}</p>
           <p className="text-sm text-balance text-ink-faint">
             Hello · Hola · Bonjour · 你好 · Hallo · Ciao · こんにちは · 안녕 · Olá
@@ -28,7 +32,8 @@ export default function Landing() {
           </p>
         </form>
       </div>
-      <nav className="flex gap-4 text-xs text-ink-faint">
+      <nav className="flex flex-wrap justify-center gap-4 text-xs text-ink-faint">
+        <span>{brand.name}™ is a trademark of Jack Chen</span>
         <Link href="/privacy" className="underline-offset-4 hover:underline">
           Privacy
         </Link>
