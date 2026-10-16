@@ -70,6 +70,14 @@ export default function Cards({
           >
             <Icon name="list" />
           </Link>
+          <Link
+            href="/settings"
+            onClick={() => s.pause()}
+            className="rounded-full p-2"
+            aria-label="settings"
+          >
+            <Icon name="gear" />
+          </Link>
         </div>
       </header>
 

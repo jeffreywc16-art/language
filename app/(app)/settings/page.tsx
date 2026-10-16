@@ -21,6 +21,7 @@ import PrefPick from '@/components/pages/settings/PrefPick';
 import Voices from '@/components/pages/settings/Voices';
 import Links from '@/components/pages/settings/Links';
 import DeleteAccount from '@/components/pages/settings/DeleteAccount';
+import ForceBasic from '@/components/pages/admin/ForceBasic';
 import CardOnFile from '@/components/pages/credit/CardOnFile';
 import { cardLabel } from '@/lib/stripe/cards';
 import { stripeReady } from '@/lib/stripe/client';
@@ -38,6 +39,15 @@ export default async function SettingsPage() {
 
   return (
     <Shell title="Settings" right={<BasicMark />}>
+      {user.isAdmin && (
+        <Section
+          title="Basic mode"
+          note="You're never charged. Switch this on to use Blethery the way friends do when their credit runs out."
+        >
+          <ForceBasic on={!!prefs.forceBasic} />
+        </Section>
+      )}
+
       <Section title="Your name" note="What your partner calls you.">
         <NameForm initial={user.callName || user.name.split(' ')[0] || ''} />
       </Section>

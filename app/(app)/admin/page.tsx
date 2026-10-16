@@ -23,6 +23,12 @@ export default async function AdminPage() {
 
   return (
     <Shell title="Admin" back="/settings" right={<BasicMark />}>
+      <Section
+        title="Basic mode"
+        note="Live in basic mode for a while, the way friends do when their credit runs out."
+      >
+        <ForceBasic on={!!user.prefs.forceBasic} />
+      </Section>
       <Section title="This month">
         <Totals t={totals} granted={granted} budget={config.freeBudgetMicros} />
       </Section>
@@ -39,7 +45,6 @@ export default async function AdminPage() {
         <ConfigForm config={config} />
       </Section>
       <Section title="You">
-        <ForceBasic on={!!user.prefs.forceBasic} />
         <Link
           href="/bakeoff"
           className="mt-4 inline-block text-accent underline underline-offset-4"
