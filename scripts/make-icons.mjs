@@ -1,14 +1,14 @@
-// Draws the mark (two overlapping speech bubbles, sea-green in front talking
-// from the left, warm amber behind answering from the right, on paper) as PNGs
-// with no dependencies: a tiny PNG encoder over zlib, after Echo's.
-// The mark stays inside the middle 80% circle, so the 512 doubles as the
-// maskable icon. Run: node scripts/make-icons.mjs
+// Draws the mark (a round little bird mid-chat, beak open, in paper on
+// sea-green; Jack's pick of six, 2026-10-16, for being readable at any size) as
+// PNGs with no dependencies: a tiny PNG encoder over zlib, after Echo's.
+// The green runs to the edges so phones round the corners themselves, and the
+// bird stays inside the middle 80% circle, so the 512 doubles as the maskable
+// icon. Run: node scripts/make-icons.mjs
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
 const PAPER = [243, 238, 229];
 const GREEN = [45, 107, 95];
-const AMBER = [181, 118, 42];
 
 function crc32(buf) {
   let c,
@@ -30,11 +30,6 @@ function chunk(type, data) {
 }
 
 // Signed distances on a 32 grid: negative inside, positive outside.
-function roundRect(px, py, [x0, y0, x1, y1], r) {
-  const qx = Math.abs(px - (x0 + x1) / 2) - (x1 - x0) / 2 + r;
-  const qy = Math.abs(py - (y0 + y1) / 2) - (y1 - y0) / 2 + r;
-  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
-}
 function triangle(px, py, pts) {
   let d = Infinity,
     sign = 0;
@@ -49,26 +44,27 @@ function triangle(px, py, pts) {
   }
   return Math.abs(sign) === 3 ? -d : d;
 }
-const bubble = (body, r, tail) => (x, y) =>
-  Math.min(roundRect(x, y, body, r), triangle(x, y, tail));
+const circle = (px, py, cx, cy, r) => Math.hypot(px - cx, py - cy) - r;
 
-const back = bubble([13, 7.5, 25.5, 18], 3.6, [
-  [19.5, 17],
-  [23.5, 17],
-  [24.5, 21.5],
-]);
-const front = bubble([6.5, 12, 20, 23], 3.8, [
-  [9, 22],
-  [13.5, 22],
-  [8.5, 25.5],
-]);
-const GAP = 1.3; // a ring of paper round the front bubble keeps the two apart at 48px
+// On the same 32 grid: the body, an open beak facing left, and an eye.
+const body = (x, y) =>
+  Math.min(
+    circle(x, y, 17.6, 17.25, 8.5),
+    triangle(x, y, [
+      [9.75, 14.1],
+      [4.75, 14.75],
+      [9.4, 16.4],
+    ]),
+    triangle(x, y, [
+      [9.4, 18.1],
+      [5.25, 18.75],
+      [10, 19.9],
+    ]),
+  );
 
 function colourAt(x, y) {
-  const f = front(x, y);
-  if (f <= 0) return GREEN;
-  if (f <= GAP) return PAPER;
-  return back(x, y) <= 0 ? AMBER : PAPER;
+  if (circle(x, y, 14.75, 14.75, 1.4) <= 0) return GREEN;
+  return body(x, y) <= 0 ? PAPER : GREEN;
 }
 
 function png(size) {

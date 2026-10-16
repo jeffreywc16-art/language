@@ -126,12 +126,17 @@ export function Sheet({ rows, pick, top = 92 }: { rows: string[]; pick: number; 
   );
 }
 
-/** The app's icon, landing on the home screen. */
+/** The app's icon, landing on the home screen: the bird from make-icons. */
 export const HomeIcon = ({ x, y }: { x: number; y: number }) => (
   <g>
-    <rect x={x} y={y} width={22} height={22} rx={6} fill="var(--accent)" />
-    <circle cx={x + 9} cy={y + 10} r={5} fill="var(--paper)" />
-    <circle cx={x + 14} cy={y + 13} r={4} fill="var(--warn)" />
+    <g transform={`translate(${x} ${y}) scale(${22 / 512})`}>
+      <rect width={512} height={512} rx={112} fill="var(--accent)" />
+      <g fill="var(--paper)">
+        <circle cx={282} cy={276} r={136} />
+        <path d="M156 226 76 236 150 262Z M150 290 84 300 160 318Z" />
+      </g>
+      <circle cx={236} cy={236} r={22} fill="var(--accent)" />
+    </g>
     <text
       x={x + 11}
       y={y + 31}
