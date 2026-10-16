@@ -1,0 +1,46 @@
+import { brand } from '@/lib/brand';
+
+export const metadata = { title: `Terms · ${brand.name}` };
+
+export default function TermsPage() {
+  return (
+    <article className="flex flex-col gap-6 leading-relaxed text-ink-soft [&_h2]:mt-2 [&_h2]:font-medium [&_h2]:text-ink">
+      <header className="flex flex-col gap-2">
+        <h1 className="font-display text-4xl text-ink">Terms</h1>
+        <p className="text-sm text-ink-faint">15 October 2026</p>
+      </header>
+
+      <p>
+        {brand.name} is a small app Jack runs for friends. Using it means you’re fine with the
+        following.
+      </p>
+
+      <h2>Who it’s for</h2>
+      <p>It’s invite-only. You’re here because a friend asked you along.</p>
+
+      <h2>Credit</h2>
+      <p>
+        Talking costs money to run, so you pay ahead with credit. It’s priced at what it costs us
+        plus a markup. Credit isn’t refundable, unless Jack decides to refund it, and anything left
+        over is lost if you delete your account.
+      </p>
+      <p>
+        When your credit runs out you can keep talking in basic mode, with simpler voices and a
+        daily limit.
+      </p>
+
+      <h2>Be decent</h2>
+      <p>
+        Use it to learn and to talk. Don’t use it to hurt anyone, and don’t try to break it or run
+        up costs on purpose.
+      </p>
+
+      <h2>No promises</h2>
+      <p>
+        {brand.name} is provided as it is. It may be down sometimes, and it may change. Your partner
+        is an AI and can be wrong, about the language and about anything else, so don’t lean on it
+        for things that matter.
+      </p>
+    </article>
+  );
+}

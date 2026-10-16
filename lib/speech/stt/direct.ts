@@ -14,7 +14,11 @@ const assemblyai: Direct = async (audio, _mime, { pin }) => {
   const key = need('ASSEMBLYAI_API_KEY');
   const base = 'https://api.assemblyai.com/v2';
   const up = await ok(
-    await fetch(`${base}/upload`, { method: 'POST', headers: { Authorization: key }, body: Buffer.from(audio) }),
+    await fetch(`${base}/upload`, {
+      method: 'POST',
+      headers: { Authorization: key },
+      body: Buffer.from(audio),
+    }),
     'upload',
   );
   const { upload_url } = (await up.json()) as { upload_url: string };
@@ -32,7 +36,9 @@ const assemblyai: Direct = async (audio, _mime, { pin }) => {
   );
   const { id } = (await created.json()) as { id: string };
   return poll(async () => {
-    const r = (await (await fetch(`${base}/transcript/${id}`, { headers: { Authorization: key } })).json()) as {
+    const r = (await (
+      await fetch(`${base}/transcript/${id}`, { headers: { Authorization: key } })
+    ).json()) as {
       status: string;
       text?: string;
       error?: string;
@@ -47,7 +53,9 @@ const soniox: Direct = async (audio, mime, { hints, pin }) => {
   const base = 'https://api.soniox.com/v1';
   const form = new FormData();
   form.append('file', audioBlob(audio, mime), 'clip.wav');
-  const file = (await (await ok(await fetch(`${base}/files`, { method: 'POST', headers: auth, body: form }), 'file')).json()) as { id: string };
+  const file = (await (
+    await ok(await fetch(`${base}/files`, { method: 'POST', headers: auth, body: form }), 'file')
+  ).json()) as { id: string };
   const job = (await (
     await ok(
       await fetch(`${base}/transcriptions`, {
@@ -65,20 +73,32 @@ const soniox: Direct = async (audio, mime, { hints, pin }) => {
   ).json()) as { id: string };
   try {
     await poll(async () => {
-      const r = (await (await fetch(`${base}/transcriptions/${job.id}`, { headers: auth })).json()) as {
+      const r = (await (
+        await fetch(`${base}/transcriptions/${job.id}`, { headers: auth })
+      ).json()) as {
         status: string;
         error_message?: string;
       };
       if (r.status === 'error') throw new Error(r.error_message ?? 'Soniox error');
       return r.status === 'completed' ? true : undefined;
     });
-    const t = (await (await ok(await fetch(`${base}/transcriptions/${job.id}/transcript`, { headers: auth }), 'transcript')).json()) as {
+    const t = (await (
+      await ok(
+        await fetch(`${base}/transcriptions/${job.id}/transcript`, { headers: auth }),
+        'transcript',
+      )
+    ).json()) as {
       tokens: { text: string }[];
     };
-    return t.tokens.map((x) => x.text).join('').trim();
+    return t.tokens
+      .map((x) => x.text)
+      .join('')
+      .trim();
   } finally {
     // Soniox keeps uploads until deleted.
-    void fetch(`${base}/transcriptions/${job.id}`, { method: 'DELETE', headers: auth }).catch(() => {});
+    void fetch(`${base}/transcriptions/${job.id}`, { method: 'DELETE', headers: auth }).catch(
+      () => {},
+    );
     void fetch(`${base}/files/${file.id}`, { method: 'DELETE', headers: auth }).catch(() => {});
   }
 };
@@ -92,16 +112,27 @@ const speechmatics: Direct = async (audio, mime, { hints, pin }) => {
     'config',
     JSON.stringify({
       type: 'transcription',
-      transcription_config: { model: 'melia-1', language: 'multi', language_hints: pin ? [pin] : hints },
+      transcription_config: {
+        model: 'melia-1',
+        language: 'multi',
+        language_hints: pin ? [pin] : hints,
+      },
     }),
   );
-  const { id } = (await (await ok(await fetch(`${base}/`, { method: 'POST', headers: auth, body: form }), 'job')).json()) as { id: string };
+  const { id } = (await (
+    await ok(await fetch(`${base}/`, { method: 'POST', headers: auth, body: form }), 'job')
+  ).json()) as { id: string };
   await poll(async () => {
-    const r = (await (await fetch(`${base}/${id}`, { headers: auth })).json()) as { job?: { status: string } };
+    const r = (await (await fetch(`${base}/${id}`, { headers: auth })).json()) as {
+      job?: { status: string };
+    };
     if (r.job?.status === 'rejected') throw new Error('Speechmatics rejected the job');
     return r.job?.status === 'done' ? true : undefined;
   });
-  const res = await ok(await fetch(`${base}/${id}/transcript?format=txt`, { headers: auth }), 'transcript');
+  const res = await ok(
+    await fetch(`${base}/${id}/transcript?format=txt`, { headers: auth }),
+    'transcript',
+  );
   return (await res.text()).trim();
 };
 

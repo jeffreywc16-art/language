@@ -59,7 +59,11 @@ export async function tierOf(user: User, use: Use) {
     },
     use,
   );
-  return { tier: decision.tier, reason: 'reason' in decision ? decision.reason : undefined, config } as const;
+  return {
+    tier: decision.tier,
+    reason: 'reason' in decision ? decision.reason : undefined,
+    config,
+  } as const;
 }
 
 /** The stack and bill for the next thing this person does; throws (429) when basic mode is resting. */
@@ -73,6 +77,12 @@ export async function billFor(
     throw resting(t.reason === 'everyone' ? 'resting:everyone' : 'resting:your-day');
   return {
     stack: stackFor(t.tier, user.prefs, t.config),
-    bill: { userId: user.id, requestId, tier: t.tier, exempt: user.billingExempt, markup: t.config.markup },
+    bill: {
+      userId: user.id,
+      requestId,
+      tier: t.tier,
+      exempt: user.billingExempt,
+      markup: t.config.markup,
+    },
   };
 }

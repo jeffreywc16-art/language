@@ -23,12 +23,23 @@ export async function createInvite(userId: string): Promise<string> {
   return code;
 }
 
-export type InviteRow = { code: string; state: 'open' | 'used' | 'revoked'; usedBy: string | null; at: Date };
+export type InviteRow = {
+  code: string;
+  state: 'open' | 'used' | 'revoked';
+  usedBy: string | null;
+  at: Date;
+};
 
 export async function invitesOf(userId: string): Promise<InviteRow[]> {
   const joined = alias(users, 'joined');
   const rows = await db
-    .select({ code: invites.code, usedAt: invites.usedAt, revokedAt: invites.revokedAt, createdAt: invites.createdAt, name: joined.name })
+    .select({
+      code: invites.code,
+      usedAt: invites.usedAt,
+      revokedAt: invites.revokedAt,
+      createdAt: invites.createdAt,
+      name: joined.name,
+    })
     .from(invites)
     .leftJoin(joined, eq(joined.id, invites.usedBy))
     .where(eq(invites.createdBy, userId))
@@ -45,7 +56,14 @@ export async function revokeInvite(userId: string, code: string) {
   const done = await db
     .update(invites)
     .set({ revokedAt: new Date() })
-    .where(and(eq(invites.code, code), eq(invites.createdBy, userId), isNull(invites.usedAt), isNull(invites.revokedAt)))
+    .where(
+      and(
+        eq(invites.code, code),
+        eq(invites.createdBy, userId),
+        isNull(invites.usedAt),
+        isNull(invites.revokedAt),
+      ),
+    )
     .returning({ code: invites.code });
   if (!done.length) throw notFound('No open invite with that code');
 }

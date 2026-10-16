@@ -49,8 +49,11 @@ async function record(
   out: Measured<unknown> | null,
   error?: unknown,
 ) {
-  const reason = error ? (error instanceof Error ? error.message : String(error)).slice(0, 500) : null;
-  if (error) console.error(`[ai] ${job} ${model} failed after ${Date.now() - started}ms: ${reason}`);
+  const reason = error
+    ? (error instanceof Error ? error.message : String(error)).slice(0, 500)
+    : null;
+  if (error)
+    console.error(`[ai] ${job} ${model} failed after ${Date.now() - started}ms: ${reason}`);
   // A failed call is charged only what the gateway says it billed; otherwise nothing.
   const estimated = !!out && out.costUsd === undefined;
   const costUsd = out ? (out.costUsd ?? estimateUsd(model, out.units ?? {})) : 0;

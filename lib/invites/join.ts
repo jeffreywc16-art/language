@@ -43,12 +43,24 @@ export async function joinWithInvite(code: string, p: Person): Promise<string | 
 
     const [user] = await tx
       .insert(users)
-      .values({ email: p.email, name: p.name, callName: p.name.split(' ')[0] ?? '', image: p.image, invitedBy: invite.createdBy })
+      .values({
+        email: p.email,
+        name: p.name,
+        callName: p.name.split(' ')[0] ?? '',
+        image: p.image,
+        invitedBy: invite.createdBy,
+      })
       .returning({ id: users.id });
-    await tx.insert(accounts).values({ provider: 'google', providerAccountId: p.googleId, userId: user.id });
+    await tx
+      .insert(accounts)
+      .values({ provider: 'google', providerAccountId: p.googleId, userId: user.id });
     await tx.update(invites).set({ usedBy: user.id }).where(eq(invites.code, code));
 
-    const grant = grantFor(invite.creditMicros, config.freeBudgetMicros, await grantedThisMonth(tx));
+    const grant = grantFor(
+      invite.creditMicros,
+      config.freeBudgetMicros,
+      await grantedThisMonth(tx),
+    );
     if (grant > 0) {
       await tx.insert(ledger).values({ userId: user.id, micros: grant, kind: 'grant', ref: code });
       await tx.update(users).set({ balanceMicros: grant }).where(eq(users.id, user.id));

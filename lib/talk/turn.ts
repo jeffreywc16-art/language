@@ -12,7 +12,13 @@ import { hearWithBackup } from '@/lib/speech/stt';
 import { breathOf, learningOf, personFor } from '@/lib/people/learning';
 import { partnerStream, type TurnOut } from '@/lib/talk/partner';
 import { toSegments } from '@/lib/talk/segments';
-import { historyMessages, OPENER, touch, turnsOf, type Conversation } from '@/lib/talk/conversations';
+import {
+  historyMessages,
+  OPENER,
+  touch,
+  turnsOf,
+  type Conversation,
+} from '@/lib/talk/conversations';
 import type { User } from '@/lib/auth/session';
 
 // One turn, as events the screen and the voice can act on before it's done:
@@ -27,7 +33,12 @@ import type { User } from '@/lib/auth/session';
 
 export type Send = (event: Record<string, unknown>) => void;
 
-export async function runTurn(user: User, conversation: Conversation, audio: Blob | null, send: Send) {
+export async function runTurn(
+  user: User,
+  conversation: Conversation,
+  audio: Blob | null,
+  send: Send,
+) {
   const requestId = crypto.randomUUID();
   const { stack, bill } = await billFor(user, 'turn', requestId);
   send({ t: 'tier', tier: stack.tier });
@@ -42,13 +53,24 @@ export async function runTurn(user: User, conversation: Conversation, audio: Blo
   if (audio) {
     bytes = new Uint8Array(await audio.arrayBuffer());
     try {
-      const h = await hearWithBackup(bill, stack.transcriber, stack.transcriberBackup, bytes, audio.type || 'audio/wav', {
-        hints: hintsFor(breathOf(user, learning)),
-      });
+      const h = await hearWithBackup(
+        bill,
+        stack.transcriber,
+        stack.transcriberBackup,
+        bytes,
+        audio.type || 'audio/wav',
+        {
+          hints: hintsFor(breathOf(user, learning)),
+        },
+      );
       heard = h.text;
       timings.transcribe = Date.now() - t0;
     } catch (e) {
-      return send({ t: 'error', stage: 'heard', message: e instanceof Error ? e.message : String(e) });
+      return send({
+        t: 'error',
+        stage: 'heard',
+        message: e instanceof Error ? e.message : String(e),
+      });
     }
     if (!heard) return send({ t: 'error', stage: 'heard', message: 'Nothing heard' });
     send({ t: 'heard', text: heard });
@@ -61,13 +83,20 @@ export async function runTurn(user: User, conversation: Conversation, audio: Blo
   try {
     out = await metered(bill, 'partner', stack.partner, async () => {
       let failure: unknown = null;
-      const result = await partnerStream(stack.partner, lang, personFor(user, learning, lang.code), messages, (e) => (failure = e));
+      const result = await partnerStream(
+        stack.partner,
+        lang,
+        personFor(user, learning, lang.code),
+        messages,
+        (e) => (failure = e),
+      );
       let said = '';
       let replyDone = false;
       for await (const partial of result.partialOutputStream) {
         const p = partial as Partial<TurnOut>;
         if (replyDone) continue;
-        if (typeof p.reply === 'string' && p.reply !== said) send({ t: 'say', text: (said = p.reply) });
+        if (typeof p.reply === 'string' && p.reply !== said)
+          send({ t: 'say', text: (said = p.reply) });
         // The reply is whole once the model has moved on to the next field.
         if (p.recast !== undefined) {
           replyDone = true;
@@ -91,7 +120,11 @@ export async function runTurn(user: User, conversation: Conversation, audio: Blo
       };
     });
   } catch (e) {
-    return send({ t: 'error', stage: 'reply', message: e instanceof Error ? e.message : String(e) });
+    return send({
+      t: 'error',
+      stage: 'reply',
+      message: e instanceof Error ? e.message : String(e),
+    });
   }
 
   send({ t: 'recast', text: audio ? out.recast : '' });
@@ -119,7 +152,13 @@ export async function runTurn(user: User, conversation: Conversation, audio: Blo
   }
   const [p] = await db
     .insert(turns)
-    .values({ conversationId: conversation.id, role: 'partner', text: out.reply, segments: reply.segments, models: { partner: stack.partner } })
+    .values({
+      conversationId: conversation.id,
+      role: 'partner',
+      text: out.reply,
+      segments: reply.segments,
+      models: { partner: stack.partner },
+    })
     .returning({ id: turns.id });
   ids.partner = p.id;
   await touch(conversation.id);

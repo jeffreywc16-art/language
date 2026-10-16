@@ -18,7 +18,12 @@ const CARTESIA_VERSION = '2026-08-14';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Says `text`; if Cartesia stays busy, the line falls back to the language's basic voice. */
-export async function speak(bill: Bill, text: string, lang: Language, pick: VoicePick): Promise<Spoken> {
+export async function speak(
+  bill: Bill,
+  text: string,
+  lang: Language,
+  pick: VoicePick,
+): Promise<Spoken> {
   if (pick.provider !== 'cartesia') return viaGateway(bill, text, pick);
   try {
     return await viaCartesia(bill, text, lang, pick);

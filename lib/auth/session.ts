@@ -27,7 +27,10 @@ export const currentUser = cache(async (): Promise<User | null> => {
 
 async function signedInId(): Promise<string | null> {
   if (process.env.NODE_ENV === 'development' && process.env.DEV_USER) {
-    const [row] = await db.select({ id: users.id }).from(users).where(eq(users.email, process.env.DEV_USER));
+    const [row] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, process.env.DEV_USER));
     if (row) return row.id;
   }
   if (process.env.VERCEL_ENV === 'preview') {

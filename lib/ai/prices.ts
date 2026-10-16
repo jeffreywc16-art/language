@@ -54,7 +54,8 @@ function keyOf(model: string): string {
 /** Estimated cost in USD for the units a call used. */
 export function estimateUsd(model: string, units: Units): number {
   const p = PRICES[keyOf(model)] ?? UNKNOWN;
-  if (p.per === 'token') return (units.inputTokens ?? 0) * p.input + (units.outputTokens ?? 0) * p.output;
+  if (p.per === 'token')
+    return (units.inputTokens ?? 0) * p.input + (units.outputTokens ?? 0) * p.output;
   if (p.per === 'second') return (units.audioSeconds ?? 0) * p.usd;
   return (units.characters ?? 0) * p.usd;
 }

@@ -35,9 +35,14 @@ export function cardsPrompt(
     home.script === 'latin'
       ? `how it sounds, respelled for someone who reads ${home.name}`
       : 'an empty sounds field';
-  const reading = lang.script === 'japanese' ? ' and its reading in hiragana' : ' and an empty reading';
-  const known = have.length ? `They already have these, in order: ${have.join(' · ')}.` : 'They have none yet.';
-  const life = context.memory.trim() ? `\n\nWhat you know about ${name}:\n${context.memory.trim()}` : '';
+  const reading =
+    lang.script === 'japanese' ? ' and its reading in hiragana' : ' and an empty reading';
+  const known = have.length
+    ? `They already have these, in order: ${have.join(' · ')}.`
+    : 'They have none yet.';
+  const life = context.memory.trim()
+    ? `\n\nWhat you know about ${name}:\n${context.memory.trim()}`
+    : '';
   const reached = context.reached.length
     ? `\n\nThings they said lately while talking in ${lang.name} (often half in ${home.name}, where they reached for words they didn't have): ${context.reached.join(' / ')}`
     : '';
@@ -60,9 +65,13 @@ const batchSchema = z.object({
   cards: z.array(
     z.object({
       phrase: z.string().describe('The chunk as a native speaker says it'),
-      sounds: z.string().describe('How it sounds, respelled for a reader of the home language, or empty'),
+      sounds: z
+        .string()
+        .describe('How it sounds, respelled for a reader of the home language, or empty'),
       reading: z.string().describe('Japanese only: the phrase in hiragana; otherwise empty'),
-      cue: z.string().describe('The natural cue in the home language, short enough to say in one go'),
+      cue: z
+        .string()
+        .describe('The natural cue in the home language, short enough to say in one go'),
     }),
   ),
 });
@@ -73,14 +82,26 @@ async function reachedFor(userId: string, code: string): Promise<string[]> {
     .select({ text: turns.text })
     .from(turns)
     .innerJoin(conversations, eq(conversations.id, turns.conversationId))
-    .where(and(eq(conversations.userId, userId), eq(conversations.language, code), eq(turns.role, 'user')))
+    .where(
+      and(
+        eq(conversations.userId, userId),
+        eq(conversations.language, code),
+        eq(turns.role, 'user'),
+      ),
+    )
     .orderBy(desc(turns.at))
     .limit(30);
   return rows.map((r) => r.text);
 }
 
 /** Writes cards and stores them after the last one; returns how many were added. */
-export async function writeCards(user: User, code: string, stack: Stack, bill: Bill, ask: Ask): Promise<number> {
+export async function writeCards(
+  user: User,
+  code: string,
+  stack: Stack,
+  bill: Bill,
+  ask: Ask,
+): Promise<number> {
   const lang = languageOf(code);
   const home = languageOf(user.homeLanguage);
   const have = await db
@@ -88,10 +109,17 @@ export async function writeCards(user: User, code: string, stack: Stack, bill: B
     .from(cards)
     .where(and(eq(cards.userId, user.id), eq(cards.language, code)))
     .orderBy(asc(cards.rank));
-  const prompt = cardsPrompt(lang, home, user.callName || 'them', have.map((h) => h.phrase), {
-    memory: user.memory,
-    reached: await reachedFor(user.id, code),
-  }, ask);
+  const prompt = cardsPrompt(
+    lang,
+    home,
+    user.callName || 'them',
+    have.map((h) => h.phrase),
+    {
+      memory: user.memory,
+      reached: await reachedFor(user.id, code),
+    },
+    ask,
+  );
   const gw = await gateway();
   const write = (model: string) =>
     metered(bill, 'cards', model, async () => {
@@ -110,11 +138,15 @@ export async function writeCards(user: User, code: string, stack: Stack, bill: B
       };
     });
   const output = await write(stack.writer).catch(() =>
-    stack.writerFallback === stack.writer ? Promise.reject(new Error('Card writing failed')) : write(stack.writerFallback),
+    stack.writerFallback === stack.writer
+      ? Promise.reject(new Error('Card writing failed'))
+      : write(stack.writerFallback),
   );
 
   const known = new Set(have.map((h) => h.phrase.trim().toLowerCase()));
-  const fresh = output.cards.filter((c) => c.phrase.trim() && c.cue.trim() && !known.has(c.phrase.trim().toLowerCase()));
+  const fresh = output.cards.filter(
+    (c) => c.phrase.trim() && c.cue.trim() && !known.has(c.phrase.trim().toLowerCase()),
+  );
   if (!fresh.length) return 0;
   const [{ top }] = await db
     .select({ top: max(cards.rank) })

@@ -35,7 +35,13 @@ export async function apply(entry: LedgerEntry): Promise<boolean> {
   return db.transaction(async (tx) => {
     const inserted = await tx
       .insert(ledger)
-      .values({ userId, micros: entry.micros, kind: entry.kind, ref: entry.ref, paymentIntent: entry.paymentIntent })
+      .values({
+        userId,
+        micros: entry.micros,
+        kind: entry.kind,
+        ref: entry.ref,
+        paymentIntent: entry.paymentIntent,
+      })
       .onConflictDoNothing()
       .returning({ id: ledger.id });
     if (!inserted.length) return false;

@@ -26,7 +26,11 @@ export async function conversationOf(userId: string, id: string): Promise<Conver
 }
 
 export async function turnsOf(conversationId: string): Promise<Turn[]> {
-  return db.select().from(turns).where(eq(turns.conversationId, conversationId)).orderBy(asc(turns.at));
+  return db
+    .select()
+    .from(turns)
+    .where(eq(turns.conversationId, conversationId))
+    .orderBy(asc(turns.at));
 }
 
 /** The latest conversation in one of their languages, if still warm. */
@@ -48,7 +52,10 @@ export async function startConversation(userId: string, language: string): Promi
 }
 
 export async function touch(conversationId: string) {
-  await db.update(conversations).set({ lastTurnAt: new Date() }).where(eq(conversations.id, conversationId));
+  await db
+    .update(conversations)
+    .set({ lastTurnAt: new Date() })
+    .where(eq(conversations.id, conversationId));
 }
 
 /** The hidden nudge that has the partner open a conversation. */

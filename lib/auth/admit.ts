@@ -23,7 +23,8 @@ export async function admit(p: Person & { emailVerified: boolean }): Promise<Adm
   if (known && !known.deletedAt) return { userId: known.userId };
 
   const admin = process.env.ADMIN_EMAIL?.toLowerCase();
-  if (admin && p.emailVerified && p.email.toLowerCase() === admin) return { userId: await ensureAdmin(p) };
+  if (admin && p.emailVerified && p.email.toLowerCase() === admin)
+    return { userId: await ensureAdmin(p) };
 
   const code = verify((await cookies()).get(INVITE_COOKIE)?.value);
   if (!code) return { refuse: 'no-invite' };
@@ -42,9 +43,20 @@ async function ensureAdmin(p: Person): Promise<string> {
     if (!user)
       [user] = await tx
         .insert(users)
-        .values({ email: p.email, name: p.name, callName: p.name.split(' ')[0] ?? '', image: p.image, isAdmin: true, billingExempt: true })
+        .values({
+          email: p.email,
+          name: p.name,
+          callName: p.name.split(' ')[0] ?? '',
+          image: p.image,
+          isAdmin: true,
+          billingExempt: true,
+        })
         .returning({ id: users.id });
-    else await tx.update(users).set({ isAdmin: true, billingExempt: true }).where(eq(users.id, user.id));
+    else
+      await tx
+        .update(users)
+        .set({ isAdmin: true, billingExempt: true })
+        .where(eq(users.id, user.id));
     await tx
       .insert(accounts)
       .values({ provider: 'google', providerAccountId: p.googleId, userId: user.id })

@@ -1,7 +1,15 @@
 import 'server-only';
 import { and, eq, isNull } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { accounts, cardAttempts, cards, conversations, invites, userLanguages, users } from '@/lib/db/schema';
+import {
+  accounts,
+  cardAttempts,
+  cards,
+  conversations,
+  invites,
+  userLanguages,
+  users,
+} from '@/lib/db/schema';
 import { deleteAllOf } from '@/lib/blob';
 
 // Deleting an account: everything they said and made goes, including every

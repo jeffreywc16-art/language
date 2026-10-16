@@ -1,0 +1,23 @@
+import Install from '@/components/public/Install';
+import { brand } from '@/lib/brand';
+
+// Chrome and Edge fire `beforeinstallprompt` once, early, often before React
+// has hydrated and Install.tsx is listening. This catches it on the first
+// paint and holds it on window for the button (only on a full page load, which
+// is why links here are plain <a>s; Install.tsx also listens itself).
+const CATCH_PROMPT = `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installPrompt=e;window.dispatchEvent(new Event('installprompt'))})`;
+
+export default function InstallPage() {
+  return (
+    <div className="flex flex-col gap-8">
+      <script dangerouslySetInnerHTML={{ __html: CATCH_PROMPT }} />
+      <div className="flex flex-col gap-3">
+        <h1 className="font-display text-4xl leading-tight">
+          Put {brand.name} on your home screen
+        </h1>
+        <p className="text-ink-soft">It opens like an app, full screen, one tap away.</p>
+      </div>
+      <Install />
+    </div>
+  );
+}

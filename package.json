@@ -12,7 +12,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:db": "node --env-file=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.db.config.mts"
+    "test:db": "node --env-file=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.db.config.mts",
+    "check:languages": "node --env-file=.env.local ./node_modules/vitest/vitest.mjs run --config vitest.live.config.mts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.111",

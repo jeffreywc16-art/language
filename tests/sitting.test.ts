@@ -33,7 +33,10 @@ describe('sitting', () => {
 
 describe('a late check', () => {
   it('credits the card it belongs to, not the next one', () => {
-    const s = startSitting([{ id: 'x', isNew: false }, { id: 'y', isNew: false }]);
+    const s = startSitting([
+      { id: 'x', isNew: false },
+      { id: 'y', isNew: false },
+    ]);
     recordAnswer(s, 'x', null);
     expect(settleAnswer(s, 'x', true)).toBe(true);
     expect(s.entries.find((e) => e.id === 'y')!.got).toBe(0);

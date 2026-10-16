@@ -31,7 +31,9 @@ export async function checkAnswer(user: User, cardId: string, audio: Blob) {
   const ms = Date.now() - t0;
   after(async () => {
     const id = crypto.randomUUID();
-    const audioPath = await writeBlob(recordingPath(user.id, 'attempts', id), bytes, mime).catch(() => null);
+    const audioPath = await writeBlob(recordingPath(user.id, 'attempts', id), bytes, mime).catch(
+      () => null,
+    );
     await db.insert(cardAttempts).values({
       id,
       userId: user.id,

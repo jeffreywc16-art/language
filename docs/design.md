@@ -68,6 +68,7 @@ his friends to hit it at least once and tell him how it feels.
 ## Recommended Approach
 
 ### Evidence behind the stacks (probes run 2026-10-15)
+
 - Every catalog language was spoken by its premium voice (Cartesia sonic-3.6) and its basic
   voice (Fish drama-3 through the gateway), then transcribed by Microsoft MAI-Transcribe-2
   and Grok STT: every pair came back at 0.95 to 1.00 similarity, MAI 0.34 to 1.1 s, Grok
@@ -82,14 +83,15 @@ his friends to hit it at least once and tell him how it feels.
 - DeepInfra is not needed: everything basic mode uses is on the gateway.
 
 ### Stacks (`lib/ai/stacks.ts`)
-| Job | Premium (has credit) | Basic (no credit; Jack pays) |
-|---|---|---|
-| Hear a turn | the person's pick (default MAI-Transcribe-2; Gemini, GPT-4o, Grok, AssemblyAI, Soniox, Speechmatics, ElevenLabs offered with prices) | MAI-Transcribe-2, Grok STT fallback |
-| The friend | the person's pick (default Claude Haiku 4.5; Sonnet 5, Gemini 3.8 Flash, GPT-5.4 mini offered) | gpt-oss-120b, low reasoning |
-| Voice | the person's pick per language (default the catalog's Cartesia voice) | Fish drama-3 with the catalog's Fish voice |
-| Card checker | ElevenLabs Scribe v2, language pinned, deck phrases as key terms; GPT-4o Transcribe backup | MAI-Transcribe-2 with the card's locale pinned |
-| Card writer | Claude Opus 5.5, Sonnet 5 fallback | gpt-oss-120b |
-| Memory writer | Claude Sonnet 5 | gpt-oss-120b |
+
+| Job           | Premium (has credit)                                                                                                                 | Basic (no credit; Jack pays)                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| Hear a turn   | the person's pick (default MAI-Transcribe-2; Gemini, GPT-4o, Grok, AssemblyAI, Soniox, Speechmatics, ElevenLabs offered with prices) | MAI-Transcribe-2, Grok STT fallback            |
+| The friend    | the person's pick (default Claude Haiku 4.5; Sonnet 5, Gemini 3.8 Flash, GPT-5.4 mini offered)                                       | gpt-oss-120b, low reasoning                    |
+| Voice         | the person's pick per language (default the catalog's Cartesia voice)                                                                | Fish drama-3 with the catalog's Fish voice     |
+| Card checker  | ElevenLabs Scribe v2, language pinned, deck phrases as key terms; GPT-4o Transcribe backup                                           | MAI-Transcribe-2 with the card's locale pinned |
+| Card writer   | Claude Opus 5.5, Sonnet 5 fallback                                                                                                   | gpt-oss-120b                                   |
+| Memory writer | Claude Sonnet 5                                                                                                                      | gpt-oss-120b                                   |
 
 Admin defaults (settings row) override code defaults; the person's prefs override both
 for the jobs they may choose (hearing, friend, voices). Prices per minute of talk are shown
@@ -100,6 +102,7 @@ buffered clip per sentence, and checks post one clip; every such call goes throu
 `metered`.
 
 ### Languages (`lib/languages.ts`)
+
 One record per language: BCP-47 code, label in the language, name for prompts, ISO hint,
 locale, provider-specific hints, romanization (pinyin for Mandarin, romaji for Japanese,
 romanization for Korean, none otherwise), segmentation (none for zh/ja), sentence ends, a
@@ -108,6 +111,7 @@ All nine may be a home language and a target. Voices were chosen for warm, conve
 descriptions and no celebrity clones; Jack can audition and replace them on /bakeoff.
 `scripts/check-languages.mjs` gates the catalog. For each language it runs every committed
 job on both tiers:
+
 - voice-to-transcriber round trips for each offered voice and transcriber;
 - each offered friend model replying in the language;
 - both card checkers on short phrases spoken by both voices;
@@ -117,6 +121,7 @@ A language or option that fails stays out. The script runs before launch and whe
 model changes.
 
 ### Accounts and sign-in (`lib/auth`)
+
 - Google only. Admin is the Google account with `ADMIN_EMAIL` (Jack's, set in the environment),
   matched only when Google reports the email verified.
 - The sign-in callback is the whole boundary. It lets in an existing account, the admin
@@ -136,18 +141,18 @@ model changes.
   a missing or deleted row means signed out.
 - `route(handler, opts)` wraps every API route and `action(fn)` every server action: they
   resolve the person (401 if none, 403 if `admin` is required and they aren't), run the
-  handler, and turn an `HttpError` into its response; anything else is logged and becomes
-  500. No other try/catch exists for these concerns.
+  handler, and turn an `HttpError` into its response; anything else is logged and becomes 500. No other try/catch exists for these concerns.
 
 ### Who owns what
-| Table | Scoped by |
-|---|---|
-| users, accounts, user_languages | the person's own id |
-| conversations, cards, card_attempts | own `user_id` |
-| turns | through the conversation (every read joins on `conversations.user_id`) |
-| ledger, ai_calls | own `user_id` (ai_calls null for admin tools) |
-| invites | `created_by` / `used_by` |
-| clips, settings | admin only |
+
+| Table                               | Scoped by                                                              |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| users, accounts, user_languages     | the person's own id                                                    |
+| conversations, cards, card_attempts | own `user_id`                                                          |
+| turns                               | through the conversation (every read joins on `conversations.user_id`) |
+| ledger, ai_calls                    | own `user_id` (ai_calls null for admin tools)                          |
+| invites                             | `created_by` / `used_by`                                               |
+| clips, settings                     | admin only                                                             |
 
 Ids from the client are always loaded with the user filter; a mismatch is 404. Blob paths
 start with the user id (`<userId>/turns/...`, `<userId>/attempts/...`), but the path is not
@@ -156,9 +161,10 @@ with the user filter first. One database test signs in as two people and checks 
 lookup and every audio route refuses the other's ids.
 
 ### Money (`lib/money`, pure math in `lib/money/math.ts`)
+
 - Micro-dollars (1e-6 USD) everywhere; shown as dollars and cents.
 - `metered(bill, job, model, run)` wraps every outside call. `Bill = { userId, requestId,
-  tier, exempt, markup }`. The call returns its value and its cost (the gateway's reported
+tier, exempt, markup }`. The call returns its value and its cost (the gateway's reported
   cost; otherwise the price table in `lib/ai/prices.ts` by tokens, audio seconds or
   characters, marked `estimated`). In one transaction it inserts the `ai_calls` row and
   subtracts the charge from `users.balance_micros`.
@@ -179,9 +185,11 @@ lookup and every audio route refuses the other's ids.
   Both limits are Jack's settings. A call already in flight always finishes. "Day" is the
   person's own day: their time zone is saved from the browser at onboarding
   (`users.time_zone`). The shared budget uses UTC days.
+
 - Plan-billed providers (Cartesia, ElevenLabs) are priced at their overage rate.
 
 ### Stripe (`lib/stripe`)
+
 - Checkout, one-off card payment, $10 per purchase, inline price data. The session carries
   `client_reference_id` and `payment_intent_data.metadata.userId`.
 - Webhook (signature verified): `checkout.session.completed` with `payment_status = paid`
@@ -195,6 +203,7 @@ lookup and every audio route refuses the other's ids.
 - Test mode first; Claude switches to live after the test-mode run passes (Jack's OK).
 
 ### Invites (`lib/invites`)
+
 - Everyone can make as many single-use links as they like (Jack's choice) on `/invites`:
   create, copy or share, see each link's status (open, used by whom, revoked), and revoke an
   unused one. Jack's total exposure stays bounded by the free-credit budget and the daily
@@ -217,6 +226,7 @@ lookup and every audio route refuses the other's ids.
 - Manual grants on /admin are `adjust` rows with a fresh uuid ref.
 
 ### Onboarding (`/welcome`, first sign-in)
+
 1. What should your partner call you? (prefilled from Google; required)
 2. What language do you speak at home? (required; the nine)
 3. Which languages do you want to speak? (at least one, none equal to home; for each, how
@@ -228,6 +238,7 @@ Settings enforces the same language rules later. Changing the home language leav
 cards as they are (each card stores `cue_language`); new batches use the new home language.
 
 ### Memory (`lib/memory`)
+
 - One markdown note per person, across their languages, in `users.memory`.
 - Written when a conversation ends: idle 30 minutes, or the person starts a new one. Two
   triggers: `newConversation` schedules a pass with `after()`, and a Vercel cron every 10
@@ -246,17 +257,20 @@ cards as they are (each card stores `cue_language`); new batches use the new hom
   shows it; they can edit or clear it.
 
 ### The partner (`lib/talk/partner.ts`)
+
 Echo's prompt with "Jack" replaced by the person's call name, plus their memory note and
 their own description of their level in this language as context. Structured output:
 reply, recast, and the content words of each (surface, lemma, reading). No pictures.
 
 ### Conversation screen (`components/talk`)
+
 Echo's screen, split: `Talk` (state), `useTurn` (the streamed turn), `Lines`, `MicButton`,
 `TalkHeader`, `WordSheet` (tapped word: the word, its reading, its sound). Failed clips are
 kept in IndexedDB and retried (Echo's `kept`). The language switch shows the person's
 languages. A small balance chip in the header; under $1, a gentle top-up line.
 
 ### Basic mode sweep (`components/ui/BasicSweep.tsx`)
+
 When a screen first loads in basic mode on a given day (and the moment a turn's response
 says the tier changed), a single wash of colour sweeps across the whole screen, leaving a
 small "basic" mark in the header that taps through to the credit page. CSS only, under two
@@ -265,6 +279,7 @@ is remembered per device in localStorage, so it plays once a day on each phone; 
 change during a turn plays it regardless.
 
 ### Cards (`lib/cards`, `components/cards`)
+
 - Per person, per language; the cue is in the home language; `sounds` respells for a reader
   of the home language and is empty when that can't be done.
 - Visible countdown ring for thinking time, stopping the moment they start talking; "tell
@@ -286,28 +301,34 @@ change during a turn plays it regardless.
     store a `reading`, because transcribers may write kana where the card has kanji.
 
   Every attempt is kept with its audio.
+
 - Ported from Echo unchanged in logic: `sitting.ts`, `ladder.ts`, the cards `Mic` (opened
   once per sitting, call-mode processing off). `match.ts` is ported and extended as above.
 
 ### Admin (`/admin`, `/bakeoff`)
+
 Users with balances, spend and Jack's margin by person; granted credit this month against
 the budget; who invited whom; grant or adjust credit; settings (markup, invite credit,
 budget, basic caps, model defaults); cost by provider by month with the gateway spend report
 beside it. /bakeoff is Echo's, admin only.
 
 ### Public pages
+
 `/i/<code>`, `/no-invite`, `/install` (Android/desktop install button via
 `beforeinstallprompt`; iPhone two-step picture; in-app browsers told to open Safari/Chrome),
 `/privacy`, `/terms` (what is kept, the processors, how to delete).
 
 ### Account deletion
+
 Removes conversations, turns, cards, attempts, languages, memory, accounts and every Blob
 under their id; revokes unused invites; keeps an anonymized `users` row so the money
 history stays whole. Unspent credit is forfeited (said before they confirm). Coming back
 needs a new invite.
 
 ### Moving Jack over from Echo
+
 A one-off script, `scripts/import-echo.mjs`, runs after Jack first signs in to Blethery:
+
 - It copies Echo's conversations, turns (role 'jack' becomes 'user'), cards (meaning
   becomes cue, with cue_language en) and card attempts into Jack's user. It keeps Echo's
   ids, so a re-run skips what's already there.
@@ -319,6 +340,7 @@ A one-off script, `scripts/import-echo.mjs`, runs after Jack first signs in to B
 - It drops Echo's picture fields.
 
 Cutover order:
+
 1. Run the script once, to check it.
 2. Redirect echo.jackjchen.com to blethery.com.
 3. Run it again, to pick up anything said in Echo in between.
@@ -326,10 +348,11 @@ Cutover order:
 Echo's repo and database stay untouched until Jack says otherwise.
 
 ### Environments and rollout
-| Vercel environment | Branch | Database | Stripe | Address |
-|---|---|---|---|---|
-| Production | main | `blethery` | live keys | blethery.com (.ai/.app redirect) |
-| Preview | staging | `blethery_test` | test keys | the stable branch alias for `staging` |
+
+| Vercel environment | Branch  | Database        | Stripe    | Address                               |
+| ------------------ | ------- | --------------- | --------- | ------------------------------------- |
+| Production         | main    | `blethery`      | live keys | blethery.com (.ai/.app redirect)      |
+| Preview            | staging | `blethery_test` | test keys | the stable branch alias for `staging` |
 
 1. Build on `staging`. It deploys to the stable staging alias, which is registered in the
    Google OAuth client along with blethery.com and localhost.
@@ -384,6 +407,7 @@ Echo). Friends install it from `/install`, linked from every invite.
 
 Finish the three setups that only you can do, and put the keys in `blethery/.env.local`.
 Claude moves them into the Vercel project.
+
 1. The Google OAuth client, with blethery.com, the staging alias and localhost in the
    redirect URIs, and the consent screen published "In production". In "Testing", only
    listed test users can sign in. The basic email and profile scopes need no Google
@@ -405,6 +429,7 @@ Claude moves them into the Vercel project.
   carefully: money moving through Stripe, and recordings of friends' voices.
 
 <!-- gstack:office-hours:concerns:start -->
+
 ## Reviewer Concerns
 
 Disposition: CONCERNS_RECORDED
@@ -580,11 +605,13 @@ Stop: CONVERGENCE
 **R1-20 → R2-7 (persisting)**
 
 > The cutover is now run, redirect, run again, and the re-run keeps Echo ids and 'skips what's already there'. New rows are picked up, but changes Jack makes in Echo between run 1 and the redirect to rows that already exist (card progress, new turns in already-imported conversations) are still lost.
+
 <!-- gstack:office-hours:concerns:end -->
 
 ## Build decisions on the remaining concerns (2026-10-15)
 
 Decided by Claude under Jack's standing rule ("decide engineering yourself").
+
 - **R2-1, machines can't reach staging:** staging gets Vercel's Protection Bypass for
   Automation. The Stripe test webhook URL and the end-to-end runner send the bypass secret.
   Test-mode and live webhooks are registered separately (staging and production).

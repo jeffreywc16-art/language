@@ -33,7 +33,8 @@ export function words(s: string): string[] {
 }
 
 /** Katakana to hiragana, so either spelling of a Japanese word matches. */
-const toHiragana = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const toHiragana = (s: string) =>
+  s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 function units(s: string, script: Judge['script']): string[] {
   if (script === 'latin') return words(s);
@@ -42,7 +43,12 @@ function units(s: string, script: Judge['script']): string[] {
 }
 
 /** How much of the target they said, in order: 0 to 1. */
-export function matchScore(target: string, attempt: string, script: Judge['script'] = 'latin', optional: string[] = []): number {
+export function matchScore(
+  target: string,
+  attempt: string,
+  script: Judge['script'] = 'latin',
+  optional: string[] = [],
+): number {
   const t = units(target, script).filter((w) => !optional.includes(w));
   const a = units(attempt, script);
   if (!t.length) return 0;

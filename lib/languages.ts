@@ -35,8 +35,16 @@ export type Language = {
   basicVoice: VoicePick;
 };
 
-const cartesia = (voice: string): VoicePick => ({ provider: 'cartesia', model: 'sonic-3.6', voice });
-const fish = (voice: string): VoicePick => ({ provider: 'gateway', model: 'fish-audio/drama-3', voice });
+const cartesia = (voice: string): VoicePick => ({
+  provider: 'cartesia',
+  model: 'sonic-3.6',
+  voice,
+});
+const fish = (voice: string): VoicePick => ({
+  provider: 'gateway',
+  model: 'fish-audio/drama-3',
+  voice,
+});
 const LATIN_ENDS = '.!?…';
 
 export const LANGUAGES: Language[] = [

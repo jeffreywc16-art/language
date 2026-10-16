@@ -5,7 +5,8 @@
 export const TOP_UP_CENTS = 1000;
 const centsToMicros = (cents: number) => cents * 10_000;
 
-const idOf = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : (v?.id ?? null));
+const idOf = (v: string | { id: string } | null | undefined) =>
+  typeof v === 'string' ? v : (v?.id ?? null);
 
 export type LedgerEntry = {
   kind: 'topup' | 'refund';
@@ -38,12 +39,22 @@ export function topUpFrom(s: Session): LedgerEntry | null {
   };
 }
 
-type Refund = { id: string; amount: number; status: string | null; payment_intent: string | { id: string } | null };
+type Refund = {
+  id: string;
+  amount: number;
+  status: string | null;
+  payment_intent: string | { id: string } | null;
+};
 
 /** Each successful refund takes back what it returned, keyed by the refund, so partial refunds add up. */
 export function refundFrom(r: Refund): LedgerEntry | null {
   if (r.status !== 'succeeded' || r.amount <= 0) return null;
-  return { kind: 'refund', ref: r.id, micros: -centsToMicros(r.amount), paymentIntent: idOf(r.payment_intent) };
+  return {
+    kind: 'refund',
+    ref: r.id,
+    micros: -centsToMicros(r.amount),
+    paymentIntent: idOf(r.payment_intent),
+  };
 }
 
 type Dispute = { id: string; amount: number; payment_intent: string | { id: string } | null };

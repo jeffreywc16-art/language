@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { chargeFor, decideTier, formatUsd, grantFor, startOfDay, type Bill, type TierInput } from '@/lib/money/math';
+import {
+  chargeFor,
+  decideTier,
+  formatUsd,
+  grantFor,
+  startOfDay,
+  type Bill,
+  type TierInput,
+} from '@/lib/money/math';
 
 const bill = (over: Partial<Bill> = {}): Bill => ({
   userId: 'u',
@@ -55,12 +63,20 @@ describe('decideTier', () => {
   });
   it('is basic without credit, and forceBasic wins over everything', () => {
     expect(decideTier(base, 'turn').tier).toBe('basic');
-    expect(decideTier({ ...base, exempt: true, balanceMicros: 5e6, forceBasic: true }, 'turn').tier).toBe('basic');
+    expect(
+      decideTier({ ...base, exempt: true, balanceMicros: 5e6, forceBasic: true }, 'turn').tier,
+    ).toBe('basic');
   });
   it('rests when their day or everyone’s budget is used up', () => {
-    expect(decideTier({ ...base, turnsToday: 60 }, 'turn')).toEqual({ tier: 'resting', reason: 'your-day' });
+    expect(decideTier({ ...base, turnsToday: 60 }, 'turn')).toEqual({
+      tier: 'resting',
+      reason: 'your-day',
+    });
     expect(decideTier({ ...base, turnsToday: 60 }, 'answer').tier).toBe('basic');
-    expect(decideTier({ ...base, basicSpentTodayMicros: 3e6 }, 'answer')).toEqual({ tier: 'resting', reason: 'everyone' });
+    expect(decideTier({ ...base, basicSpentTodayMicros: 3e6 }, 'answer')).toEqual({
+      tier: 'resting',
+      reason: 'everyone',
+    });
   });
 });
 

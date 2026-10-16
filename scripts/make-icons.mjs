@@ -1,11 +1,14 @@
-// Draws the mark (a dot with two ripples going out to the right: a voice and
-// its echo, sea-green on paper) as PNGs with no dependencies: a tiny PNG
-// encoder over zlib, after Luminate's.
+// Draws the mark (two overlapping speech bubbles, sea-green in front talking
+// from the left, warm amber behind answering from the right, on paper) as PNGs
+// with no dependencies: a tiny PNG encoder over zlib, after Echo's.
+// The mark stays inside the middle 80% circle, so the 512 doubles as the
+// maskable icon. Run: node scripts/make-icons.mjs
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const BG = [243, 238, 229];
-const INK = [45, 107, 95];
+const PAPER = [243, 238, 229];
+const GREEN = [45, 107, 95];
+const AMBER = [181, 118, 42];
 
 function crc32(buf) {
   let c,
@@ -25,30 +28,64 @@ function chunk(type, data) {
   crc.writeUInt32BE(crc32(td));
   return Buffer.concat([len, td, crc]);
 }
+
+// Signed distances on a 32 grid: negative inside, positive outside.
+function roundRect(px, py, [x0, y0, x1, y1], r) {
+  const qx = Math.abs(px - (x0 + x1) / 2) - (x1 - x0) / 2 + r;
+  const qy = Math.abs(py - (y0 + y1) / 2) - (y1 - y0) / 2 + r;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+}
+function triangle(px, py, pts) {
+  let d = Infinity,
+    sign = 0;
+  for (let i = 0; i < 3; i++) {
+    const [ax, ay] = pts[i],
+      [bx, by] = pts[(i + 1) % 3];
+    const ex = bx - ax,
+      ey = by - ay;
+    const t = Math.max(0, Math.min(1, ((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey)));
+    d = Math.min(d, Math.hypot(px - ax - t * ex, py - ay - t * ey));
+    sign += Math.sign(ex * (py - ay) - ey * (px - ax));
+  }
+  return Math.abs(sign) === 3 ? -d : d;
+}
+const bubble = (body, r, tail) => (x, y) =>
+  Math.min(roundRect(x, y, body, r), triangle(x, y, tail));
+
+const back = bubble([13, 7.5, 25.5, 18], 3.6, [
+  [19.5, 17],
+  [23.5, 17],
+  [24.5, 21.5],
+]);
+const front = bubble([6.5, 12, 20, 23], 3.8, [
+  [9, 22],
+  [13.5, 22],
+  [8.5, 25.5],
+]);
+const GAP = 1.3; // a ring of paper round the front bubble keeps the two apart at 48px
+
+function colourAt(x, y) {
+  const f = front(x, y);
+  if (f <= 0) return GREEN;
+  if (f <= GAP) return PAPER;
+  return back(x, y) <= 0 ? AMBER : PAPER;
+}
+
 function png(size) {
   const raw = Buffer.alloc((size * 4 + 1) * size);
-  const s = size / 32; // drawn on a 32 grid
-  const cx = 12 * s,
-    cy = 16 * s;
-  const dotR = 3.6 * s,
-    w = 1.7 * s,
-    rings = [7.5 * s, 12.5 * s];
+  const s = 32 / size;
+  const N = 4; // 4x4 samples per pixel for smooth edges
   for (let y = 0; y < size; y++) {
     raw[y * (size * 4 + 1)] = 0;
     for (let x = 0; x < size; x++) {
-      let hit = 0;
-      for (let sy = 0; sy < 4; sy++)
-        for (let sx = 0; sx < 4; sx++) {
-          const px = x + (sx + 0.5) / 4,
-            py = y + (sy + 0.5) / 4;
-          const d = Math.hypot(px - cx, py - cy);
-          const ang = Math.abs(Math.atan2(py - cy, px - cx));
-          if (d <= dotR) hit++;
-          else if (ang < 0.95 && rings.some((r, i) => Math.abs(d - r) <= w / 2 + (i ? 0 : 0.2 * s))) hit++;
+      const sum = [0, 0, 0];
+      for (let sy = 0; sy < N; sy++)
+        for (let sx = 0; sx < N; sx++) {
+          const c = colourAt((x + (sx + 0.5) / N) * s, (y + (sy + 0.5) / N) * s);
+          for (let k = 0; k < 3; k++) sum[k] += c[k];
         }
-      const a = hit / 16;
       const i = y * (size * 4 + 1) + 1 + x * 4;
-      for (let k = 0; k < 3; k++) raw[i + k] = Math.round(BG[k] * (1 - a) + INK[k] * a);
+      for (let k = 0; k < 3; k++) raw[i + k] = Math.round(sum[k] / (N * N));
       raw[i + 3] = 255;
     }
   }

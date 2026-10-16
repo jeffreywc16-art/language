@@ -16,7 +16,10 @@ const mine = (userId: string, code: string) =>
   and(eq(cards.userId, userId), eq(cards.language, code), isNull(cards.removedAt));
 
 export async function cardOf(userId: string, id: string): Promise<Card> {
-  const [c] = await db.select().from(cards).where(and(eq(cards.id, id), eq(cards.userId, userId)));
+  const [c] = await db
+    .select()
+    .from(cards)
+    .where(and(eq(cards.id, id), eq(cards.userId, userId)));
   return found(c, 'No such card');
 }
 
@@ -53,7 +56,10 @@ export async function deck(userId: string, code: string): Promise<Card[]> {
 export async function review(userId: string, id: string, clean: boolean) {
   const c = await cardOf(userId, id);
   const next = nextReview(c.step, clean);
-  await db.update(cards).set({ step: next.step, dueAt: next.dueAt, seenAt: new Date() }).where(eq(cards.id, c.id));
+  await db
+    .update(cards)
+    .set({ step: next.step, dueAt: next.dueAt, seenAt: new Date() })
+    .where(eq(cards.id, c.id));
 }
 
 export async function removeCard(userId: string, id: string) {
@@ -63,8 +69,16 @@ export async function removeCard(userId: string, id: string) {
 
 /** Every phrase in their deck, for the checker to listen for (lib/speech/stt says why). */
 export async function phrasesOf(userId: string, code: string): Promise<string[]> {
-  const rows = await db.select({ phrase: cards.phrase }).from(cards).where(mine(userId, code)).orderBy(asc(cards.rank));
-  return [...new Set(rows.map((r) => r.phrase.replace(/[.?!…,;:。！？，、]/g, '').trim()).filter(Boolean))];
+  const rows = await db
+    .select({ phrase: cards.phrase })
+    .from(cards)
+    .where(mine(userId, code))
+    .orderBy(asc(cards.rank));
+  return [
+    ...new Set(
+      rows.map((r) => r.phrase.replace(/[.?!…,;:。！？，、]/g, '').trim()).filter(Boolean),
+    ),
+  ];
 }
 
 /** Where a card stands, for grouping the deck screen. */

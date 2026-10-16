@@ -39,7 +39,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           .select({ userId: accounts.userId })
           .from(accounts)
           .where(
-            and(eq(accounts.provider, account.provider), eq(accounts.providerAccountId, account.providerAccountId)),
+            and(
+              eq(accounts.provider, account.provider),
+              eq(accounts.providerAccountId, account.providerAccountId),
+            ),
           );
         token.userId = row?.userId;
       }

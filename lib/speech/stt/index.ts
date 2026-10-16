@@ -44,7 +44,10 @@ export async function hear(
         ...(expect
           ? {
               providerOptions: {
-                openai: { language: expect.hint, ...(terms?.length ? { prompt: terms.join(', ') } : {}) },
+                openai: {
+                  language: expect.hint,
+                  ...(terms?.length ? { prompt: terms.join(', ') } : {}),
+                },
                 azure: { locales: [expect.locale] },
               },
             }

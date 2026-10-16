@@ -17,7 +17,11 @@ import type { User } from '@/lib/auth/session';
 
 const LEASE_MS = 5 * 60_000;
 
-export function memoryPrompt(name: string, note: string, talks: { language: string; lines: string[] }[]) {
+export function memoryPrompt(
+  name: string,
+  note: string,
+  talks: { language: string; lines: string[] }[],
+) {
   const body = talks
     .map((t) => `A conversation in ${languageOf(t.language).name}:\n${t.lines.join('\n')}`)
     .join('\n\n');
@@ -53,7 +57,10 @@ export async function peopleWithPending(): Promise<string[]> {
     .where(
       and(
         isNull(users.deletedAt),
-        or(isNull(conversations.memorizedAt), lt(conversations.memorizedAt, conversations.lastTurnAt)),
+        or(
+          isNull(conversations.memorizedAt),
+          lt(conversations.memorizedAt, conversations.lastTurnAt),
+        ),
         lt(conversations.lastTurnAt, ended),
       ),
     );
@@ -66,7 +73,13 @@ export async function remember(userId: string, opts: { include?: string } = {}):
   const [claimed] = await db
     .update(users)
     .set({ memorizingUntil: new Date(now.getTime() + LEASE_MS) })
-    .where(and(eq(users.id, userId), isNull(users.deletedAt), or(isNull(users.memorizingUntil), lt(users.memorizingUntil, now))))
+    .where(
+      and(
+        eq(users.id, userId),
+        isNull(users.deletedAt),
+        or(isNull(users.memorizingUntil), lt(users.memorizingUntil, now)),
+      ),
+    )
     .returning();
   if (!claimed) return;
   try {
@@ -77,10 +90,19 @@ export async function remember(userId: string, opts: { include?: string } = {}):
 }
 
 async function fold(user: User, include?: string) {
+  const unfolded = or(
+    isNull(conversations.memorizedAt),
+    lt(conversations.memorizedAt, conversations.lastTurnAt),
+  );
   const filter = include
-    ? and(eq(conversations.userId, user.id), eq(conversations.id, include))
+    ? and(eq(conversations.userId, user.id), eq(conversations.id, include), unfolded)
     : pendingFilter(user.id);
-  const pending = await db.select().from(conversations).where(filter).orderBy(asc(conversations.lastTurnAt)).limit(10);
+  const pending = await db
+    .select()
+    .from(conversations)
+    .where(filter)
+    .orderBy(asc(conversations.lastTurnAt))
+    .limit(10);
   if (!pending.length) return;
   // A pass costs a little; skip it (to retry later) when basic mode is resting.
   const { stack, bill } = await billFor(user, 'answer').catch(() => ({ stack: null, bill: null }));
@@ -88,8 +110,14 @@ async function fold(user: User, include?: string) {
 
   const talks: { language: string; lines: string[] }[] = [];
   for (const c of pending) {
-    const rows = await db.select().from(turns).where(eq(turns.conversationId, c.id)).orderBy(asc(turns.at));
-    const lines = rows.map((t) => `${t.role === 'partner' ? 'Friend' : user.callName || 'Them'}: ${t.text}`);
+    const rows = await db
+      .select()
+      .from(turns)
+      .where(eq(turns.conversationId, c.id))
+      .orderBy(asc(turns.at));
+    const lines = rows.map(
+      (t) => `${t.role === 'partner' ? 'Friend' : user.callName || 'Them'}: ${t.text}`,
+    );
     if (lines.length) talks.push({ language: c.language, lines });
   }
   const startedAt = new Date();

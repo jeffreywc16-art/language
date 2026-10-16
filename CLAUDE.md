@@ -49,9 +49,26 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
 - Tests are barebones: the pure logic, plus `npm run test:db` (user isolation, money,
   invites) against the `blethery_test` database. Never test against live data.
 
+## Environments
+
+|                                   | Branch  | Database        | Stripe |
+| --------------------------------- | ------- | --------------- | ------ |
+| Production                        | main    | `blethery`      | live   |
+| Preview (staging)                 | staging | `blethery_test` | test   |
+| Local (`.env.local`, `.env.test`) | any     | `blethery_test` | test   |
+
+Build on `staging`; merge to `main` only when staging passes its end-to-end checks.
+
 ## Commands
 
-- `npm run dev`; `npm run typecheck`, `npm run lint`, `npm run format`
+- `npm run dev`; local sign-in as anyone in the test database: `DEV_USER=<email> npm run dev`
+- `npm run typecheck`, `npm run lint`, `npm run format`
 - Tests need Node 22 on this machine: `npx -y node@22.12.0 ./node_modules/vitest/vitest.mjs run`
-- `npm run db:push` (drizzle push against `.env.local`'s database)
-- Gateway auth locally: `VERCEL_OIDC_TOKEN` from `vercel env pull` (about 12 h)
+  - database tests (blethery_test): `npx -y node@22.12.0 --env-file=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.db.config.mts`
+  - the language gate (live providers, costs a little): `npx -y node@22.12.0 --env-file=.env.local ./node_modules/vitest/vitest.mjs run --config vitest.live.config.mts`
+- `npm run db:push` pushes the schema to `.env.local`'s database (the test one). Production:
+  `DATABASE_URL_UNPOOLED=<production url> npx drizzle-kit push`, deliberately.
+- `node --env-file=.env.test scripts/seed-e2e.mjs`: the two staging test people.
+- `scripts/import-echo.mjs`: moves Jack's Echo history in (instructions at its top).
+- Gateway auth locally: `VERCEL_OIDC_TOKEN` from `vercel env pull` (about 12 h); never
+  overwrite `.env.local` with a pull, copy the one line.

@@ -32,7 +32,11 @@ export function formatUsd(micros: number): string {
 }
 
 /** The free credit an invite grants now: what's left of the month's budget, up to the invite's credit. */
-export function grantFor(creditMicros: number, budgetMicros: number, grantedMicros: number): number {
+export function grantFor(
+  creditMicros: number,
+  budgetMicros: number,
+  grantedMicros: number,
+): number {
   return Math.max(0, Math.min(creditMicros, budgetMicros - grantedMicros));
 }
 
@@ -48,14 +52,13 @@ export type TierInput = {
   caps: { turns: number; answers: number; budgetMicros: number };
 };
 
-export type TierDecision =
-  | { tier: Tier }
-  | { tier: 'resting'; reason: 'your-day' | 'everyone' };
+export type TierDecision = { tier: Tier } | { tier: 'resting'; reason: 'your-day' | 'everyone' };
 
 /** Premium while there's credit; basic after; resting when basic mode is used up for today. */
 export function decideTier(i: TierInput, use: 'turn' | 'answer'): TierDecision {
   if (!i.forceBasic && (i.exempt || i.balanceMicros > 0)) return { tier: 'premium' };
-  if (i.basicSpentTodayMicros >= i.caps.budgetMicros) return { tier: 'resting', reason: 'everyone' };
+  if (i.basicSpentTodayMicros >= i.caps.budgetMicros)
+    return { tier: 'resting', reason: 'everyone' };
   const used = use === 'turn' ? i.turnsToday : i.answersToday;
   const cap = use === 'turn' ? i.caps.turns : i.caps.answers;
   if (used >= cap) return { tier: 'resting', reason: 'your-day' };

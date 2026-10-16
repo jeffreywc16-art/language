@@ -29,13 +29,17 @@ describe('topUpFrom', () => {
 
 describe('refunds and disputes', () => {
   it('takes back each successful refund on its own key', () => {
-    expect(refundFrom({ id: 're_1', amount: 400, status: 'succeeded', payment_intent: 'pi_1' })).toEqual({
+    expect(
+      refundFrom({ id: 're_1', amount: 400, status: 'succeeded', payment_intent: 'pi_1' }),
+    ).toEqual({
       kind: 'refund',
       ref: 're_1',
       micros: -4_000_000,
       paymentIntent: 'pi_1',
     });
-    expect(refundFrom({ id: 're_2', amount: 400, status: 'pending', payment_intent: 'pi_1' })).toBeNull();
+    expect(
+      refundFrom({ id: 're_2', amount: 400, status: 'pending', payment_intent: 'pi_1' }),
+    ).toBeNull();
   });
   it('a dispute takes back only what was not already refunded', () => {
     const d = { id: 'dp_1', amount: 1000, payment_intent: { id: 'pi_1' } };
