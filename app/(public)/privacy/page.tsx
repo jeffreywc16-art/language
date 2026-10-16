@@ -26,6 +26,10 @@ export default function PrivacyPage() {
         <li>
           Your payments: amounts and dates. Never your card number. Stripe holds that, not us.
         </li>
+        <li>
+          If you sign in before you’re invited: just your name and email, on the waitlist, until
+          you’re let in. Ask to be taken off any time.
+        </li>
       </ul>
 
       <h2>How long</h2>

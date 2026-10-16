@@ -97,3 +97,17 @@ export const invites = pgTable(
   },
   (t) => [index('invites_created_by').on(t.createdBy)],
 );
+
+/**
+ * People sign-in turned away for want of an invite, by Google email (Jack,
+ * 2026-10-16: "maybe we should have a wait list"). Letting one in attaches an
+ * invite of Jack's, which their next sign-in uses; the row goes once they join.
+ */
+export const waitlist = pgTable('waitlist', {
+  email: text('email').primaryKey(),
+  name: text('name').notNull().default(''),
+  tries: integer('tries').notNull().default(1),
+  inviteCode: text('invite_code').references(() => invites.code),
+  firstAt: at('first_at').notNull().defaultNow(),
+  lastAt: at('last_at').notNull().defaultNow(),
+});

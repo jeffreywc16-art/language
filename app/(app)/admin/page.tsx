@@ -10,15 +10,18 @@ import People from '@/components/pages/admin/People';
 import Providers from '@/components/pages/admin/Providers';
 import ConfigForm from '@/components/pages/admin/ConfigForm';
 import ForceBasic from '@/components/pages/admin/ForceBasic';
+import Waitlist from '@/components/pages/admin/Waitlist';
+import { waiting } from '@/lib/invites/waitlist';
 
 export default async function AdminPage() {
   const user = await pageUser({ admin: true });
-  const [config, rows, totals, granted, providers] = await Promise.all([
+  const [config, rows, totals, granted, providers, waitlist] = await Promise.all([
     getConfig(),
     people(),
     monthTotals(),
     grantedThisMonth(),
     costByProvider(),
+    waiting(),
   ]);
 
   return (
@@ -28,6 +31,12 @@ export default async function AdminPage() {
         note="Live in basic mode for a while, the way friends do when their credit runs out."
       >
         <ForceBasic on={!!user.prefs.forceBasic} />
+      </Section>
+      <Section
+        title="Waitlist"
+        note="People who tried to sign in without an invite. Let someone in, then tell them to sign in again with the same Google account."
+      >
+        <Waitlist rows={waitlist} />
       </Section>
       <Section title="This month">
         <Totals t={totals} granted={granted} budget={config.freeBudgetMicros} />

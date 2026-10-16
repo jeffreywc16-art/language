@@ -21,12 +21,12 @@ export default async function NoInvitePage({
       : error && !why
         ? {
             title: 'That didn’t work',
-            body: 'Something went wrong signing in with Google. It’s usually a blip, so give it another go in a moment.',
-            action: 'Try again',
+            body: 'Sign-in didn’t finish. That can happen after going back partway through. Start again from the beginning.',
+            action: 'Start again',
           }
         : {
-            title: 'Not just yet',
-            body: `${brand.name} is invite-only for now. Ask a friend who uses it for a link.`,
+            title: 'You’re on the waitlist',
+            body: `${brand.name} is invite-only for now, so we’ve put you on the list. Once you’re let in, sign in again with the same Google account. If a friend already uses ${brand.name}, an invite link from them gets you in straight away.`,
             action: `Back to ${brand.name}`,
           };
 

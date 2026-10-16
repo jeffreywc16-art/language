@@ -10,6 +10,7 @@ import { badRequest } from '@/lib/http';
 import { saveConfig } from '@/lib/config.server';
 import type { Config } from '@/lib/config';
 import { savePrefs } from '@/lib/people/profile';
+import { letIn } from '@/lib/invites/waitlist';
 
 export const updateConfig = action(
   async (_user, patch: Partial<Config>) => {
@@ -33,6 +34,15 @@ export const adjustCredit = action(
         .set({ balanceMicros: sql`${users.balanceMicros} + ${micros}` })
         .where(eq(users.id, userId));
     });
+    revalidatePath('/admin');
+  },
+  { admin: true },
+);
+
+/** Lets someone off the waitlist: their next sign-in gets them in. */
+export const letInFromWaitlist = action(
+  async (user, email: string) => {
+    await letIn(user.id, email);
     revalidatePath('/admin');
   },
   { admin: true },

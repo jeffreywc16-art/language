@@ -5,10 +5,12 @@ import { db } from '@/lib/db';
 import { accounts, users } from '@/lib/db/schema';
 import { joinWithInvite, type Person } from '@/lib/invites/join';
 import { verify } from '@/lib/auth/signed';
+import { joinWaitlist, leaveWaitlist, waitingInvite } from '@/lib/invites/waitlist';
 
 // Who may sign in: the whole authorization boundary for new people. An existing
 // account; Jack (by his verified Google email); or someone carrying a valid
-// unused invite. Everyone else is turned away before an account exists.
+// unused invite, from a friend's link or from Jack letting them off the
+// waitlist. Everyone else goes on the waitlist, before any account exists.
 
 export const INVITE_COOKIE = 'blethery-invite';
 
@@ -26,11 +28,17 @@ export async function admit(p: Person & { emailVerified: boolean }): Promise<Adm
   if (admin && p.emailVerified && p.email.toLowerCase() === admin)
     return { userId: await ensureAdmin(p) };
 
-  const code = verify((await cookies()).get(INVITE_COOKIE)?.value);
-  if (!code) return { refuse: 'no-invite' };
+  const linked = verify((await cookies()).get(INVITE_COOKIE)?.value);
+  const code = linked ?? (p.emailVerified ? await waitingInvite(p.email) : null);
+  if (!code) {
+    await joinWaitlist(p);
+    return { refuse: 'no-invite' };
+  }
   const userId = await joinWithInvite(code, p);
-  (await cookies()).delete(INVITE_COOKIE);
-  return userId ? { userId } : { refuse: 'invite-used' };
+  if (linked) (await cookies()).delete(INVITE_COOKIE);
+  if (!userId) return { refuse: 'invite-used' };
+  await leaveWaitlist(p.email);
+  return { userId };
 }
 
 /** Jack's row: found by email (e.g. made by a script) or created; never charged. */
