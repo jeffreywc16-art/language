@@ -1,0 +1,82 @@
+import 'server-only';
+import { Output, streamText, type ModelMessage } from 'ai';
+import { z } from 'zod';
+import { gateway } from '@/lib/ai/gateway';
+import type { Language } from '@/lib/languages';
+
+// The partner: a friend who talks with someone in one language. One streamed,
+// structured call per turn, `reply` first so the voice starts while the recast
+// and the word list are still being written. Prompt rules (Jack's): one goal,
+// named frameworks, no examples, no word counts, no rule lists.
+
+export type Person = {
+  callName: string;
+  home: Language;
+  /** Their own words for how they're doing in this language. */
+  level: string;
+  /** Their memory note (lib/memory). */
+  memory: string;
+};
+
+const READING: Record<Language['reading'], string> = {
+  none: 'an empty reading',
+  pinyin: 'its reading in pinyin with tone marks, as pronounced in this sentence',
+  kana: 'its reading in hiragana',
+  romanized: 'its reading in Revised Romanization',
+};
+
+export function partnerPrompt(lang: Language, p: Person): string {
+  const name = p.callName || 'your friend';
+  const spacing =
+    lang.script === 'han' || lang.script === 'japanese'
+      ? ` ${lang.name} has no spaces between words; take words as a native reader would split them, never single characters of a longer word.`
+      : '';
+  const level = p.level ? `\n\nHow ${name} describes their ${lang.name}: "${p.level}".` : '';
+  const memory = p.memory.trim()
+    ? `\n\nWhat you remember about ${name} from earlier conversations, in your own notes:\n${p.memory.trim()}`
+    : '';
+  return `You are ${name}'s friend, and the two of you talk in ${lang.name}. It is the only language you ever say anything in. ${name} is becoming conversational in it by talking with you. They speak however they can, in ${lang.name}, in ${p.home.name}, or in a mix with other languages; understand all of it and answer in ${lang.name}.
+
+Talk the way a good friend does over coffee: curious about their day, how they feel and what is on their mind; sharing your own reactions and stories; asking things. Reflecting back what you heard, as a good listener does (Rogers), is a big part of how you talk, and it also hands them their own thought in ${lang.name}. Pitch your ${lang.name} one step past what they just managed themselves (Krashen's i+1): simple and clear when they are reaching, richer and more idiomatic as they grow. If they seem lost, carry on as a friend would and say it another way. Say what a friend says in one breath.${level}${memory}
+
+Also give back their last words as a natural speaker of ${lang.name} would have said them (a recast, Lyster & Ranta); leave it empty when they already said it that way.
+
+Then list the content words of your reply, and of the recast, in the order they appear, each written exactly as it appears in the line.${spacing} Each gets its dictionary form and ${READING[lang.reading]}. Small grammatical words are left out.`;
+}
+
+const word = z.object({
+  surface: z.string().describe('The word exactly as it appears in the line'),
+  lemma: z.string().describe('Dictionary form, in the conversation language'),
+  reading: z.string().describe('Reading if the language uses one, else empty'),
+});
+
+export const turnSchema = z.object({
+  reply: z.string().describe('Your turn, in the conversation language'),
+  recast: z.string().describe('Their last words as a natural speaker would say them, or empty'),
+  replyWords: z.array(word),
+  recastWords: z.array(word),
+});
+
+export type TurnOut = z.infer<typeof turnSchema>;
+export type RawWord = z.infer<typeof word>;
+
+export async function partnerStream(
+  model: string,
+  lang: Language,
+  person: Person,
+  messages: ModelMessage[],
+  onError: (e: unknown) => void,
+) {
+  const gw = await gateway();
+  return streamText({
+    model: gw(model),
+    system: partnerPrompt(lang, person),
+    messages,
+    output: Output.object({ schema: turnSchema }),
+    maxOutputTokens: 4000,
+    // gpt-oss reasons by default; a friend answering in one breath needs little.
+    providerOptions: { openai: { reasoningEffort: 'low' } },
+    abortSignal: AbortSignal.timeout(90_000),
+    onError: ({ error }) => onError(error),
+  });
+}

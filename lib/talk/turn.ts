@@ -1,0 +1,137 @@
+import 'server-only';
+import { after } from 'next/server';
+import { eq } from 'drizzle-orm';
+import { db } from '@/lib/db';
+import { turns } from '@/lib/db/schema';
+import { languageOf } from '@/lib/languages';
+import { hintsFor } from '@/lib/languages';
+import { recordingPath, writeBlob } from '@/lib/blob';
+import { gatewayCost, metered } from '@/lib/money/meter';
+import { billFor } from '@/lib/money/tier';
+import { hearWithBackup } from '@/lib/speech/stt';
+import { breathOf, learningOf, personFor } from '@/lib/people/learning';
+import { partnerStream, type TurnOut } from '@/lib/talk/partner';
+import { toSegments } from '@/lib/talk/segments';
+import { historyMessages, OPENER, touch, turnsOf, type Conversation } from '@/lib/talk/conversations';
+import type { User } from '@/lib/auth/session';
+
+// One turn, as events the screen and the voice can act on before it's done:
+//   tier    which stack is answering (the screen sweeps when it turns basic)
+//   heard   what the transcriber heard (their turn only)
+//   say     the reply so far (the voice speaks each finished sentence)
+//   reply   the whole reply
+//   recast  their words, the natural way (may be empty)
+//   lines   both lines cut into tappable words
+//   done    saved; ids of the stored turns
+//   error   which stage failed
+
+export type Send = (event: Record<string, unknown>) => void;
+
+export async function runTurn(user: User, conversation: Conversation, audio: Blob | null, send: Send) {
+  const requestId = crypto.randomUUID();
+  const { stack, bill } = await billFor(user, 'turn', requestId);
+  send({ t: 'tier', tier: stack.tier });
+  const lang = languageOf(conversation.language);
+  const learning = await learningOf(user.id);
+  const history = await turnsOf(conversation.id);
+  const t0 = Date.now();
+  const timings: Record<string, number> = {};
+
+  let heard = '';
+  let bytes: Uint8Array | null = null;
+  if (audio) {
+    bytes = new Uint8Array(await audio.arrayBuffer());
+    try {
+      const h = await hearWithBackup(bill, stack.transcriber, stack.transcriberBackup, bytes, audio.type || 'audio/wav', {
+        hints: hintsFor(breathOf(user, learning)),
+      });
+      heard = h.text;
+      timings.transcribe = Date.now() - t0;
+    } catch (e) {
+      return send({ t: 'error', stage: 'heard', message: e instanceof Error ? e.message : String(e) });
+    }
+    if (!heard) return send({ t: 'error', stage: 'heard', message: 'Nothing heard' });
+    send({ t: 'heard', text: heard });
+  }
+
+  const messages = historyMessages(history);
+  messages.push({ role: 'user', content: audio ? heard : OPENER });
+  const started = Date.now();
+  let out: TurnOut;
+  try {
+    out = await metered(bill, 'partner', stack.partner, async () => {
+      let failure: unknown = null;
+      const result = await partnerStream(stack.partner, lang, personFor(user, learning, lang.code), messages, (e) => (failure = e));
+      let said = '';
+      let replyDone = false;
+      for await (const partial of result.partialOutputStream) {
+        const p = partial as Partial<TurnOut>;
+        if (replyDone) continue;
+        if (typeof p.reply === 'string' && p.reply !== said) send({ t: 'say', text: (said = p.reply) });
+        // The reply is whole once the model has moved on to the next field.
+        if (p.recast !== undefined) {
+          replyDone = true;
+          timings.reply = Date.now() - t0;
+          send({ t: 'reply', text: said });
+        }
+      }
+      let value: TurnOut;
+      try {
+        value = await result.output;
+      } catch (e) {
+        // The stream's own error says more than "no output".
+        throw failure ?? e;
+      }
+      if (!replyDone) send({ t: 'reply', text: value.reply });
+      const usage = await result.usage;
+      return {
+        value,
+        costUsd: gatewayCost(await result.providerMetadata),
+        units: { inputTokens: usage.inputTokens ?? 0, outputTokens: usage.outputTokens ?? 0 },
+      };
+    });
+  } catch (e) {
+    return send({ t: 'error', stage: 'reply', message: e instanceof Error ? e.message : String(e) });
+  }
+
+  send({ t: 'recast', text: audio ? out.recast : '' });
+  const reply = toSegments(out.reply, out.replyWords);
+  const recast = audio && out.recast ? toSegments(out.recast, out.recastWords) : null;
+  timings.total = Date.now() - t0;
+  send({ t: 'lines', reply: reply.segments, recast: recast?.segments ?? null });
+
+  const ids: { user?: string; partner?: string } = {};
+  if (audio) {
+    const [u] = await db
+      .insert(turns)
+      .values({
+        conversationId: conversation.id,
+        role: 'user',
+        text: heard,
+        recast: out.recast || null,
+        recastSegments: recast?.segments ?? null,
+        models: { transcriber: stack.transcriber },
+        timings,
+        at: new Date(started - 1),
+      })
+      .returning({ id: turns.id });
+    ids.user = u.id;
+  }
+  const [p] = await db
+    .insert(turns)
+    .values({ conversationId: conversation.id, role: 'partner', text: out.reply, segments: reply.segments, models: { partner: stack.partner } })
+    .returning({ id: turns.id });
+  ids.partner = p.id;
+  await touch(conversation.id);
+  send({ t: 'done', ...ids });
+
+  // Their recording goes to the private store after the answer is out.
+  if (bytes && ids.user) {
+    const clip = bytes;
+    const turnId = ids.user;
+    after(async () => {
+      const path = await writeBlob(recordingPath(user.id, 'turns', turnId), clip, 'audio/wav');
+      await db.update(turns).set({ audioPath: path }).where(eq(turns.id, turnId));
+    });
+  }
+}

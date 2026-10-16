@@ -1,0 +1,91 @@
+import {
+  bigint,
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import type { Prefs } from '@/lib/ai/prefs';
+
+const at = (name: string) => timestamp(name, { withTimezone: true });
+
+/**
+ * One person. `balance_micros` is the running copy of ledger minus charges
+ * (lib/money); `memory` is their note (lib/memory). A deleted person keeps an
+ * anonymized row so the money history stays whole.
+ */
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    email: text('email').notNull(),
+    name: text('name').notNull().default(''),
+    callName: text('call_name').notNull().default(''),
+    image: text('image'),
+    homeLanguage: text('home_language').notNull().default('en'),
+    /** Their own day, for basic-mode limits (saved from the browser at onboarding). */
+    timeZone: text('time_zone').notNull().default('UTC'),
+    isAdmin: boolean('is_admin').notNull().default(false),
+    billingExempt: boolean('billing_exempt').notNull().default(false),
+    balanceMicros: bigint('balance_micros', { mode: 'number' }).notNull().default(0),
+    invitedBy: uuid('invited_by'),
+    prefs: jsonb('prefs').$type<Prefs>().notNull().default({}),
+    memory: text('memory').notNull().default(''),
+    memoryAt: at('memory_at'),
+    memorizingUntil: at('memorizing_until'),
+    onboardedAt: at('onboarded_at'),
+    deletedAt: at('deleted_at'),
+    createdAt: at('created_at').notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('users_email').on(t.email)],
+);
+
+/** A sign-in identity (Google today) pointing at a person. */
+export const accounts = pgTable(
+  'accounts',
+  {
+    provider: text('provider').notNull(),
+    providerAccountId: text('provider_account_id').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })],
+);
+
+/** The languages someone is learning, in their order, with their own words for their level. */
+export const userLanguages = pgTable(
+  'user_languages',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    level: text('level').notNull().default(''),
+    position: integer('position').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.code] })],
+);
+
+/** Single-use invite links. Each carries free credit when the monthly budget allows. */
+export const invites = pgTable(
+  'invites',
+  {
+    code: text('code').primaryKey(),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    creditMicros: bigint('credit_micros', { mode: 'number' }).notNull(),
+    usedBy: uuid('used_by').references(() => users.id),
+    usedAt: at('used_at'),
+    revokedAt: at('revoked_at'),
+    createdAt: at('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('invites_created_by').on(t.createdBy)],
+);

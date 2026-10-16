@@ -1,0 +1,57 @@
+# Blethery
+
+A voice conversation partner for a small circle of friends: a friend who talks with
+you in the language you're learning, remembers who you are, and drills the phrases
+you need on hands-free cards. Invite-only, Google sign-in, prepaid credit through
+Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
+`docs/design.md`.
+
+## Rules that matter
+
+- **The partner just talks** (`lib/talk/partner.ts`): a friend who asks, shares and
+  reflects back, and recasts what you said. No grading, scores, levels, scenarios.
+  A person's own description of their level is context, not a level system.
+- **Nothing in your home language from the conversation screen.** Only target-language
+  text, icons, and what the person said. App screens (settings, onboarding, credit)
+  are English.
+- **Languages are records** (`lib/languages.ts`). Nothing else names a language. Only
+  languages every model in both stacks handles well are in the catalog.
+- **Two stacks** (`lib/ai/stacks.ts`): premium while someone has credit, basic (cheap
+  open-weight models, paid by Jack, capped per day) when they don't. Never a hard stop.
+- **Every outside call is metered** through `metered()` (`lib/money/meter.ts`) with a
+  `Bill`: cost recorded, price = cost x markup subtracted in the same transaction.
+  A cost that can't be read is estimated from `lib/ai/prices.ts` and marked so.
+- **Every route and action goes through one wrapper** (`route()` / `action()` in
+  `lib/auth`): it signs the person in, scopes by `user.id`, and turns `HttpError`
+  into a response. Don't write try/catch for auth or for turning errors into
+  responses anywhere else. Catch only where you recover.
+- **Every query that takes an id from the client filters by the user.** A mismatch is
+  a 404. Blob paths start with the user id.
+- **Prompts follow Jack's rules:** one strong goal, named frameworks, no examples, no
+  word counts, no rule lists. Never post-process a reply with another model.
+- **One turn = one streamed structured call**, reply first, so the voice starts on the
+  first finished sentence. No streamed audio through functions: clips are 16 kHz WAV
+  made in the browser, posted once.
+- **Memory** is one markdown note per person (`lib/memory`), rewritten when a
+  conversation ends, never on page load. Never mutate data during a render.
+- **Cards**: the mic opens once per sitting (`components/audio/mic.ts` says why),
+  the checker pins the card's language and gets the deck's phrases as key terms, and
+  every attempt is kept with its audio. Test card changes with the fake Chrome mic
+  before calling them fixed.
+
+## Code shape
+
+- Folders by feature: `lib/<feature>/`, `components/<feature>/`. Keep files small
+  (about 200 lines is a smell, not a law); split by responsibility, not by size.
+- Comments say why, not what. Name the source when porting from Echo.
+- Pure logic (money math, matching, scheduling, webhook decisions) lives in files with
+  no database or network imports, so it can be unit-tested.
+- Tests are barebones: the pure logic, plus `npm run test:db` (user isolation, money,
+  invites) against the `blethery_test` database. Never test against live data.
+
+## Commands
+
+- `npm run dev`; `npm run typecheck`, `npm run lint`, `npm run format`
+- Tests need Node 22 on this machine: `npx -y node@22.12.0 ./node_modules/vitest/vitest.mjs run`
+- `npm run db:push` (drizzle push against `.env.local`'s database)
+- Gateway auth locally: `VERCEL_OIDC_TOKEN` from `vercel env pull` (about 12 h)

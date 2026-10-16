@@ -1,0 +1,50 @@
+import 'server-only';
+import { cache } from 'react';
+import { cookies } from 'next/headers';
+import { eq } from 'drizzle-orm';
+import { auth } from '@/auth';
+import { db } from '@/lib/db';
+import { users } from '@/lib/db/schema';
+import { verify } from '@/lib/auth/signed';
+import { forbidden, unauthorized } from '@/lib/http';
+
+export type User = typeof users.$inferSelect;
+
+/** The staging end-to-end runner's signed-in user (app/api/e2e/signin). */
+export const E2E_COOKIE = 'blethery-e2e';
+
+/**
+ * The signed-in person, read once per request; null if signed out, unknown or
+ * deleted. Development can sign in as anyone with DEV_USER (an email); the
+ * staging deployment honours the end-to-end cookie. Neither works in production.
+ */
+export const currentUser = cache(async (): Promise<User | null> => {
+  const id = await signedInId();
+  if (!id) return null;
+  const [row] = await db.select().from(users).where(eq(users.id, id));
+  return row && !row.deletedAt ? row : null;
+});
+
+async function signedInId(): Promise<string | null> {
+  if (process.env.NODE_ENV === 'development' && process.env.DEV_USER) {
+    const [row] = await db.select({ id: users.id }).from(users).where(eq(users.email, process.env.DEV_USER));
+    if (row) return row.id;
+  }
+  if (process.env.VERCEL_ENV === 'preview') {
+    const e2e = verify((await cookies()).get(E2E_COOKIE)?.value);
+    if (e2e) return e2e;
+  }
+  return (await auth())?.user?.id ?? null;
+}
+
+export async function requireUser(): Promise<User> {
+  const user = await currentUser();
+  if (!user) throw unauthorized();
+  return user;
+}
+
+export async function requireAdmin(): Promise<User> {
+  const user = await requireUser();
+  if (!user.isAdmin) throw forbidden();
+  return user;
+}
