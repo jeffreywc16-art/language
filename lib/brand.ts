@@ -5,5 +5,5 @@ export const brand = {
   name: 'Blethery',
   /** Scots: a cozy long chat. */
   tagline: 'A friend to talk with, in the language you’re learning',
-  domain: 'blethery.com',
+  domain: 'blethery.ai',
 };

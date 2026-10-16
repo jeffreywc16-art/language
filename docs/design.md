@@ -38,7 +38,7 @@ his friends to hit it at least once and tell him how it feels.
   sign-in and errors, pure logic separated from I/O.
 - Stack: Next.js 16 on Vercel, Drizzle on Neon (database `blethery` on the macro Neon
   server; `blethery_test` for tests), Vercel AI Gateway, a private Vercel Blob store, Stripe.
-  Domains blethery.com/.ai/.app on Cloudflare (.com is primary; the others redirect).
+  Domains blethery.com/.ai/.app on Cloudflare (.ai is primary, Jack 2026-10-15; the others redirect to it).
 - Barebones tests (Jack's standing rule): the pure logic, plus database tests for user
   isolation, money and invites against `blethery_test`. Never test against live data.
 
