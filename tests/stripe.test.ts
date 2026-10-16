@@ -1,29 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { disputeFrom, refundFrom, topUpFrom } from '@/lib/stripe/decide';
 
-const session = {
-  id: 'cs_1',
-  mode: 'payment',
-  payment_status: 'paid',
-  amount_total: 1000,
-  client_reference_id: 'user-1',
-  payment_intent: 'pi_1',
+const payment = {
+  id: 'pi_1',
+  status: 'succeeded',
+  amount_received: 1000,
+  metadata: { userId: 'user-1' },
 };
 
 describe('topUpFrom', () => {
-  it('credits a paid session to the person it was made for', () => {
-    expect(topUpFrom(session)).toEqual({
+  it('credits a succeeded payment to the person it was made for, keyed by the payment', () => {
+    expect(topUpFrom(payment)).toEqual({
       kind: 'topup',
-      ref: 'cs_1',
+      ref: 'pi_1',
       micros: 10_000_000,
       paymentIntent: 'pi_1',
       userId: 'user-1',
     });
   });
-  it('credits nothing until it is paid, or without a person', () => {
-    expect(topUpFrom({ ...session, payment_status: 'unpaid' })).toBeNull();
-    expect(topUpFrom({ ...session, client_reference_id: null })).toBeNull();
-    expect(topUpFrom({ ...session, mode: 'subscription' })).toBeNull();
+  it('credits nothing until it succeeds, or without a person', () => {
+    expect(topUpFrom({ ...payment, status: 'requires_action' })).toBeNull();
+    expect(topUpFrom({ ...payment, metadata: {} })).toBeNull();
+    expect(topUpFrom({ ...payment, amount_received: 0 })).toBeNull();
   });
 });
 

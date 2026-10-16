@@ -15,6 +15,9 @@ import type { Prefs } from '@/lib/ai/prefs';
 
 const at = (name: string) => timestamp(name, { withTimezone: true });
 
+/** The card on file, enough to show it ("Visa •••• 4242") and to charge it. */
+export type SavedCard = { paymentMethod: string; brand: string; last4: string };
+
 /**
  * One person. `balance_micros` is the running copy of ledger minus charges
  * (lib/money); `memory` is their note (lib/memory). A deleted person keeps an
@@ -35,6 +38,11 @@ export const users = pgTable(
     billingExempt: boolean('billing_exempt').notNull().default(false),
     balanceMicros: bigint('balance_micros', { mode: 'number' }).notNull().default(0),
     invitedBy: uuid('invited_by'),
+    /** Their Stripe customer, which holds the card saved at sign-up (lib/stripe/cards.ts). */
+    stripeCustomerId: text('stripe_customer_id'),
+    card: jsonb('card').$type<SavedCard | null>(),
+    /** When auto top-up last tried; at most one try per window (lib/stripe/auto.ts). */
+    autoTopUpAt: at('auto_top_up_at'),
     prefs: jsonb('prefs').$type<Prefs>().notNull().default({}),
     memory: text('memory').notNull().default(''),
     memoryAt: at('memory_at'),

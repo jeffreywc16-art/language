@@ -17,25 +17,28 @@ export type LedgerEntry = {
   userId?: string;
 };
 
-type Session = {
+type Payment = {
   id: string;
-  mode: string;
-  payment_status: string;
-  amount_total: number | null;
-  client_reference_id: string | null;
-  payment_intent: string | { id: string } | null;
+  status: string;
+  amount_received: number;
+  metadata: Record<string, string> | null;
 };
 
-/** A completed Checkout pays out credit only once it's actually paid. */
-export function topUpFrom(s: Session): LedgerEntry | null {
-  if (s.mode !== 'payment' || s.payment_status !== 'paid' || !s.client_reference_id) return null;
-  if (!s.amount_total || s.amount_total <= 0) return null;
+/**
+ * Every top-up, however it was paid (one tap on the saved card, auto top-up,
+ * or Stripe's checkout page), is one PaymentIntent tagged with the person's
+ * id. Crediting from the payment itself, keyed by its id, means one payment
+ * can only ever be credited once, whichever events arrive.
+ */
+export function topUpFrom(p: Payment): LedgerEntry | null {
+  const userId = p.metadata?.userId;
+  if (p.status !== 'succeeded' || !userId || p.amount_received <= 0) return null;
   return {
     kind: 'topup',
-    ref: s.id,
-    micros: centsToMicros(s.amount_total),
-    paymentIntent: idOf(s.payment_intent),
-    userId: s.client_reference_id,
+    ref: p.id,
+    micros: centsToMicros(p.amount_received),
+    paymentIntent: p.id,
+    userId,
   };
 }
 

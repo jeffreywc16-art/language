@@ -2,6 +2,9 @@ import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth/session';
 import Welcome from '@/components/pages/welcome/Welcome';
 import Done from '@/components/pages/welcome/Done';
+import CardStep from '@/components/pages/welcome/CardStep';
+import { needsCard } from '@/lib/stripe/cards';
+import { formatUsd } from '@/lib/money/math';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +18,12 @@ const justOnboarded = (at: Date) => Date.now() - at.getTime() < DONE_GRACE_MS;
 export default async function WelcomePage() {
   const user = await currentUser();
   if (!user) redirect('/');
+  if (user.onboardedAt && needsCard(user))
+    return (
+      <Frame>
+        <CardStep freeCredit={user.balanceMicros > 0 ? formatUsd(user.balanceMicros) : null} />
+      </Frame>
+    );
   if (user.onboardedAt) {
     if (!justOnboarded(user.onboardedAt)) redirect('/');
     return (

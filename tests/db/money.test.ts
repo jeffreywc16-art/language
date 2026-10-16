@@ -60,16 +60,14 @@ describe('Stripe money in, once', async () => {
   it('a replayed top-up credits once; refunds and a dispute take back only what is due', async () => {
     const p = await person();
     const pi = `pi_${randomUUID()}`;
-    const session = {
-      id: `cs_${randomUUID()}`,
-      mode: 'payment',
-      payment_status: 'paid',
-      amount_total: 1000,
-      client_reference_id: p.id,
-      payment_intent: pi,
+    const payment = {
+      id: pi,
+      status: 'succeeded',
+      amount_received: 1000,
+      metadata: { userId: p.id },
     };
-    expect(await apply(topUpFrom(session)!)).toBe(true);
-    expect(await apply(topUpFrom(session)!)).toBe(false);
+    expect(await apply(topUpFrom(payment)!)).toBe(true);
+    expect(await apply(topUpFrom(payment)!)).toBe(false);
     expect(await balanceOf(p.id)).toBe(10_000_000);
 
     const refund = refundFrom({

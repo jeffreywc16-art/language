@@ -1,12 +1,15 @@
 import { pageUser } from '@/lib/auth/page';
 import { tierOf } from '@/lib/money/tier';
-import { toppedUp } from '@/lib/pages/credit';
+import { toppedUpLately } from '@/lib/pages/credit';
+import { cardLabel } from '@/lib/stripe/cards';
+import { stripeReady } from '@/lib/stripe/client';
+import CardOnFile from '@/components/pages/credit/CardOnFile';
 import { BasicMark } from '@/components/ui/BasicSweep';
 import Shell from '@/components/pages/Shell';
 import Balance from '@/components/pages/credit/Balance';
 import TopUp from '@/components/pages/credit/TopUp';
 
-// Stripe sends them back to /credit?paid=<session id>.
+// Stripe's page sends them back to /credit?paid=1 (one-tap top-ups never leave).
 export default async function CreditPage({
   searchParams,
 }: {
@@ -14,18 +17,16 @@ export default async function CreditPage({
 }) {
   const user = await pageUser();
   const { paid } = await searchParams;
-  const session = typeof paid === 'string' ? paid : null;
+  const back = typeof paid === 'string';
   const [{ tier, config }, arrived] = await Promise.all([
     tierOf(user, 'other'),
-    session ? toppedUp(user.id, session) : false,
+    back ? toppedUpLately(user.id) : false,
   ]);
+  const card = user.card ? cardLabel(user.card) : null;
 
   return (
     <Shell title="Credit" back="/settings" right={<BasicMark />}>
-      <Balance
-        initial={user.balanceMicros}
-        paid={!session ? 'none' : arrived ? 'added' : 'waiting'}
-      />
+      <Balance initial={user.balanceMicros} paid={!back ? 'none' : arrived ? 'added' : 'waiting'} />
 
       <p className="mb-6 text-ink-soft">
         {user.billingExempt && !user.prefs.forceBasic
@@ -35,7 +36,17 @@ export default async function CreditPage({
             : "You're in basic mode: a simpler friend and voice, with a daily limit. Top up to get the full voices back."}
       </p>
 
-      <TopUp />
+      <TopUp card={card} />
+      {stripeReady() && !user.billingExempt && (
+        <div className="mt-6">
+          <CardOnFile
+            card={card}
+            auto={!!user.prefs.autoTopUp}
+            stopped={user.prefs.autoTopUpStopped}
+            returnTo="/credit"
+          />
+        </div>
+      )}
 
       <div className="mt-10 flex flex-col gap-3 text-sm text-ink-soft">
         <p>

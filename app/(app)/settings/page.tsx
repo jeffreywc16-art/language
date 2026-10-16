@@ -21,6 +21,9 @@ import PrefPick from '@/components/pages/settings/PrefPick';
 import Voices from '@/components/pages/settings/Voices';
 import Links from '@/components/pages/settings/Links';
 import DeleteAccount from '@/components/pages/settings/DeleteAccount';
+import CardOnFile from '@/components/pages/credit/CardOnFile';
+import { cardLabel } from '@/lib/stripe/cards';
+import { stripeReady } from '@/lib/stripe/client';
 
 // Prices are per minute of talk at what they'd pay: cost x Jack's markup.
 export default async function SettingsPage() {
@@ -91,6 +94,17 @@ export default async function SettingsPage() {
           options={THINKING_TIMES.map((t) => ({ value: t.ms, label: t.label }))}
         />
       </Section>
+
+      {stripeReady() && !user.billingExempt && (
+        <Section title="Card" note="For one-tap top-ups. Stripe keeps it; we never see the number.">
+          <CardOnFile
+            card={user.card ? cardLabel(user.card) : null}
+            auto={!!prefs.autoTopUp}
+            stopped={prefs.autoTopUpStopped}
+            returnTo="/settings"
+          />
+        </Section>
+      )}
 
       <Section title="More">
         <Links

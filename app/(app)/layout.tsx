@@ -4,6 +4,7 @@ import { tierOf } from '@/lib/money/tier';
 import { StandingProvider } from '@/components/ui/Standing';
 import { BasicSweep } from '@/components/ui/BasicSweep';
 import Landing from '@/components/public/Landing';
+import { needsCard } from '@/lib/stripe/cards';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   if (!user) return <Landing />;
-  if (!user.onboardedAt) redirect('/welcome');
+  if (!user.onboardedAt || needsCard(user)) redirect('/welcome');
   const standing = await tierOf(user, 'other');
   const tier = standing.tier === 'resting' ? 'basic' : standing.tier;
   return (

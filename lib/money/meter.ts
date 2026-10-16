@@ -1,9 +1,11 @@
 import 'server-only';
+import { after } from 'next/server';
 import { eq, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { aiCalls, users } from '@/lib/db/schema';
 import { estimateUsd, type Units } from '@/lib/ai/prices';
 import { chargeFor, usdToMicros, type Bill } from '@/lib/money/math';
+import { AUTO_BELOW_MICROS, autoTopUpIfLow } from '@/lib/stripe/auto';
 
 // The one place a call to the outside world is recorded and paid for. Every
 // provider call runs through metered(): its row in ai_calls (failures
@@ -59,7 +61,7 @@ async function record(
   const costUsd = out ? (out.costUsd ?? estimateUsd(model, out.units ?? {})) : 0;
   const costMicros = usdToMicros(costUsd);
   const charged = bill.userId ? chargeFor(costMicros, bill) : 0;
-  await db.transaction(async (tx) => {
+  const low = await db.transaction(async (tx) => {
     await tx.insert(aiCalls).values({
       userId: bill.userId,
       requestId: bill.requestId,
@@ -74,10 +76,17 @@ async function record(
       estimated,
       units: (out?.units as Record<string, number>) ?? null,
     });
-    if (charged > 0 && bill.userId)
-      await tx
-        .update(users)
-        .set({ balanceMicros: sql`${users.balanceMicros} - ${charged}` })
-        .where(eq(users.id, bill.userId));
+    if (!(charged > 0 && bill.userId)) return false;
+    const [after] = await tx
+      .update(users)
+      .set({ balanceMicros: sql`${users.balanceMicros} - ${charged}` })
+      .where(eq(users.id, bill.userId))
+      .returning({ balance: users.balanceMicros, prefs: users.prefs });
+    return !!after?.prefs.autoTopUp && after.balance < AUTO_BELOW_MICROS;
   });
+  // Credit just ran low for someone with auto top-up on: add $10 after the response.
+  if (low && bill.userId) {
+    const userId = bill.userId;
+    after(() => autoTopUpIfLow(userId).catch((e) => console.error('[auto top-up]', userId, e)));
+  }
 }
