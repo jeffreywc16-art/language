@@ -15,6 +15,7 @@ type Field = { key: keyof Config; label: string; kind: 'usd' | 'count' | 'factor
 const FIELDS: Field[] = [
   { key: 'markup', label: 'Markup (price = cost x this)', kind: 'factor' },
   { key: 'inviteCreditMicros', label: 'Free credit per invite ($)', kind: 'usd' },
+  { key: 'waitlistCreditMicros', label: 'Free credit off the waitlist ($)', kind: 'usd' },
   { key: 'freeBudgetMicros', label: 'Free credit budget per month ($)', kind: 'usd' },
   { key: 'basicDailyBudgetMicros', label: 'Basic mode budget per day ($)', kind: 'usd' },
   { key: 'basicTurnsPerDay', label: 'Basic turns per person per day', kind: 'count' },

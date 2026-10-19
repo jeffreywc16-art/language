@@ -34,7 +34,7 @@ export default async function AdminPage() {
       </Section>
       <Section
         title="Waitlist"
-        note="People who tried to sign in without an invite. Let someone in, then tell them to sign in again with the same Google account."
+        note="People who tried to sign in without an invite. Letting someone in gives them the waitlist's starter credit (in Settings below), not a friend's invite; tell them to sign in again with the same Google account."
       >
         <Waitlist rows={waitlist} />
       </Section>

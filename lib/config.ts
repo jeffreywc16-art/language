@@ -6,6 +6,12 @@ export type Config = {
   markup: number;
   /** Free credit each invite carries. */
   inviteCreditMicros: number;
+  /**
+   * Starter credit for someone let in off the waitlist: still a stranger, so a
+   * taste of the full voices before basic mode, not a friend's invite (Jack,
+   * 2026-10-19). Zero puts them straight on basic.
+   */
+  waitlistCreditMicros: number;
   /** Free credit granted across everyone per UTC calendar month. */
   freeBudgetMicros: number;
   /** What basic mode may cost Jack per UTC day, across everyone. */
@@ -21,6 +27,7 @@ export type Config = {
 export const DEFAULT_CONFIG: Config = {
   markup: 2,
   inviteCreditMicros: 10_000_000,
+  waitlistCreditMicros: 1_000_000,
   freeBudgetMicros: 50_000_000,
   basicDailyBudgetMicros: 3_000_000,
   basicTurnsPerDay: 60,

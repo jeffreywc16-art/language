@@ -16,10 +16,12 @@ import { notFound } from '@/lib/http';
 const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 const newCode = () => [...randomBytes(10)].map((b) => ALPHABET[b % ALPHABET.length]).join('');
 
-export async function createInvite(userId: string): Promise<string> {
+export async function createInvite(userId: string, creditMicros?: number): Promise<string> {
   const { inviteCreditMicros } = await getConfig();
   const code = newCode();
-  await db.insert(invites).values({ code, createdBy: userId, creditMicros: inviteCreditMicros });
+  await db
+    .insert(invites)
+    .values({ code, createdBy: userId, creditMicros: creditMicros ?? inviteCreditMicros });
   return code;
 }
 
