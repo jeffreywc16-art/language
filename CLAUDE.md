@@ -26,7 +26,7 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
   into a response. Don't write try/catch for auth or for turning errors into
   responses anywhere else. Catch only where you recover.
 - **Every query that takes an id from the client filters by the user.** A mismatch is
-  a 404. Blob paths start with the user id.
+  a 404. Blob paths start with the user id (the memory cron's markers are the one exception).
 - **Prompts follow Jack's rules:** one strong goal, named frameworks, no examples, no
   word counts, no rule lists. Never post-process a reply with another model.
 - **One turn = one streamed structured call**, reply first, so the voice starts on the
@@ -34,6 +34,9 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
   made in the browser, posted once.
 - **Memory** is one markdown note per person (`lib/memory`), rewritten when a
   conversation ends, never on page load. Never mutate data during a render.
+- **Let the database sleep.** Neon bills by the hours its compute is awake and
+  suspends it after five idle minutes; a cron that queries on a shorter beat keeps it
+  up all month. Crons check something outside the database first (`lib/memory/due.ts`).
 - **Cards**: the mic opens once per sitting (`components/audio/mic.ts` says why),
   the checker pins the card's language and gets the deck's phrases as key terms, and
   every attempt is kept with its audio. Test card changes with the fake Chrome mic
