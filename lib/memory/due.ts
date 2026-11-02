@@ -1,7 +1,8 @@
 // Which conversations the memory cron still has to watch, worked out without
-// the database. The database shares a Neon compute with Macro and Luminate,
-// and a cron that queried it every ten minutes kept that compute awake around
-// the clock (Nov 2026: about 400 of the month's free hours). So each new
+// the database. Neon suspends its compute after five idle minutes and bills
+// the hours it is awake; a cron that queried every ten minutes kept it awake
+// around the clock (Nov 2026: on pace for the free plan's whole month, back
+// when Blethery shared a Neon project with Macro and Luminate). So each new
 // conversation leaves a marker naming it and the moment it will have ended,
 // and the cron opens the database only when a marker is due.
 
