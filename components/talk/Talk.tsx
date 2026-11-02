@@ -13,7 +13,7 @@ import { LineView } from '@/components/talk/Lines';
 import MicButton from '@/components/talk/MicButton';
 import RestingCard from '@/components/talk/RestingCard';
 import TalkHeader from '@/components/talk/TalkHeader';
-import WordSheet from '@/components/talk/WordSheet';
+import WordSheet, { WordSheetPhone } from '@/components/talk/WordSheet';
 import { useTurn } from '@/components/talk/useTurn';
 import type { Conv, Line, Resting } from '@/components/talk/types';
 
@@ -38,6 +38,7 @@ export default function Talk({
   const clips = useRef(new Map<string, Blob>());
   const rec = useRecorder();
   const end = useRef<HTMLDivElement | null>(null);
+  const seen = useRef(0);
   const { saw } = useStanding();
   const byCode = useMemo(() => new Map(languages.map((l) => [l.code, l])), [languages]);
   const languageOf = useCallback(
@@ -59,9 +60,17 @@ export default function Talk({
     speaker.onTier = saw;
     return speaker.subscribe((_on, key) => setSpeaking(key));
   }, [saw]);
+  // Smooth once as a line arrives; instant while its text streams in (smooth on
+  // every chunk stutters on iOS) and under reduced motion.
   // Braces matter: scrollIntoView now returns a promise, which React would take for a cleanup.
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const arrived = lines.length !== seen.current;
+    seen.current = lines.length;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    end.current?.scrollIntoView({
+      behavior: arrived && !still ? 'smooth' : 'instant',
+      block: 'end',
+    });
   }, [lines]);
 
   // A clip kept from a turn that failed earlier comes back with a retry.
@@ -154,7 +163,7 @@ export default function Talk({
           <button
             type="button"
             onClick={() => void start(lang.code)}
-            className="flex h-28 w-28 items-center justify-center rounded-full bg-accent text-accent-ink shadow-lift transition-transform active:scale-95"
+            className="flex h-28 w-28 items-center justify-center rounded-full bg-accent text-accent-ink shadow-lift press"
             aria-label="start"
           >
             <Icon name="play" size={40} />
@@ -200,17 +209,7 @@ export default function Talk({
       <aside className="hidden w-80 shrink-0 border-l border-line bg-sunk md:block">
         {card ? <WordSheet word={card} lang={lang.code} /> : null}
       </aside>
-      {card && (
-        <div className="fixed inset-0 z-30 md:hidden" onClick={() => setCard(null)}>
-          <div className="absolute inset-0 bg-black/20" />
-          <div
-            className="sheet-up absolute inset-x-0 bottom-0 rounded-t-3xl bg-card pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <WordSheet word={card} lang={lang.code} onClose={() => setCard(null)} />
-          </div>
-        </div>
-      )}
+      <WordSheetPhone word={card} lang={lang.code} onClose={() => setCard(null)} />
     </div>
   );
 }

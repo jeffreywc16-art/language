@@ -69,7 +69,7 @@ export default function Voices({
                     type="button"
                     onClick={() => void choose(code, v, key)}
                     aria-pressed={on}
-                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm ${
+                    className={`press inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm ${
                       on ? 'border-accent bg-accent-soft' : 'border-line bg-card'
                     }`}
                   >

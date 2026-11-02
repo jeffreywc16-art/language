@@ -97,7 +97,7 @@ export default function Install() {
         <button
           type="button"
           onClick={install}
-          className="h-14 rounded-full bg-accent px-8 text-lg font-medium text-accent-ink shadow-lift transition-transform active:scale-[0.98]"
+          className="h-14 rounded-full bg-accent px-8 text-lg font-medium text-accent-ink shadow-lift press"
         >
           Install {brand.name}
         </button>
@@ -134,7 +134,7 @@ function EitherPhone({ title }: { title: string }) {
             role="tab"
             aria-selected={phone === k}
             onClick={() => setPhone(k)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+            className={`press rounded-full px-4 py-1.5 text-sm font-medium ${
               phone === k ? 'bg-card text-ink shadow-lift' : 'text-ink-soft'
             }`}
           >

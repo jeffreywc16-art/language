@@ -23,6 +23,18 @@
   --color-warn: var(--warn);
 
   --shadow-lift: 0 10px 30px -12px rgb(0 0 0 / 0.35), 0 2px 6px -2px rgb(0 0 0 / 0.12);
+
+  /* The one ease for anything that moves (2026-11-02, Emil Kowalski's rules). */
+  --ease-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Hover only where a pointer can hover; phones get press states instead. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
 }
 
 :root,
@@ -75,25 +87,126 @@ button {
   color: inherit;
 }
 
-@keyframes sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
+/* Motion (2026-11-02, Emil Kowalski's rules): transforms and opacity only, one
+   strong ease-out, short in and shorter out. Every tap presses, what arrives
+   settles, what leaves fades; nothing animates a layout property. */
+
+/* Press feedback, with the colour a control may change on the same tap. */
+.press {
+  transition:
+    transform 160ms var(--ease-strong),
+    background-color 150ms,
+    color 150ms,
+    border-color 150ms;
 }
-.sheet-up {
-  animation: sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+.press:active {
+  transform: scale(0.97);
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes drop-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+.fade-in {
+  animation: fade-in 150ms ease-out;
+}
+/* A conversation line arriving (components/talk/Lines.tsx): once per mount, so
+   streamed text filling the line doesn't replay it. */
+.line-in {
+  animation: rise-in 200ms var(--ease-strong);
+}
+/* The update banner (components/ui/UpdateBanner.tsx) drops in over the page. */
+.drop-in {
+  animation: drop-in 200ms var(--ease-strong);
+}
+
+/* The phone word sheet (components/talk/WordSheet.tsx): the backdrop fades and
+   the sheet slides, in and out again; data-open flips before the unmount. */
+.sheet-dim {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.sheet-dim[data-open='true'] {
+  opacity: 1;
+  transition-duration: 150ms;
+}
+.sheet {
+  transform: translateY(100%);
+  transition: transform 180ms var(--ease-strong);
+}
+.sheet[data-open='true'] {
+  transform: none;
+  transition-duration: 260ms;
+}
+@starting-style {
+  .sheet-dim[data-open='true'] {
+    opacity: 0;
+  }
+  .sheet[data-open='true'] {
+    transform: translateY(100%);
+  }
+}
+
+/* The out-of-credit dialog (components/ui/BasicSweep.tsx): native showModal,
+   eased in and out; allow-discrete keeps it on screen through the exit. */
+.modal {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out,
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+.modal[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-strong);
+}
+.modal::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color 150ms,
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+.modal[open]::backdrop {
+  background: rgb(0 0 0 / 0.4);
+  transition-duration: 180ms;
+}
+@starting-style {
+  .modal[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  .modal[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+
+/* Loaders fade in after a beat, so a fast turn never flashes one. */
 .spinner {
   width: 26px;
   height: 26px;
   border-radius: 999px;
   border: 2.5px solid currentColor;
   border-right-color: transparent;
-  animation: spin 0.8s linear infinite;
+  animation:
+    spin 0.8s linear infinite,
+    fade-in 200ms ease-out 150ms backwards;
 }
 @keyframes spin {
   to {
@@ -104,7 +217,9 @@ button {
 .dots::after {
   content: '···';
   letter-spacing: 0.2em;
-  animation: breathe 1.2s ease-in-out infinite;
+  animation:
+    breathe 1.2s ease-in-out infinite,
+    fade-in 200ms ease-out 150ms backwards;
 }
 @keyframes breathe {
   50% {
@@ -112,9 +227,31 @@ button {
   }
 }
 
+/* The mic's halo while recording (components/talk/MicButton.tsx). */
+.rec-halo {
+  animation: rec-halo 1.4s ease-out infinite;
+}
+@keyframes rec-halo {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
 /* Basic mode (components/ui/BasicSweep.tsx): one playful wash of colour across
-   the whole screen, from the accent through amber to coral, then gone. */
+   the whole screen, from the accent through amber to coral, then gone. The
+   wash is a wide band moved by transform; animating background-position
+   repainted every frame (2026-11-02, Emil Kowalski's rules). */
 .basic-sweep {
+  overflow: hidden;
+}
+.basic-sweep-wash {
+  width: 320%;
+  height: 100%;
   background: linear-gradient(
     100deg,
     transparent 0%,
@@ -125,15 +262,14 @@ button {
     transparent 62%,
     transparent 100%
   );
-  background-size: 320% 100%;
   animation: basic-sweep 1.8s cubic-bezier(0.55, 0, 0.3, 1) forwards;
 }
 @keyframes basic-sweep {
   from {
-    background-position: 100% 0;
+    transform: translateX(-68.75%);
   }
   to {
-    background-position: 0% 0;
+    transform: translateX(0);
   }
 }
 .basic-mark {
@@ -160,8 +296,43 @@ button {
     opacity: 0.35;
   }
 }
+
+/* Reduced motion: movement off, opacity and colour kept (the spinner, the dots
+   and the ring drain stay; the sweep is skipped in BasicSweep.tsx). */
 @media (prefers-reduced-motion: reduce) {
+  .press:active {
+    transform: none;
+  }
+  .line-in,
+  .drop-in {
+    animation-name: fade-in;
+  }
+  .rec-halo,
   .install-pulse {
     animation: none;
+  }
+  .sheet,
+  .sheet[data-open='true'] {
+    transform: none;
+    transition-property: opacity;
+  }
+  .sheet {
+    opacity: 0;
+  }
+  .sheet[data-open='true'] {
+    opacity: 1;
+  }
+  .modal,
+  .modal[open] {
+    transform: none;
+  }
+  @starting-style {
+    .sheet[data-open='true'] {
+      opacity: 0;
+      transform: none;
+    }
+    .modal[open] {
+      transform: none;
+    }
   }
 }

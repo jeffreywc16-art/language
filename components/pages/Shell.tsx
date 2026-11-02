@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Icon from '@/components/ui/Icon';
+import Going from '@/components/ui/Going';
 
 // The frame every secondary screen shares: a way back, a title, and room on
 // the right for the basic-mode mark (which needs the signed-in layout's
@@ -22,8 +23,10 @@ export default function Shell({
       style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
     >
       <header className="mb-6 flex items-center gap-2">
-        <Link href={back} className="-ml-2 rounded-full p-2 text-ink-faint" aria-label="Back">
-          <Icon name="back" />
+        <Link href={back} className="press -ml-2 rounded-full p-2 text-ink-faint" aria-label="Back">
+          <Going>
+            <Icon name="back" />
+          </Going>
         </Link>
         <h1 className="flex-1 font-display text-3xl">{title}</h1>
         {right}
