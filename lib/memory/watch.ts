@@ -1,39 +1,25 @@
 import 'server-only';
 import { inArray } from 'drizzle-orm';
-import { del, list, put } from '@vercel/blob';
 import { db } from '@/lib/db';
 import { conversations } from '@/lib/db/schema';
+import { listKeys, putBytes, remove } from '@/lib/r2';
 import { RESUME_MS } from '@/lib/talk/conversations';
 import { DUE_PREFIX, markerPath, nextDue, parseMarker, type Marker } from './due';
 
 // The memory cron's markers (lib/memory/due.ts says why), kept in the private
-// Blob store. They break the "paths start with the user id" rule on purpose:
-// the cron has to list them all at once, and they hold nothing but a
-// conversation id and a time.
+// file store (lib/r2.ts). They break the "paths start with the user id" rule
+// on purpose: the cron has to list them all at once, and they hold nothing but
+// a conversation id and a time.
 
 /** Asks the cron to look at this conversation once it is due. Production only: only production runs crons. */
 export async function watch(conversationId: string, dueAt: number) {
   if (process.env.VERCEL_ENV !== 'production') return;
-  await put(markerPath(conversationId, dueAt), '1', {
-    access: 'private',
-    contentType: 'text/plain',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-  });
+  await putBytes(markerPath(conversationId, dueAt), new TextEncoder().encode('1'), 'text/plain');
 }
 
 export async function watched(): Promise<Marker[]> {
-  const out: Marker[] = [];
-  let cursor: string | undefined;
-  do {
-    const page = await list({ prefix: DUE_PREFIX, cursor, limit: 1000 });
-    for (const b of page.blobs) {
-      const m = parseMarker(b.pathname);
-      if (m) out.push(m);
-    }
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
-  return out;
+  const keys = await listKeys(DUE_PREFIX);
+  return keys.map(parseMarker).filter((m): m is Marker => m !== null);
 }
 
 /** After a sweep: due markers for conversations still going are moved to their new end, the rest dropped. */
@@ -61,5 +47,5 @@ export async function rewatch(due: Marker[]) {
     );
     if (next) await watch(m.conversationId, next);
   }
-  await del(due.map((m) => m.pathname));
+  await Promise.all(due.map((m) => remove(m.pathname)));
 }

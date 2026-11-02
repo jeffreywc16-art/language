@@ -4,7 +4,7 @@
 //   node --env-file=.env.import scripts/import-echo.mjs
 //
 // .env.import holds ECHO_DATABASE_URL, ECHO_BLOB_TOKEN, DATABASE_URL (Blethery),
-// BLOB_READ_WRITE_TOKEN (Blethery) and JACK_EMAIL.
+// Blethery's four R2_ keys (lib/r2.ts) and JACK_EMAIL.
 //
 // Safe to run again: Echo's ids are kept (both use UUIDs), so a re-run skips
 // what's there, updates card progress and conversations that gained turns, and
@@ -12,7 +12,7 @@
 // echo.jackjchen.com, run again.
 
 import postgres from 'postgres';
-import { get, put } from '@vercel/blob';
+import { AwsClient } from 'aws4fetch';
 
 const need = (k) => {
   if (!process.env[k]) throw new Error(`${k} is not set`);
@@ -21,7 +21,16 @@ const need = (k) => {
 const echo = postgres(need('ECHO_DATABASE_URL'), { prepare: false });
 const blethery = postgres(need('DATABASE_URL'), { prepare: false });
 const echoToken = need('ECHO_BLOB_TOKEN');
-const toToken = need('BLOB_READ_WRITE_TOKEN');
+// A private Blob store answers at <store id>.private.blob.vercel-storage.com, the
+// id being the token's fourth part (what @vercel/blob's get() does).
+const echoStore = `https://${echoToken.split('_')[3]}.private.blob.vercel-storage.com`;
+const r2 = new AwsClient({
+  accessKeyId: need('R2_ACCESS_KEY_ID'),
+  secretAccessKey: need('R2_SECRET_ACCESS_KEY'),
+  service: 's3',
+  region: 'auto',
+});
+const r2Base = `https://${need('R2_ACCOUNT_ID')}.r2.cloudflarestorage.com/${need('R2_BUCKET')}`;
 
 const [jack] =
   await blethery`select id from users where email = ${need('JACK_EMAIL')} and deleted_at is null`;
@@ -36,17 +45,19 @@ const slim = (segments) =>
   })) ?? null;
 
 async function copyRecording(fromPath, kind, id) {
-  const r = await get(fromPath, { access: 'private', token: echoToken, useCache: false });
-  if (!r || r.statusCode !== 200) return null;
-  const bytes = Buffer.from(await new Response(r.stream).arrayBuffer());
-  const path = `${jackId}/${kind}/${id}.wav`;
-  await put(path, bytes, {
-    access: 'private',
-    contentType: 'audio/wav',
-    addRandomSuffix: false,
-    token: toToken,
-    allowOverwrite: true,
+  const r = await fetch(`${echoStore}/${fromPath}?cache=0`, {
+    headers: { authorization: `Bearer ${echoToken}` },
   });
+  if (r.status !== 200) return null;
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  const path = `${jackId}/${kind}/${id}.wav`;
+  // R2 refuses a chunked upload (411); the signed request must say its length.
+  const put = await r2.fetch(`${r2Base}/${path}`, {
+    method: 'PUT',
+    body: bytes,
+    headers: { 'content-type': 'audio/wav', 'content-length': String(bytes.byteLength) },
+  });
+  if (!put.ok) throw new Error(`R2 PUT ${put.status} for ${path}`);
   return path;
 }
 
