@@ -5,8 +5,7 @@ import { rewatch, watched } from '@/lib/memory/watch';
 
 export const maxDuration = 300;
 
-// The hour (UTC) of the daily sweep: the hour Macro's nightly backup already
-// wakes the Neon compute this database shares.
+// The hour (UTC) of the daily sweep: 3 or 4 am in the US, when nobody is talking.
 const SWEEP_HOUR = 9;
 
 // Every ten minutes (vercel.json): fold ended conversations into each person's

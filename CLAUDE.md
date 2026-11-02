@@ -60,6 +60,10 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
 | Preview (staging)                 | staging | `blethery_test` | test   |
 | Local (`.env.local`, `.env.test`) | any     | `blethery_test` | test   |
 
+Both databases live in Blethery's own Neon project, `blethery` (restless-wind-84717045,
+free plan: 100 CU-hours a month, about 400 awake hours), so no other app can spend its
+hours. The database URLs are plain env vars, not a connected Vercel store.
+
 Build on `staging`; merge to `main` only when staging passes its end-to-end checks.
 
 ## Commands
