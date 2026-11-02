@@ -45,9 +45,10 @@ export default function PrivacyPage() {
       </p>
       <ul className="list-disc space-y-1 pl-5">
         <li>
-          Vercel, which hosts the app and stores recordings, and its AI Gateway with the model
-          makers behind it: Anthropic, OpenAI, Google, Microsoft, xAI and Fish Audio.
+          Vercel, which hosts the app, and its AI Gateway with the model makers behind it:
+          Anthropic, OpenAI, Google, Microsoft, xAI and Fish Audio.
         </li>
+        <li>Cloudflare, which stores recordings.</li>
         <li>
           Cartesia, ElevenLabs, AssemblyAI, Soniox and Speechmatics, for voices and listening.
         </li>

@@ -26,7 +26,8 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
   into a response. Don't write try/catch for auth or for turning errors into
   responses anywhere else. Catch only where you recover.
 - **Every query that takes an id from the client filters by the user.** A mismatch is
-  a 404. Blob paths start with the user id (the memory cron's markers are the one exception).
+  a 404. Stored file paths (R2, `lib/r2.ts`) start with the user id (the memory cron's
+  markers are the one exception).
 - **Prompts follow Jack's rules:** one strong goal, named frameworks, no examples, no
   word counts, no rule lists. Never post-process a reply with another model.
 - **One turn = one streamed structured call**, reply first, so the voice starts on the

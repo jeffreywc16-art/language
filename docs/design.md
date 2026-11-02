@@ -37,7 +37,8 @@ his friends to hit it at least once and tell him how it feels.
   happening redundantly over and over"): folders by feature, small files, one wrapper for
   sign-in and errors, pure logic separated from I/O.
 - Stack: Next.js 16 on Vercel, Drizzle on Neon (database `blethery` on the macro Neon
-  server; `blethery_test` for tests), Vercel AI Gateway, a private Vercel Blob store, Stripe.
+  server; `blethery_test` for tests), Vercel AI Gateway, a private Cloudflare R2 bucket for files
+  (Vercel Blob until 2026-11-02), Stripe.
   Domains blethery.com/.ai/.app on Cloudflare (.ai is primary, Jack 2026-10-15; the others redirect to it).
 - Barebones tests (Jack's standing rule): the pure logic, plus database tests for user
   isolation, money and invites against `blethery_test`. Never test against live data.
@@ -154,7 +155,7 @@ model changes.
 | invites                             | `created_by` / `used_by`                                               |
 | clips, settings                     | admin only                                                             |
 
-Ids from the client are always loaded with the user filter; a mismatch is 404. Blob paths
+Ids from the client are always loaded with the user filter; a mismatch is 404. Stored file paths
 start with the user id (`<userId>/turns/...`, `<userId>/attempts/...`), but the path is not
 the protection: recordings are served only through wrapped routes that load the owning row
 with the user filter first. One database test signs in as two people and checks every
@@ -320,7 +321,7 @@ beside it. /bakeoff is Echo's, admin only.
 
 ### Account deletion
 
-Removes conversations, turns, cards, attempts, languages, memory, accounts and every Blob
+Removes conversations, turns, cards, attempts, languages, memory, accounts and every stored file
 under their id; revokes unused invites; keeps an anonymized `users` row so the money
 history stays whole. Unspent credit is forfeited (said before they confirm). Coming back
 needs a new invite.
@@ -332,7 +333,7 @@ A one-off script, `scripts/import-echo.mjs`, runs after Jack first signs in to B
 - It copies Echo's conversations, turns (role 'jack' becomes 'user'), cards (meaning
   becomes cue, with cue_language en) and card attempts into Jack's user. It keeps Echo's
   ids, so a re-run skips what's already there.
-- It copies each recording from Echo's Blob store into Blethery's, under Jack's prefix, and
+- It copies each recording from Echo's Blob store into Blethery's R2 bucket, under Jack's prefix, and
   rewrites the paths.
 - It marks imported conversations as memorized, and seeds Jack's memory note with one
   bounded pass over his most recent conversations. That way the cron never tries to fold his
