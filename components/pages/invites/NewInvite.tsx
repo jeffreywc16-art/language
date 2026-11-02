@@ -41,7 +41,7 @@ export default function NewInvite() {
         type="button"
         onClick={make}
         disabled={pending}
-        className="inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 font-medium text-accent-ink shadow-lift disabled:opacity-50"
+        className="press inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 font-medium text-accent-ink shadow-lift disabled:opacity-50"
       >
         <Icon name="plus" size={18} />
         {pending ? 'Making a link…' : link ? 'Make another link' : 'Make an invite link'}
@@ -53,7 +53,7 @@ export default function NewInvite() {
             <button
               type="button"
               onClick={() => void copy()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-sunk px-4 py-2 text-sm"
+              className="press inline-flex items-center gap-1.5 rounded-full bg-sunk px-4 py-2 text-sm"
             >
               <Icon name={copied ? 'check' : 'link'} size={16} />
               {copied ? 'Copied' : 'Copy'}
@@ -62,7 +62,7 @@ export default function NewInvite() {
               <button
                 type="button"
                 onClick={share}
-                className="inline-flex items-center gap-1.5 rounded-full bg-sunk px-4 py-2 text-sm"
+                className="press inline-flex items-center gap-1.5 rounded-full bg-sunk px-4 py-2 text-sm"
               >
                 <Icon name="share" size={16} /> Share
               </button>

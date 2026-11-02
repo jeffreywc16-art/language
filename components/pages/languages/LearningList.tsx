@@ -46,7 +46,7 @@ export default function LearningList({
                 <button
                   type="button"
                   onClick={() => up(i)}
-                  className="rounded-full p-1.5 text-ink-faint"
+                  className="press rounded-full p-1.5 text-ink-faint"
                   aria-label={`Move ${lang.name} up`}
                 >
                   <Icon name="back" size={18} className="rotate-90" />
@@ -55,7 +55,7 @@ export default function LearningList({
               <button
                 type="button"
                 onClick={() => remove(i)}
-                className="rounded-full p-1.5 text-ink-faint"
+                className="press rounded-full p-1.5 text-ink-faint"
                 aria-label={`Remove ${lang.name}`}
               >
                 <Icon name="close" size={18} />
@@ -78,7 +78,7 @@ export default function LearningList({
               key={l.code}
               type="button"
               onClick={() => onChange([...value, { code: l.code, level: '' }])}
-              className="inline-flex items-center gap-1 rounded-full bg-sunk px-3 py-1.5 text-sm"
+              className="press inline-flex items-center gap-1 rounded-full bg-sunk px-3 py-1.5 text-sm"
             >
               <Icon name="plus" size={14} />
               {l.label}

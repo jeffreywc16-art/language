@@ -12,13 +12,13 @@ export default function Done() {
       <div className="mt-auto flex flex-col gap-3">
         <Link
           href="/install"
-          className="flex h-12 items-center justify-center rounded-full border border-line bg-card font-medium"
+          className="press flex h-12 items-center justify-center rounded-full border border-line bg-card font-medium"
         >
           Add to home screen
         </Link>
         <Link
           href="/"
-          className="flex h-12 items-center justify-center rounded-full bg-accent font-medium text-accent-ink shadow-lift"
+          className="press flex h-12 items-center justify-center rounded-full bg-accent font-medium text-accent-ink shadow-lift"
         >
           Start talking
         </Link>

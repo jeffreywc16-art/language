@@ -45,7 +45,7 @@ export default function PrefPick({
                 type="button"
                 onClick={() => pick(o.value)}
                 aria-pressed={on}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left"
+                className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 active:bg-sunk"
               >
                 <span className="flex-1">{o.label}</span>
                 {o.detail && <span className="text-sm text-ink-faint">{o.detail}</span>}

@@ -24,7 +24,7 @@ export default function InviteJoin({ code }: { code: string }) {
       <form action={signInWithInvite.bind(null, code)}>
         <button
           type="submit"
-          className="h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift transition-transform active:scale-[0.98]"
+          className="h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift press"
         >
           Sign in with Google
         </button>

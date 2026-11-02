@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { Language } from '@/lib/languages';
 import Icon from '@/components/ui/Icon';
+import Going from '@/components/ui/Going';
 import { BasicMark } from '@/components/ui/BasicSweep';
 import { useStanding } from '@/components/ui/Standing';
 import RestingCard from '@/components/talk/RestingCard';
@@ -39,19 +40,21 @@ export default function Cards({
         <Link
           href="/"
           onClick={() => s.pause()}
-          className="rounded-full p-2 text-ink-faint"
+          className="press rounded-full p-2 text-ink-faint"
           aria-label="Back"
         >
-          <Icon name="back" />
+          <Going>
+            <Icon name="back" />
+          </Going>
         </Link>
         <div className="flex min-w-0 gap-1 overflow-x-auto rounded-full bg-sunk p-1">
           {languages.map((l) => (
             <Link
               key={l.code}
               href={`/cards?lang=${l.code}`}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm ${l.code === lang.code ? 'bg-card text-ink shadow-sm' : 'text-ink-faint'}`}
+              className={`press shrink-0 rounded-full px-3.5 py-1.5 text-sm ${l.code === lang.code ? 'bg-card text-ink shadow-sm' : 'text-ink-faint'}`}
             >
-              {l.label}
+              <Going>{l.label}</Going>
             </Link>
           ))}
         </div>
@@ -65,18 +68,22 @@ export default function Cards({
           <Link
             href={`/cards/deck?lang=${lang.code}`}
             onClick={() => s.pause()}
-            className="rounded-full p-2"
+            className="press rounded-full p-2"
             aria-label="deck"
           >
-            <Icon name="list" />
+            <Going>
+              <Icon name="list" />
+            </Going>
           </Link>
           <Link
             href="/settings"
             onClick={() => s.pause()}
-            className="rounded-full p-2"
+            className="press rounded-full p-2"
             aria-label="settings"
           >
-            <Icon name="gear" />
+            <Going>
+              <Icon name="gear" />
+            </Going>
           </Link>
         </div>
       </header>
@@ -87,7 +94,7 @@ export default function Cards({
           <button
             type="button"
             onClick={() => void s.start()}
-            className="flex h-28 w-28 items-center justify-center rounded-full bg-accent text-accent-ink shadow-lift active:scale-95"
+            className="press flex h-28 w-28 items-center justify-center rounded-full bg-accent text-accent-ink shadow-lift"
             aria-label="Start"
           >
             <Icon name="play" size={40} />
@@ -104,7 +111,7 @@ export default function Cards({
           <button
             type="button"
             onClick={() => void s.start()}
-            className="flex items-center gap-2 text-warn"
+            className="press flex items-center gap-2 text-warn"
           >
             <Icon name="warn" /> Something went wrong (cards or microphone). Try again
           </button>
@@ -117,7 +124,7 @@ export default function Cards({
             <button
               type="button"
               onClick={() => void s.start()}
-              className="rounded-full bg-sunk px-6 py-3"
+              className="press rounded-full bg-sunk px-6 py-3"
             >
               More cards
             </button>
@@ -125,7 +132,7 @@ export default function Cards({
         )}
 
         {s.card && showCue && !s.resting && (
-          <div className="flex flex-col items-center gap-10">
+          <div className="fade-in flex flex-col items-center gap-10">
             <p className="font-display text-4xl leading-tight">{s.card.cue}</p>
             {s.step === 'listening' ? (
               <Ring ms={thinkingMs} running={s.thinking} speaking={s.speaking} />
@@ -138,7 +145,7 @@ export default function Cards({
         )}
 
         {s.card && showAnswer && (
-          <div className="flex flex-col items-center gap-4">
+          <div className="fade-in flex flex-col items-center gap-4">
             <p className="text-lg text-ink-faint">{s.card.cue}</p>
             {s.said && <p className="text-ink-faint italic">“{s.said}”</p>}
             <p className="font-display text-5xl leading-tight">{s.card.phrase}</p>
@@ -162,7 +169,7 @@ export default function Cards({
             <button
               type="button"
               onClick={() => void s.resume()}
-              className="h-14 flex-1 rounded-full bg-accent text-lg font-medium text-accent-ink"
+              className="press h-14 flex-1 rounded-full bg-accent text-lg font-medium text-accent-ink"
             >
               Resume
             </button>
@@ -171,7 +178,7 @@ export default function Cards({
               <button
                 type="button"
                 onClick={s.pause}
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-sunk text-ink-soft"
+                className="press flex h-14 w-14 items-center justify-center rounded-full bg-sunk text-ink-soft"
                 aria-label="Pause"
               >
                 <Icon name="stop" size={20} />
@@ -180,7 +187,7 @@ export default function Cards({
                 type="button"
                 onClick={s.skip}
                 disabled={!['call', 'listening', 'answer', 'echo'].includes(s.step)}
-                className="h-14 flex-1 rounded-full bg-card text-lg shadow-sm disabled:opacity-40"
+                className="press h-14 flex-1 rounded-full bg-card text-lg shadow-sm disabled:opacity-40"
               >
                 {s.step === 'echo' || s.step === 'answer' ? 'Next' : 'Tell me'}
               </button>
