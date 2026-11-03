@@ -18,11 +18,11 @@ export default function RestingCard({ why, onClose }: { why: Resting; onClose: (
       <div className="flex gap-3">
         <Link
           href="/credit"
-          className="press rounded-full bg-accent px-5 py-2.5 font-medium text-accent-ink"
+          className="rounded-full bg-accent px-5 py-2.5 font-medium text-accent-ink"
         >
           Top up
         </Link>
-        <button type="button" onClick={onClose} className="press rounded-full bg-sunk px-5 py-2.5">
+        <button type="button" onClick={onClose} className="rounded-full bg-sunk px-5 py-2.5">
           Okay
         </button>
       </div>

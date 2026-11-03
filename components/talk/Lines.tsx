@@ -46,7 +46,7 @@ function Controls({ text, k, lang }: { text: string; k: string; lang: string }) 
       <button
         type="button"
         onClick={() => speaker.say(k, text, lang, 1)}
-        className="press rounded-full p-1.5"
+        className="rounded-full p-1.5 active:scale-95"
         aria-label="▶"
       >
         <Icon name="play" size={16} />
@@ -54,7 +54,7 @@ function Controls({ text, k, lang }: { text: string; k: string; lang: string }) 
       <button
         type="button"
         onClick={() => speaker.say(k, text, lang, 0.75)}
-        className="press rounded-full p-1.5"
+        className="rounded-full p-1.5 active:scale-95"
         aria-label="0.75×"
       >
         <Icon name="slow" size={18} />
@@ -73,7 +73,7 @@ function Failed({
   onDiscard: () => void;
 }) {
   return (
-    <div className={`line-in flex items-center gap-2 ${line.role === 'user' ? 'justify-end' : ''}`}>
+    <div className={`flex items-center gap-2 ${line.role === 'user' ? 'justify-end' : ''}`}>
       {line.text && <p className="text-ink-faint">{line.text}</p>}
       <span className="text-warn">
         <Icon name="warn" />
@@ -81,7 +81,7 @@ function Failed({
       <button
         type="button"
         onClick={onRetry}
-        className="press rounded-full bg-sunk p-2.5"
+        className="rounded-full bg-sunk p-2.5 active:scale-95"
         aria-label="↻"
       >
         <Icon name="retry" />
@@ -90,7 +90,7 @@ function Failed({
         <button
           type="button"
           onClick={onDiscard}
-          className="press rounded-full p-2.5 text-ink-faint"
+          className="rounded-full p-2.5 text-ink-faint active:scale-95"
           aria-label="×"
         >
           <Icon name="trash" size={18} />
@@ -119,7 +119,7 @@ export function LineView({
 
   if (line.role === 'user')
     return (
-      <div className="line-in flex flex-col items-end gap-1.5 pl-10 text-right">
+      <div className="flex flex-col items-end gap-1.5 pl-10 text-right">
         {line.pending && !line.text ? (
           <span className="dots text-ink-faint" />
         ) : (
@@ -135,7 +135,7 @@ export function LineView({
     );
 
   return (
-    <div className="line-in pr-6">
+    <div className="pr-6">
       <p className="font-display text-[26px] leading-[1.45]">
         <Words text={line.text} segments={line.segments} onTap={onTap} />
         {!line.pending && <Controls text={line.text} k={line.key} lang={lang} />}

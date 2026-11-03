@@ -34,7 +34,7 @@ export default function CardStep({ freeCredit }: { freeCredit: string | null }) 
               else setError(r.error);
             })
           }
-          className="press flex h-12 items-center justify-center rounded-full bg-accent font-medium text-accent-ink shadow-lift disabled:opacity-50"
+          className="flex h-12 items-center justify-center rounded-full bg-accent font-medium text-accent-ink shadow-lift disabled:opacity-50"
         >
           {pending ? 'Opening Stripe…' : 'Add a card'}
         </button>
