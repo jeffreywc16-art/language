@@ -5,7 +5,6 @@ import Link from 'next/link';
 import type { Language } from '@/lib/languages';
 import { dropCard } from '@/app/actions/cards';
 import Icon from '@/components/ui/Icon';
-import Going from '@/components/ui/Going';
 import { speaker } from '@/components/audio/speaker';
 import WantToSay from '@/components/cards/WantToSay';
 
@@ -41,12 +40,10 @@ export default function Deck({ lang, cards: initial }: { lang: Language; cards: 
       <header className="mb-6 flex items-center gap-3">
         <Link
           href={`/cards?lang=${lang.code}`}
-          className="press rounded-full p-2 text-ink-faint"
+          className="rounded-full p-2 text-ink-faint"
           aria-label="Back"
         >
-          <Going>
-            <Icon name="back" />
-          </Going>
+          <Icon name="back" />
         </Link>
         <h1 className="font-display text-3xl">{lang.label}</h1>
         <span className="ml-auto text-sm text-ink-faint">{cards.length} cards</span>
@@ -79,7 +76,7 @@ export default function Deck({ lang, cards: initial }: { lang: Language; cards: 
                   <button
                     type="button"
                     onClick={() => void remove(c.id)}
-                    className="press rounded-full p-2 text-ink-faint"
+                    className="rounded-full p-2 text-ink-faint active:scale-95"
                     aria-label="Remove"
                   >
                     <Icon name="trash" size={18} />

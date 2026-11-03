@@ -37,12 +37,10 @@ export default function UpdateBanner({ build }: { build: string | null }) {
 
   if (!stale) return null;
 
-  // Fixed over the page, not sticky in it: a banner that pushes the page down
-  // is a layout shift (2026-11-02, Emil Kowalski's rules).
   return (
     <div
       role="status"
-      className="drop-in fixed inset-x-0 z-50 border-b border-line bg-card px-5 py-2 text-sm"
+      className="sticky z-50 border-b border-line bg-card px-5 py-2 text-sm"
       style={{ top: 'env(safe-area-inset-top, 0px)' }}
     >
       <button

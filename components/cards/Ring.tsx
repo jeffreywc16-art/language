@@ -67,7 +67,7 @@ export default function Ring({
         )}
       </svg>
       <div
-        className={`flex items-center justify-center rounded-full transition-[transform,background-color] duration-150 ease-out ${
+        className={`flex items-center justify-center rounded-full transition-all duration-150 ${
           speaking ? 'scale-105 bg-rec text-white' : 'bg-rec/80 text-white'
         }`}
         style={{ width: size - 24, height: size - 24 }}

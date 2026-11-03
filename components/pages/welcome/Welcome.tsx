@@ -60,7 +60,7 @@ export default function Welcome({
         {Array.from({ length: STEPS }, (_, i) => (
           <span
             key={i}
-            className={`h-1 flex-1 rounded-full transition-colors duration-150 ${i <= step ? 'bg-accent' : 'bg-sunk'}`}
+            className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-sunk'}`}
           />
         ))}
       </div>
@@ -115,7 +115,7 @@ export default function Welcome({
           <button
             type="button"
             onClick={() => setStep(step - 1)}
-            className="press h-12 px-4 text-ink-faint"
+            className="h-12 px-4 text-ink-faint"
           >
             Back
           </button>
@@ -124,7 +124,7 @@ export default function Welcome({
           type="button"
           onClick={next}
           disabled={!ready || pending}
-          className="press ml-auto h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift disabled:opacity-40"
+          className="ml-auto h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift disabled:opacity-40"
         >
           {pending
             ? 'Saving…'

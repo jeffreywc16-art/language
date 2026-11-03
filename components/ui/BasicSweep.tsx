@@ -63,17 +63,12 @@ export function BasicSweep() {
   return (
     <>
       {sweeping && (
-        <div aria-hidden className="basic-sweep pointer-events-none fixed inset-0 z-50">
-          <div className="basic-sweep-wash" />
-        </div>
+        <div aria-hidden className="basic-sweep pointer-events-none fixed inset-0 z-50" />
       )}
       {telling && tier === 'basic' && <OutOfCredit onClose={() => setTelling(false)} />}
     </>
   );
 }
-
-/** How long the dialog takes to leave (globals.css .modal); it unmounts after. */
-const MODAL_OUT_MS = 150;
 
 /** Credit has run out: top up, or carry on in basic mode. */
 function OutOfCredit({ onClose }: { onClose: () => void }) {
@@ -86,29 +81,29 @@ function OutOfCredit({ onClose }: { onClose: () => void }) {
   return (
     <dialog
       ref={ref}
-      onClose={() => setTimeout(onClose, MODAL_OUT_MS)}
+      onClose={onClose}
       aria-labelledby="out-of-credit"
-      className="modal m-auto w-[calc(100%-32px)] max-w-sm rounded-3xl border border-line bg-card p-6 text-ink shadow-lift"
+      className="m-auto w-[calc(100%-32px)] max-w-sm rounded-3xl border border-line bg-card p-6 text-ink shadow-lift backdrop:bg-black/40"
     >
       <h2 id="out-of-credit" className="text-xl font-semibold">
         Your credit has run out
       </h2>
       <p className="mt-2 text-ink-soft">
-        You can keep talking for free in basic mode, with simpler voices and a daily limit. Top up
-        to get the full voices back.
+        You can keep talking for free in basic mode, with simpler voices and a daily limit. Top
+        up to get the full voices back.
       </p>
       <div className="mt-6 flex flex-col gap-3">
         <Link
           href="/credit"
           onClick={close}
-          className="press flex h-12 items-center justify-center rounded-full bg-accent font-medium text-accent-ink"
+          className="flex h-12 items-center justify-center rounded-full bg-accent font-medium text-accent-ink"
         >
           Top up
         </Link>
         <button
           type="button"
           onClick={close}
-          className="press h-12 rounded-full border border-line font-medium"
+          className="h-12 rounded-full border border-line font-medium"
         >
           Keep going in basic
         </button>
@@ -124,7 +119,7 @@ export function BasicMark() {
   return (
     <Link
       href="/credit"
-      className="press basic-mark rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide"
+      className="basic-mark rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide"
       aria-label="Basic mode: top up for the full voices"
     >
       basic
