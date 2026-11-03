@@ -38,7 +38,7 @@ export default function TopUp({ card }: { card: string | null }) {
         type="button"
         disabled={pending}
         onClick={tap}
-        className="press h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift disabled:opacity-50"
+        className="h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift disabled:opacity-50"
       >
         {pending ? 'One moment…' : card ? `Add $10 to ${card}` : 'Add a card'}
       </button>

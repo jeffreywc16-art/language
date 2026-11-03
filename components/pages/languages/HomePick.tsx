@@ -21,7 +21,7 @@ export default function HomePick({
               type="button"
               onClick={() => onChange(l.code)}
               aria-pressed={on}
-              className={`press flex w-full items-baseline justify-between gap-3 rounded-xl border px-4 py-3 text-left ${
+              className={`flex w-full items-baseline justify-between gap-3 rounded-xl border px-4 py-3 text-left ${
                 on ? 'border-accent bg-accent-soft' : 'border-line bg-card'
               }`}
             >

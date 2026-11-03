@@ -20,7 +20,7 @@ export default function MicButton({
       onClick={onPress}
       disabled={busy && !recording}
       aria-label={recording ? '■' : '●'}
-      className={`relative flex h-20 w-20 items-center justify-center rounded-full shadow-lift press ${
+      className={`relative flex h-20 w-20 items-center justify-center rounded-full shadow-lift transition-all active:scale-95 ${
         recording
           ? 'bg-rec text-white'
           : busy
@@ -28,7 +28,7 @@ export default function MicButton({
             : 'bg-accent text-accent-ink'
       }`}
     >
-      {recording && <span className="rec-halo absolute inset-0 rounded-full bg-rec/30" />}
+      {recording && <span className="absolute inset-0 animate-ping rounded-full bg-rec/30" />}
       {busy && !recording ? (
         <span className="spinner" />
       ) : (

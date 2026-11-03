@@ -57,7 +57,7 @@ export default function WantToSay({ lang, onAdded }: { lang: Language; onAdded: 
       <button
         type="button"
         onClick={() => void mic()}
-        className={`press rounded-full p-2.5 ${rec.recording ? 'bg-rec text-white' : 'text-ink-faint'}`}
+        className={`rounded-full p-2.5 ${rec.recording ? 'bg-rec text-white' : 'text-ink-faint'}`}
         aria-label="Say it"
         disabled={state === 'writing'}
       >
@@ -65,7 +65,7 @@ export default function WantToSay({ lang, onAdded }: { lang: Language; onAdded: 
       </button>
       <button
         type="submit"
-        className="press rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-40"
+        className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-40"
         disabled={state === 'writing' || !text.trim()}
       >
         {state === 'writing' ? <span className="spinner !h-4 !w-4" /> : 'Add'}

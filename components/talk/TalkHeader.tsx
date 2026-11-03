@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import type { Language } from '@/lib/languages';
 import Icon from '@/components/ui/Icon';
-import Going from '@/components/ui/Going';
 import { BasicMark } from '@/components/ui/BasicSweep';
 
 // The language switch (their languages, in their own scripts), a new
@@ -33,7 +32,7 @@ export default function TalkHeader({
             key={l.code}
             type="button"
             onClick={() => onPick(l.code)}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm press ${
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm transition-colors ${
               current === l.code ? 'bg-card text-ink shadow-sm' : 'text-ink-faint'
             }`}
           >
@@ -44,19 +43,20 @@ export default function TalkHeader({
       <div className="ml-auto flex shrink-0 items-center gap-1 text-ink-faint">
         <BasicMark />
         {hasConversation && (
-          <button type="button" onClick={onNew} className="press rounded-full p-2" aria-label="+">
+          <button
+            type="button"
+            onClick={onNew}
+            className="rounded-full p-2 active:scale-95"
+            aria-label="+"
+          >
             <Icon name="plus" />
           </button>
         )}
-        <Link href={`/cards?lang=${current}`} className="press rounded-full p-2" aria-label="cards">
-          <Going>
-            <Icon name="cards" />
-          </Going>
+        <Link href={`/cards?lang=${current}`} className="rounded-full p-2" aria-label="cards">
+          <Icon name="cards" />
         </Link>
-        <Link href="/settings" className="press rounded-full p-2" aria-label="settings">
-          <Going>
-            <Icon name="gear" />
-          </Going>
+        <Link href="/settings" className="rounded-full p-2" aria-label="settings">
+          <Icon name="gear" />
         </Link>
       </div>
     </header>
