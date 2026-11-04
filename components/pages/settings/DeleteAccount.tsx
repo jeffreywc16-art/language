@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { deleteMe } from '@/app/actions/me';
 import { Problem } from '@/components/pages/Shell';
+import { settled } from '@/lib/result';
 
 // Two steps, because it can't be undone, and the second one says plainly what
 // goes, including any credit they haven't spent (docs/design.md).
@@ -38,8 +39,8 @@ export default function DeleteAccount({ balance }: { balance: string | null }) {
           disabled={pending}
           onClick={() =>
             start(async () => {
-              const r = await deleteMe();
-              if (!r.ok) setError(r.error);
+              const r = await settled(deleteMe());
+              if (!r.ok) setError(r.reason);
             })
           }
           className="rounded-full bg-warn px-5 py-2 text-sm font-medium text-paper disabled:opacity-50"

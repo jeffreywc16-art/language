@@ -1,0 +1,11 @@
+.next
+node_modules
+.vercel
+package-lock.json
+drizzle/
+
+# Other branches checked out as worktrees.
+.claude
+
+# Vercel rewrites this in its build sandbox, so its format is not ours to check.
+vercel.json

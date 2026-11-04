@@ -14,6 +14,7 @@ import type { Tier } from '@/lib/ai/stacks';
 import { Mic } from '@/components/audio/mic';
 import { speaker } from '@/components/audio/speaker';
 import type { Resting } from '@/components/talk/types';
+import { reach, settled, type Failure } from '@/lib/result';
 
 // Call and response, hands-free (ported from Echo): the cue is said in their
 // home language, the mic opens by itself, they answer with whatever they have,
@@ -43,17 +44,25 @@ export const ECHO_WAIT_MS = 4000;
 type Checked =
   { text: string; ok: boolean; tier?: Tier } | 'resting-your-day' | 'resting-everyone' | null;
 
-function check(clip: Blob, cardId: string): Promise<Checked> {
+const restingOf = (f: Failure) =>
+  f.code !== 'resting'
+    ? null
+    : f.reason.endsWith('everyone')
+      ? 'resting-everyone'
+      : 'resting-your-day';
+
+async function check(clip: Blob, cardId: string): Promise<Checked> {
   const form = new FormData();
   form.append('audio', clip, 'answer.wav');
   form.append('cardId', cardId);
-  return fetch('/api/cards/attempt', { method: 'POST', body: form })
-    .then(async (r) => {
-      if (r.status === 429)
-        return (await r.text()).endsWith('everyone') ? 'resting-everyone' : 'resting-your-day';
-      return r.ok ? ((await r.json()) as { text: string; ok: boolean; tier?: Tier }) : null;
-    })
-    .catch(() => null);
+  const r = await reach('/api/cards/attempt', { method: 'POST', body: form });
+  if (!r.ok) return restingOf(r);
+  // `ok` here is whether it was heard right, not whether the call worked.
+  return r.data.json().catch(() => null) as Promise<{
+    text: string;
+    ok: boolean;
+    tier?: Tier;
+  } | null>;
 }
 
 export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t: Tier) => void) {
@@ -89,35 +98,47 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
     [],
   );
 
+  /** More cards written; the failure when they couldn't be. */
   const refill = useCallback(
     () =>
-      fetch('/api/cards/write', {
+      reach('/api/cards/write', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ lang }),
-      }).then((r) => (r.ok ? (r.json() as Promise<{ added: number }>) : null)),
+      }),
     [lang],
   );
 
   async function load(): Promise<boolean> {
     setStep('loading');
-    let r = await cardSitting(lang);
-    if (r.ok && !r.value.length) {
+    let r = await settled(cardSitting(lang));
+    if (r.ok && !r.data.length) {
       setStep('writing');
-      if (!(await refill().catch(() => null))) return (setStep('error'), false);
-      r = await cardSitting(lang);
-    } else void refill().catch(() => {});
+      const wrote = await refill();
+      if (!wrote.ok) {
+        // Basic mode used up for today is a rest, not a failure.
+        // There is no sitting yet, so it rests at the start, with the mic closed.
+        const why = restingOf(wrote);
+        if (!why) return (setStep('error'), false);
+        mic.current?.close();
+        mic.current = null;
+        setResting(why === 'resting-everyone' ? 'everyone' : 'your-day');
+        setStep('start');
+        return false;
+      }
+      r = await settled(cardSitting(lang));
+    } else void refill();
     if (!r.ok) return (setStep('error'), false);
-    cardsById.current = new Map(r.value.map((c) => [c.id, c]));
-    sit.current = startSitting(r.value);
+    cardsById.current = new Map(r.data.map((c) => [c.id, c]));
+    sit.current = startSitting(r.data);
     setCount(progress(sit.current));
-    if (!r.value.length) setStep('done');
-    return r.value.length > 0;
+    if (!r.data.length) setStep('done');
+    return r.data.length > 0;
   }
 
   function finish(s: Sitting, id: string) {
     const e = s.entries.find((x) => x.id === id);
-    if (e) void reviewCard(id, !e.missed).catch(() => {});
+    if (e) void settled(reviewCard(id, !e.missed));
   }
 
   function stopFor(why: Resting) {
@@ -217,7 +238,7 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
       if (recordAnswer(s, c.id, verdict)) finish(s, c.id);
       setCount(progress(s));
       // Keep new cards ahead of them.
-      if (c.isNew) void refill().catch(() => {});
+      if (c.isNew) void refill();
     }
     if (live()) setStep('done');
   }
@@ -243,6 +264,8 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
   async function resume() {
     speaker.unlock();
     setResting(null);
+    // Rested before any card was loaded: back to the start.
+    if (!sit.current) return setStep('start');
     if (await openMic()) void loop();
   }
 

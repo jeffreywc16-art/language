@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { updateName } from '@/app/actions/me';
 import { Problem } from '@/components/pages/Shell';
+import { settled } from '@/lib/result';
 
 export default function NameForm({ initial }: { initial: string }) {
   const [name, setName] = useState(initial);
@@ -12,9 +13,9 @@ export default function NameForm({ initial }: { initial: string }) {
 
   const save = () =>
     start(async () => {
-      const r = await updateName(name);
+      const r = await settled(updateName(name));
       if (r.ok) setSaved(name.trim());
-      setError(r.ok ? null : r.error);
+      setError(r.ok ? null : r.reason);
     });
 
   return (

@@ -4,9 +4,10 @@ import { useState, useTransition } from 'react';
 import { letInFromWaitlist } from '@/app/actions/admin';
 import { Problem } from '@/components/pages/Shell';
 import type { Waiting } from '@/lib/invites/waitlist';
+import { settled } from '@/lib/result';
+import { shortDay } from '@/lib/day';
 
-const day = (d: Date) =>
-  d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const day = (d: Date) => shortDay(d, 'UTC');
 
 // Who's waiting to get in, newest try first, each with a "Let in".
 export default function Waitlist({ rows }: { rows: Waiting[] }) {
@@ -36,8 +37,8 @@ export default function Waitlist({ rows }: { rows: Waiting[] }) {
                 disabled={pending}
                 onClick={() =>
                   start(async () => {
-                    const res = await letInFromWaitlist(r.email);
-                    setError(res.ok ? null : res.error);
+                    const res = await settled(letInFromWaitlist(r.email));
+                    setError(res.ok ? null : res.reason);
                   })
                 }
                 className="h-10 shrink-0 rounded-full bg-accent px-4 text-sm font-medium text-accent-ink"

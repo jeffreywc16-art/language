@@ -4,6 +4,8 @@ import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { stripeReady } from '@/lib/stripe/client';
 import { chargeSaved } from '@/lib/stripe/charge';
+import { AUTO_BELOW_MICROS } from '@/lib/stripe/decide';
+import { savePrefs } from '@/lib/people/profile';
 
 // Auto top-up (Jack, 2026-10-15): when someone who turned it on drops under
 // the threshold, $10 goes on their saved card. One try per window per person,
@@ -12,7 +14,6 @@ import { chargeSaved } from '@/lib/stripe/charge';
 // (declined, or the bank wants a confirmation) switches auto top-up off and
 // says why in Settings; they top up by hand from there.
 
-export const AUTO_BELOW_MICROS = 2_000_000;
 const WINDOW_MS = 10 * 60_000;
 
 export async function autoTopUpIfLow(userId: string): Promise<void> {
@@ -35,15 +36,9 @@ export async function autoTopUpIfLow(userId: string): Promise<void> {
     () => 'needs-confirmation' as const,
   );
   if (result === 'needs-confirmation')
-    await db
-      .update(users)
-      .set({
-        prefs: {
-          ...claimed.prefs,
-          autoTopUp: false,
-          autoTopUpStopped:
-            'Your card needed attention, so auto top-up is off. Top up by hand to carry on.',
-        },
-      })
-      .where(eq(users.id, userId));
+    await savePrefs(userId, {
+      autoTopUp: false,
+      autoTopUpStopped:
+        'Your card needed attention, so auto top-up is off. Top up by hand to carry on.',
+    });
 }

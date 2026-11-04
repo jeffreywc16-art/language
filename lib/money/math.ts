@@ -17,18 +17,25 @@ export type Bill = {
 
 export const usdToMicros = (usd: number) => Math.max(0, Math.ceil(usd * MICROS));
 
+/** The price of something that cost us `costMicros`: cost times the markup, rounded up. */
+export const priced = (costMicros: number, markup: number) => Math.ceil(costMicros * markup);
+
 /** What the person is charged for a call that cost us `costMicros`. */
 export function chargeFor(costMicros: number, bill: Bill): number {
   if (bill.tier !== 'premium' || bill.exempt) return 0;
-  return Math.ceil(costMicros * bill.markup);
+  return priced(costMicros, bill.markup);
 }
 
-/** "$7.42", "-$0.12", "$0.004" for amounts under a cent. */
-export function formatUsd(micros: number): string {
+/**
+ * "$7.42", "-$0.12", "$0.004" for amounts under a cent; `whole` writes a
+ * round amount without its cents ("$10"), for amounts said in a sentence.
+ */
+export function formatUsd(micros: number, { whole = false } = {}): string {
   const sign = micros < 0 ? '-' : '';
   const usd = Math.abs(micros) / MICROS;
   if (usd > 0 && usd < 0.01) return `${sign}$${usd.toFixed(3)}`;
-  return `${sign}$${usd.toFixed(2)}`;
+  const text = `${sign}$${usd.toFixed(2)}`;
+  return whole ? text.replace(/\.00$/, '') : text;
 }
 
 /** The free credit an invite grants now: what's left of the month's budget, up to the invite's credit. */
@@ -63,18 +70,4 @@ export function decideTier(i: TierInput, use: 'turn' | 'answer'): TierDecision {
   const cap = use === 'turn' ? i.caps.turns : i.caps.answers;
   if (used >= cap) return { tier: 'resting', reason: 'your-day' };
   return { tier: 'basic' };
-}
-
-/** Midnight at the start of `now`'s day in a time zone, as a Date (for "today" queries). */
-export function startOfDay(now: Date, timeZone: string): Date {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    hourCycle: 'h23',
-    hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-  }).formatToParts(now);
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-  const into = (get('hour') * 3600 + get('minute') * 60 + get('second')) * 1000;
-  return new Date(Math.floor((now.getTime() - into) / 1000) * 1000);
 }

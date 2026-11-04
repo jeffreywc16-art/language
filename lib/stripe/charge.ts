@@ -45,7 +45,7 @@ export async function chargeSaved(
   }
 }
 
-/** Stripe's checkout page for one $10 top-up, their saved card offered first. */
+/** Stripe's checkout page for one top-up, their saved card offered first. */
 export async function checkoutUrl(user: User, origin: string): Promise<string> {
   const session = await stripe().checkout.sessions.create({
     mode: 'payment',

@@ -5,7 +5,8 @@ import { db } from '@/lib/db';
 import { aiCalls, users } from '@/lib/db/schema';
 import { estimateUsd, type Units } from '@/lib/ai/prices';
 import { chargeFor, usdToMicros, type Bill } from '@/lib/money/math';
-import { AUTO_BELOW_MICROS, autoTopUpIfLow } from '@/lib/stripe/auto';
+import { autoTopUpIfLow } from '@/lib/stripe/auto';
+import { AUTO_BELOW_MICROS } from '@/lib/stripe/decide';
 
 // The one place a call to the outside world is recorded and paid for. Every
 // provider call runs through metered(): its row in ai_calls (failures

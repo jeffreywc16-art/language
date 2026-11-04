@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["scripts/*.mjs", "tests/**/*.ts", "vitest.*.mts"],
+  "ignore": ["public/sw.js"],
+  "ignoreExportsUsedInFile": true
+}

@@ -6,6 +6,7 @@ import { LANGUAGES } from '@/lib/languages';
 import type { Learning } from '@/lib/people/learning';
 import LearningList from '@/components/pages/languages/LearningList';
 import { Problem } from '@/components/pages/Shell';
+import { settled } from '@/lib/result';
 
 // Home plus the languages they're learning, saved together because the rules
 // tie them (at least one to learn, none equal to home; lib/people/profile.ts).
@@ -31,9 +32,9 @@ export default function LanguagesForm({
 
   const save = () =>
     start(async () => {
-      const r = await updateLanguages(home, learning);
+      const r = await settled(updateLanguages(home, learning));
       if (r.ok) setSaved(JSON.stringify([home, learning]));
-      setError(r.ok ? null : r.error);
+      setError(r.ok ? null : r.reason);
     });
 
   return (

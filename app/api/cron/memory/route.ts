@@ -1,7 +1,9 @@
 import { open } from '@/lib/auth/wrap';
 import { unauthorized } from '@/lib/http';
+import { sameSecret } from '@/lib/auth/signed';
 import { peopleWithPending, remember } from '@/lib/memory/writer';
 import { rewatch, watched } from '@/lib/memory/watch';
+import { utcClock } from '@/lib/day';
 
 export const maxDuration = 300;
 
@@ -13,7 +15,8 @@ const SWEEP_HOUR = 9;
 // (lib/memory/due.ts), or once a day to sweep up anything a marker missed.
 // Vercel sends CRON_SECRET as a bearer token.
 export const GET = open(async (req) => {
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`)
+  const secret = process.env.CRON_SECRET;
+  if (!sameSecret(req.headers.get('authorization'), secret && `Bearer ${secret}`))
     throw unauthorized();
   const now = new Date();
   const markers = await watched().catch((e) => {
@@ -21,7 +24,8 @@ export const GET = open(async (req) => {
     return null; // Can't tell, so sweep.
   });
   const due = markers?.filter((m) => m.dueAt <= now.getTime()) ?? [];
-  const daily = now.getUTCHours() === SWEEP_HOUR && now.getUTCMinutes() < 10;
+  const [hour, minute] = utcClock(now);
+  const daily = hour === SWEEP_HOUR && minute < 10;
   if (markers && !due.length && !daily) return Response.json({ asleep: true });
 
   const people = await peopleWithPending();

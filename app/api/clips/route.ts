@@ -1,5 +1,4 @@
-import { db } from '@/lib/db';
-import { clips } from '@/lib/db/schema';
+import { addClip } from '@/lib/admin/clips';
 import { route } from '@/lib/auth/wrap';
 import { badRequest } from '@/lib/http';
 import { recordingPath, writeBlob } from '@/lib/blob';
@@ -21,7 +20,7 @@ export const POST = route(
       new Uint8Array(await audio.arrayBuffer()),
       mime,
     );
-    await db.insert(clips).values({ id, audioPath: path, mime, seconds });
+    await addClip({ id, audioPath: path, mime, seconds });
     return Response.json({ id });
   },
   { admin: true },

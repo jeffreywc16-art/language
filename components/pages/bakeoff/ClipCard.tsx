@@ -4,6 +4,7 @@ import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { updateConfig } from '@/app/actions/admin';
 import Icon from '@/components/ui/Icon';
+import { settled } from '@/lib/result';
 
 export type Result = { text: string; ms: number; error?: string };
 export type Clip = {
@@ -84,7 +85,7 @@ export default function ClipCard({
                         disabled={pending}
                         onClick={() =>
                           start(async () => {
-                            const res = await updateConfig({ defaultTranscriber: t.id });
+                            const res = await settled(updateConfig({ defaultTranscriber: t.id }));
                             if (res.ok) router.refresh();
                           })
                         }

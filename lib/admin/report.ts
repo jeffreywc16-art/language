@@ -3,14 +3,12 @@ import { desc, eq, gte, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { db } from '@/lib/db';
 import { aiCalls, ledger, users } from '@/lib/db/schema';
+import { utcMonthStart } from '@/lib/day';
 
 // What /admin shows Jack: who's here and what they cost, the month's money,
 // and cost by provider. Months are UTC calendar months, like the free-credit
 // budget (lib/invites/join.ts). Sums of bigint come back from Postgres as
 // numeric strings, hence the Number()s.
-
-export const startOfUtcMonth = (now = new Date()) =>
-  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
 const sum = (col: unknown, where?: ReturnType<typeof sql>) =>
   where
@@ -57,7 +55,7 @@ export async function people(): Promise<PersonRow[]> {
         basicCost: sum(aiCalls.costMicros, sql`${aiCalls.tier} = 'basic'`),
       })
       .from(aiCalls)
-      .where(gte(aiCalls.at, startOfUtcMonth()))
+      .where(gte(aiCalls.at, utcMonthStart()))
       .groupBy(aiCalls.userId),
   ]);
   const byUser = new Map(spend.map((s) => [s.userId, s]));
@@ -90,7 +88,7 @@ export type MonthTotals = {
 };
 
 export async function monthTotals(): Promise<MonthTotals> {
-  const since = startOfUtcMonth();
+  const since = utcMonthStart();
   const [[money], [calls]] = await Promise.all([
     db
       .select({
@@ -137,8 +135,7 @@ export type ProviderMonth = {
 
 /** Cost by provider by month, newest month first, over the last six months. */
 export async function costByProvider(): Promise<ProviderMonth[]> {
-  const now = new Date();
-  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
+  const since = utcMonthStart(new Date(), -5);
   const month = sql<string>`to_char(date_trunc('month', ${aiCalls.at} at time zone 'UTC'), 'YYYY-MM')`;
   const rows = await db
     .select({

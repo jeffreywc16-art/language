@@ -6,6 +6,7 @@ import { BasicMark } from '@/components/ui/BasicSweep';
 import Shell from '@/components/pages/Shell';
 import NewInvite from '@/components/pages/invites/NewInvite';
 import OpenInvite from '@/components/pages/invites/OpenInvite';
+import { shortDay } from '@/lib/day';
 
 export default async function InvitesPage() {
   const user = await pageUser();
@@ -28,7 +29,7 @@ export default async function InvitesPage() {
                 <span className="hidden font-mono text-sm text-ink-faint sm:inline">
                   {r.code.slice(0, 6)}…
                 </span>
-                <span className="flex-1 text-sm">{describe(r)}</span>
+                <span className="flex-1 text-sm">{describe(r, user.timeZone)}</span>
                 {r.state === 'open' && <OpenInvite code={r.code} />}
               </li>
             ))}
@@ -39,10 +40,8 @@ export default async function InvitesPage() {
   );
 }
 
-const day = (d: Date) =>
-  d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-function describe(r: InviteRow): string {
+function describe(r: InviteRow, zone: string): string {
+  const day = (d: Date) => shortDay(d, zone);
   if (r.state === 'used') return `Used by ${r.usedBy || 'someone'}, ${day(r.at)}`;
   if (r.state === 'revoked') return `Revoked ${day(r.at)}`;
   return `Open since ${day(r.at)}`;

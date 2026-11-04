@@ -27,17 +27,20 @@ export const currentUser = cache(async (): Promise<User | null> => {
 
 async function signedInId(): Promise<string | null> {
   if (process.env.NODE_ENV === 'development' && process.env.DEV_USER) {
-    const [row] = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.email, process.env.DEV_USER));
-    if (row) return row.id;
+    const id = await userIdByEmail(process.env.DEV_USER);
+    if (id) return id;
   }
   if (process.env.VERCEL_ENV === 'preview') {
     const e2e = verify((await cookies()).get(E2E_COOKIE)?.value);
     if (e2e) return e2e;
   }
   return (await auth())?.user?.id ?? null;
+}
+
+/** The staging end-to-end runner's test person, by email (app/api/e2e/signin). */
+export async function userIdByEmail(email: string): Promise<string | undefined> {
+  const [row] = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
+  return row?.id;
 }
 
 export async function requireUser(): Promise<User> {

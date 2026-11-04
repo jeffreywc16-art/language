@@ -5,6 +5,7 @@ import { newInvite } from '@/app/actions/credit';
 import { brand } from '@/lib/brand';
 import Icon from '@/components/ui/Icon';
 import { Problem } from '@/components/pages/Shell';
+import { settled } from '@/lib/result';
 
 // Makes a single-use link and hands it over: copy it, or share it straight
 // into a chat where the phone can.
@@ -17,12 +18,12 @@ export default function NewInvite() {
 
   const make = () =>
     start(async () => {
-      const r = await newInvite();
+      const r = await settled(newInvite());
       if (r.ok) {
-        setLink(`${window.location.origin}/i/${r.value}`);
+        setLink(`${window.location.origin}/i/${r.data}`);
         setCopied(false);
       }
-      setError(r.ok ? null : r.error);
+      setError(r.ok ? null : r.reason);
     });
 
   const copy = async () => {

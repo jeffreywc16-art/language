@@ -1,4 +1,4 @@
-import { formatUsd } from '@/lib/money/math';
+import { formatUsd, priced } from '@/lib/money/math';
 
 // This month at a glance on the credit page. Friends see only what Blethery
 // charged them; what it cost to run, and the markup, are for Jack alone (Jack,
@@ -25,7 +25,7 @@ export default function Usage({
     ['Card answers', String(answers)],
     ...(owner
       ? ([
-          ['A friend would have paid', formatUsd(Math.ceil(cost * markup))],
+          ['A friend would have paid', formatUsd(priced(cost, markup))],
           ['What it cost to run', formatUsd(cost)],
         ] as [string, string][])
       : ([['Spent', formatUsd(charged)]] as [string, string][])),
