@@ -26,7 +26,7 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <Shell title="Admin" back="/settings" right={<BasicMark />}>
+    <Shell title="Admin" right={<BasicMark />}>
       <Section
         title="Basic mode"
         note="Live in basic mode for a while, the way friends do when their credit runs out."

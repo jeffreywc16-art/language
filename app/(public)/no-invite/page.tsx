@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { brand } from '@/lib/brand';
+import PageHead from '@/components/ui/PageHead';
 
 // Where sign-in sends people it can't let in. `why` comes from our own sign-in
 // check (lib/auth/admit.ts); `error` is Auth.js's, since this is also its error
@@ -32,7 +33,7 @@ export default async function NoInvitePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-4xl leading-tight">{title}</h1>
+      <PageHead size="lg" title={title} />
       <p className="text-lg text-ink-soft">{body}</p>
       <Link href="/" className="text-accent underline underline-offset-4">
         {action}

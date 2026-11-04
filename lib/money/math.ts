@@ -34,7 +34,8 @@ export function formatUsd(micros: number, { whole = false } = {}): string {
   const sign = micros < 0 ? '-' : '';
   const usd = Math.abs(micros) / MICROS;
   if (usd > 0 && usd < 0.01) return `${sign}$${usd.toFixed(3)}`;
-  const text = `${sign}$${usd.toFixed(2)}`;
+  // Thousands grouped ("$1,234.50"), as /admin's totals grow.
+  const text = `${sign}$${usd.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
   return whole ? text.replace(/\.00$/, '') : text;
 }
 

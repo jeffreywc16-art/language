@@ -3,13 +3,15 @@
 import { useState, useTransition } from 'react';
 import { updateMemory } from '@/app/actions/me';
 import Icon from '@/components/ui/Icon';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
+import Confirm from '@/components/ui/Confirm';
 import { settled } from '@/lib/result';
 
 // Their partner's note about them, theirs to read, correct or wipe.
 export default function MemoryEditor({ initial }: { initial: string }) {
   const [note, setNote] = useState(initial);
   const [draft, setDraft] = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -19,6 +21,7 @@ export default function MemoryEditor({ initial }: { initial: string }) {
       if (r.ok) {
         setNote(text);
         setDraft(null);
+        setClearing(false);
       }
       setError(r.ok ? null : r.reason);
     });
@@ -51,7 +54,7 @@ export default function MemoryEditor({ initial }: { initial: string }) {
             Cancel
           </button>
         </div>
-        <Problem error={error} />
+        <Problem reason={error} />
       </div>
     );
 
@@ -64,28 +67,40 @@ export default function MemoryEditor({ initial }: { initial: string }) {
           </span>
         )}
       </div>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => setDraft(note)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-sunk px-4 py-2 text-sm"
+      {clearing ? (
+        <Confirm
+          title="Clear what your partner remembers?"
+          yes="Yes, clear it"
+          doing="Clearing…"
+          pending={pending}
+          reason={error}
+          onYes={() => save('')}
+          onNo={() => setClearing(false)}
         >
-          <Icon name="pencil" size={16} /> Edit
-        </button>
-        {note && (
+          Everything in this note goes. Your partner starts learning about you again from your next
+          conversation.
+        </Confirm>
+      ) : (
+        <div className="flex gap-2">
           <button
             type="button"
-            disabled={pending}
-            onClick={() =>
-              confirm('Clear everything your partner remembers about you?') && save('')
-            }
-            className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm text-ink-faint"
+            onClick={() => setDraft(note)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-sunk px-4 py-2 text-sm"
           >
-            <Icon name="trash" size={16} /> Clear
+            <Icon name="pencil" size={16} /> Edit
           </button>
-        )}
-      </div>
-      <Problem error={error} />
+          {note && (
+            <button
+              type="button"
+              onClick={() => setClearing(true)}
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm text-ink-faint"
+            >
+              <Icon name="trash" size={16} /> Clear
+            </button>
+          )}
+        </div>
+      )}
+      {!clearing && <Problem reason={error} />}
     </div>
   );
 }

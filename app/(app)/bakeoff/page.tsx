@@ -11,7 +11,7 @@ export default async function BakeoffPage() {
   await pageUser({ admin: true });
   const [rows, config] = await Promise.all([allClips(), getConfig()]);
   return (
-    <Shell title="Bake-off" back="/admin">
+    <Shell title="Bake-off">
       <Clips
         initial={rows.map((c) => ({
           id: c.id,

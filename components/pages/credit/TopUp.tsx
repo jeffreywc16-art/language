@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { startCardSetup, topUp } from '@/app/actions/credit';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { settled } from '@/lib/result';
 import { formatUsd } from '@/lib/money/math';
 import { TOP_UP_MICROS } from '@/lib/stripe/decide';
@@ -56,7 +56,7 @@ export default function TopUp({ card }: { card: string | null }) {
             : 'Add a card'}
       </button>
       {added && <p className="text-sm text-accent">Added. Thanks!</p>}
-      <Problem error={error} />
+      <Problem reason={error} />
     </div>
   );
 }

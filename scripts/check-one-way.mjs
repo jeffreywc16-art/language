@@ -99,6 +99,70 @@ check({
           'a per-minute estimate from dollar rates, shown to three places; real charges are priced()',
       },
     },
+    // The screens' jobs.
+    {
+      job: "a screen's head",
+      ingredient: /<h1\b/,
+      owner: ['components/ui/PageHead.tsx'],
+      allow: { 'components/public/Landing.tsx': 'the wordmark: the brand, not a screen’s name' },
+    },
+    {
+      job: "a section's head",
+      ingredient: /<h[23]\b/,
+      owner: ['components/ui/SectionHead.tsx'],
+      allow: {
+        'app/(public)/privacy/page.tsx': 'legal prose, styled by its article',
+        'app/(public)/terms/page.tsx': 'legal prose, styled by its article',
+        'components/public/Install.tsx': 'a drawn step’s caption',
+        'components/ui/BasicSweep.tsx': 'the out-of-credit card’s own title',
+      },
+    },
+    {
+      job: 'the way back',
+      ingredient: /name="back"/,
+      owner: ['components/ui/BackLink.tsx'],
+      allow: {
+        'components/pages/settings/Links.tsx': 'the arrow turned round, as a row’s chevron',
+        'components/pages/languages/LearningList.tsx': 'the arrow turned up, as "move up"',
+      },
+    },
+    {
+      job: 'history',
+      ingredient: /history\.back\(|router\.back\(|popstate|history\.(push|replace)State/,
+      owner: ['components/ui/BackLink.tsx', 'components/ui/navMemory.ts'],
+    },
+    {
+      job: 'asking first',
+      ingredient: /(?<![\w.])confirm\(|window\.(confirm|alert|prompt)\(/,
+      owner: ['components/ui/Confirm.tsx'],
+    },
+    {
+      job: 'anything over the screen',
+      ingredient: /fixed inset-0|role="dialog"|createPortal|<dialog\b/,
+      owner: [],
+      allow: {
+        // Left as they are on purpose: their motion is part of the look
+        // (the sheet rising, the sweep), and moving them is a taste change
+        // of its own.
+        'components/talk/Talk.tsx': 'the word sheet on a phone',
+        'components/ui/BasicSweep.tsx': 'the basic-mode sweep and the out-of-credit card',
+      },
+    },
+    {
+      job: 'showing a failure',
+      ingredient: /role="alert"|text-warn[^"]*">\s*\{/,
+      owner: ['components/ui/Problem.tsx'],
+      allow: {
+        'components/pages/bakeoff/ClipCard.tsx':
+          'a transcriber that failed is a result beside the others, not a failure of the screen',
+      },
+    },
   ],
   browserCalls: { actions: /^@\/app\/actions\// },
+  routes: { nav: 'components/ui/nav.ts', backLink: 'components/ui/BackLink.tsx' },
+  waits: (route) => `<RouteWait route="${route}" />`,
+  errorScreens: {
+    files: ['app/error.tsx', 'app/not-found.tsx'],
+    from: '@/components/ui/ProblemScreen',
+  },
 });

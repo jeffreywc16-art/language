@@ -1,4 +1,5 @@
 import { brand } from '@/lib/brand';
+import PageHead from '@/components/ui/PageHead';
 
 export const metadata = { title: `Terms · ${brand.name}` };
 
@@ -6,7 +7,7 @@ export default function TermsPage() {
   return (
     <article className="flex flex-col gap-6 leading-relaxed text-ink-soft [&_h2]:mt-2 [&_h2]:font-medium [&_h2]:text-ink">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl text-ink">Terms</h1>
+        <PageHead size="lg" title="Terms" />
         <p className="text-sm text-ink-faint">15 October 2026</p>
       </header>
 

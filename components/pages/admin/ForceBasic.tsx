@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { setForceBasic } from '@/app/actions/admin';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { settled } from '@/lib/result';
 
 // Jack's way to live in basic mode for a while and feel what friends feel
@@ -34,7 +34,7 @@ export default function ForceBasic({ on: initial }: { on: boolean }) {
           className="h-5 w-5 accent-[var(--accent)]"
         />
       </label>
-      <Problem error={error} />
+      <Problem reason={error} />
     </div>
   );
 }

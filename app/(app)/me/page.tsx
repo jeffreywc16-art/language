@@ -6,7 +6,7 @@ import MemoryEditor from '@/components/pages/me/MemoryEditor';
 export default async function AboutMePage() {
   const user = await pageUser();
   return (
-    <Shell title="About me" back="/settings" right={<BasicMark />}>
+    <Shell title="About me" right={<BasicMark />}>
       <p className="mb-5 text-sm text-ink-soft">
         What your partner remembers about you. It updates this after each conversation, and you can
         change anything here.

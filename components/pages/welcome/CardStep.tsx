@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from 'react';
 import { startCardSetup } from '@/app/actions/credit';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { brand } from '@/lib/brand';
 import { formatUsd } from '@/lib/money/math';
 import { TOP_UP_MICROS } from '@/lib/stripe/decide';
 import { settled } from '@/lib/result';
+import PageHead from '@/components/ui/PageHead';
 
 // The sign-up step that saves a card (Jack, 2026-10-15): nothing is charged,
 // they start with free credit, and topping up later is one tap.
@@ -15,7 +16,7 @@ export default function CardStep({ freeCredit }: { freeCredit: string | null }) 
   const [pending, start] = useTransition();
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <h1 className="font-display text-3xl text-balance">Add a card for top-ups</h1>
+      <PageHead title="Add a card for top-ups" />
       <p className="text-ink-soft">
         {freeCredit
           ? `You start with ${freeCredit} of credit, and nothing is charged now. `
@@ -42,7 +43,7 @@ export default function CardStep({ freeCredit }: { freeCredit: string | null }) 
         >
           {pending ? 'Opening Stripe…' : 'Add a card'}
         </button>
-        <Problem error={error} />
+        <Problem reason={error} />
       </div>
     </div>
   );

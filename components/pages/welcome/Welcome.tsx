@@ -5,10 +5,11 @@ import { finishOnboarding } from '@/app/actions/me';
 import type { Learning } from '@/lib/people/learning';
 import HomePick from '@/components/pages/languages/HomePick';
 import LearningList from '@/components/pages/languages/LearningList';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import Done from '@/components/pages/welcome/Done';
 import { settled } from '@/lib/result';
 import { phoneZone } from '@/lib/day';
+import PageHead from '@/components/ui/PageHead';
 
 // First sign-in, one small question at a time (docs/design.md, Onboarding).
 // The last question is optional; the install screen comes after saving.
@@ -113,7 +114,7 @@ export default function Welcome({
         </Question>
       )}
 
-      <Problem error={error} />
+      <Problem reason={error} />
       <div className="mt-auto flex items-center gap-3">
         {step > 0 && (
           <button
@@ -155,7 +156,7 @@ function Question({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="font-display text-3xl text-balance">{title}</h1>
+        <PageHead title={title} />
         {note && <p className="mt-2 text-ink-soft">{note}</p>}
       </div>
       {children}
