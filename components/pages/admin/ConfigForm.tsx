@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { updateConfig } from '@/app/actions/admin';
 import type { Config } from '@/lib/config';
 import { MICROS } from '@/lib/money/math';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { settled } from '@/lib/result';
 
 // Jack's knobs (lib/config.ts). Money is typed in dollars and stored in
@@ -100,7 +100,7 @@ export default function ConfigForm({
         </button>
         {saved && <span className="text-sm text-accent">Saved</span>}
       </div>
-      <Problem error={error} />
+      <Problem reason={error} />
     </form>
   );
 }

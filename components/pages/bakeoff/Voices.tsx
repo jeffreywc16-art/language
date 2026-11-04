@@ -5,6 +5,7 @@ import { LANGUAGES } from '@/lib/languages';
 import type { VoicePick } from '@/lib/ai/prefs';
 import { speaker } from '@/components/audio/speaker';
 import Icon from '@/components/ui/Icon';
+import SectionHead from '@/components/ui/SectionHead';
 
 // Voice audition (ported from Echo's Bakeoff): every premium voice the
 // catalog offers for a language, and its basic voice, saying the same line.
@@ -49,7 +50,7 @@ export default function Voices() {
 
   return (
     <section>
-      <h2 className="mb-1 text-lg font-semibold">Which voice sounds like a native friend?</h2>
+      <SectionHead>Which voice sounds like a native friend?</SectionHead>
       <p className="mb-4 text-sm text-ink-faint">
         Same line, every voice. Edit the line to try your own.
       </p>

@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { updatePrefs } from '@/app/actions/me';
 import Icon from '@/components/ui/Icon';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { settled } from '@/lib/result';
 
 // One choice from a short list, saved the moment it's tapped (hearing, friend,
@@ -58,7 +58,7 @@ export default function PrefPick({
           );
         })}
       </ul>
-      <Problem error={error} />
+      <Problem reason={error} />
     </div>
   );
 }

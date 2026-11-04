@@ -3,6 +3,7 @@ import InviteJoin from '@/components/public/InviteJoin';
 import { viewInvite } from '@/lib/invites/manage';
 import { formatUsd } from '@/lib/money/math';
 import { brand } from '@/lib/brand';
+import PageHead from '@/components/ui/PageHead';
 
 // An invite link. Reading it never claims it: the code is only carried into
 // sign-in by the button's server action, and spent when the account is made.
@@ -32,9 +33,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
-        <h1 className="font-display text-4xl leading-tight text-balance">
-          {invite.inviter} invited you to {brand.name}
-        </h1>
+        <PageHead size="lg" title={`${invite.inviter} invited you to ${brand.name}`} />
         <p className="text-ink-soft">
           It’s a friend to talk with out loud in the language you’re learning, one who remembers who
           you are.

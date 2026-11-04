@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { brand } from '@/lib/brand';
+import PageHead from '@/components/ui/PageHead';
 
 // The last onboarding screen: the install nudge (skippable) and the way in.
 export default function Done() {
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <h1 className="font-display text-3xl text-balance">You&apos;re all set.</h1>
+      <PageHead title="You're all set." />
       <p className="text-ink-soft">
         Put {brand.name} on your home screen so your partner is one tap away, like any other app.
       </p>

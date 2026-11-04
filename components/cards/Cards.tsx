@@ -8,6 +8,7 @@ import { useStanding } from '@/components/ui/Standing';
 import RestingCard from '@/components/talk/RestingCard';
 import Ring from '@/components/cards/Ring';
 import { ECHO_WAIT_MS, useSitting } from '@/components/cards/useSitting';
+import BackLink from '@/components/ui/BackLink';
 
 // The cards screen: the cue, a ring for thinking time, the phrase and how it
 // sounds, then the repeat window. No back button (Jack, 2026-10-15); the deck
@@ -36,14 +37,7 @@ export default function Cards({
       }}
     >
       <header className="flex items-center gap-2 pb-4">
-        <Link
-          href="/"
-          onClick={() => s.pause()}
-          className="rounded-full p-2 text-ink-faint"
-          aria-label="Back"
-        >
-          <Icon name="back" />
-        </Link>
+        <BackLink onBack={() => s.pause()} />
         <div className="flex min-w-0 gap-1 overflow-x-auto rounded-full bg-sunk p-1">
           {languages.map((l) => (
             <Link

@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { adjustCredit } from '@/app/actions/admin';
 import { MICROS } from '@/lib/money/math';
 import { settled } from '@/lib/result';
+import { Problem } from '@/components/ui/Problem';
 
 // A grant or a correction in dollars (negative takes credit away). It lands
 // as an 'adjust' ledger row with the note, so the history says why.
@@ -75,7 +76,7 @@ export default function AdjustCredit({ userId }: { userId: string }) {
           Save
         </button>
       </div>
-      {error && <p className="text-xs text-warn">{error}</p>}
+      <Problem reason={error} className="" />
     </form>
   );
 }

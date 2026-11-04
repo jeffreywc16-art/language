@@ -6,6 +6,8 @@ import { speaker } from '@/components/audio/speaker';
 import Icon from '@/components/ui/Icon';
 import ClipCard, { type Clip, type Result } from '@/components/pages/bakeoff/ClipCard';
 import { reach, REASON } from '@/lib/result';
+import SectionHead from '@/components/ui/SectionHead';
+import { Problem } from '@/components/ui/Problem';
 
 // Which transcriber hears Jack best (ported from Echo's Bakeoff): record one
 // clip, every transcriber hears the same audio, side by side.
@@ -80,7 +82,7 @@ export default function Clips({
 
   return (
     <section className="mb-12">
-      <h2 className="mb-1 text-lg font-semibold">Which transcriber hears you best?</h2>
+      <SectionHead>Which transcriber hears you best?</SectionHead>
       <p className="mb-4 text-sm text-ink-faint">
         Talk the way you actually talk: mix languages, hesitate, trail off. Every transcriber hears
         the same clip.
@@ -96,7 +98,7 @@ export default function Clips({
         <Icon name={rec.recording ? 'stop' : 'mic'} />
         {saving ? 'Saving…' : rec.recording ? `Stop (${rec.seconds}s)` : 'Record a clip'}
       </button>
-      {error && <p className="mb-4 text-sm text-warn">{error}</p>}
+      <Problem reason={error} className="mb-4" />
       <div className="mt-4 flex flex-col gap-6">
         {clips.map((c) => (
           <ClipCard

@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { newInvite } from '@/app/actions/credit';
 import { brand } from '@/lib/brand';
 import Icon from '@/components/ui/Icon';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { settled } from '@/lib/result';
 
 // Makes a single-use link and hands it over: copy it, or share it straight
@@ -72,7 +72,7 @@ export default function NewInvite() {
           <p className="mt-3 text-xs text-ink-faint">Each link works once.</p>
         </div>
       )}
-      <Problem error={error} />
+      <Problem reason={error} />
     </div>
   );
 }

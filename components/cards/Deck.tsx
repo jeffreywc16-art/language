@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import type { Language } from '@/lib/languages';
 import { dropCard } from '@/app/actions/cards';
 import Icon from '@/components/ui/Icon';
 import { speaker } from '@/components/audio/speaker';
 import WantToSay from '@/components/cards/WantToSay';
 import { settled } from '@/lib/result';
+import PageHead from '@/components/ui/PageHead';
+import SectionHead from '@/components/ui/SectionHead';
 
 type Card = {
   id: string;
@@ -44,17 +45,12 @@ export default function Deck({ lang, cards: initial }: { lang: Language; cards: 
       className="mx-auto max-w-xl px-5 pb-24"
       style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
     >
-      <header className="mb-6 flex items-center gap-3">
-        <Link
-          href={`/cards?lang=${lang.code}`}
-          className="rounded-full p-2 text-ink-faint"
-          aria-label="Back"
-        >
-          <Icon name="back" />
-        </Link>
-        <h1 className="font-display text-3xl">{lang.label}</h1>
-        <span className="ml-auto text-sm text-ink-faint">{cards.length} cards</span>
-      </header>
+      <PageHead
+        title={lang.label}
+        back={{ parent: `/cards?lang=${lang.code}` }}
+        aside={<span className="shrink-0 text-sm text-ink-faint">{cards.length} cards</span>}
+        className="mb-6"
+      />
 
       <WantToSay lang={lang} onAdded={() => window.location.reload()} />
 
@@ -63,9 +59,9 @@ export default function Deck({ lang, cards: initial }: { lang: Language; cards: 
         if (!group.length) return null;
         return (
           <section key={key} className="mb-8">
-            <h2 className="mb-2 text-sm font-semibold text-ink-faint">
+            <SectionHead>
               {title} · {group.length}
-            </h2>
+            </SectionHead>
             <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
               {group.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 px-4 py-3">

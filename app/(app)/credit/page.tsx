@@ -28,7 +28,7 @@ export default async function CreditPage({
   const card = user.card ? cardLabel(user.card) : null;
 
   return (
-    <Shell title="Credit" back="/settings" right={<BasicMark />}>
+    <Shell title="Credit" right={<BasicMark />}>
       <Balance
         key={user.balanceMicros}
         initial={user.balanceMicros}

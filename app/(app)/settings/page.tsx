@@ -106,7 +106,10 @@ export default async function SettingsPage() {
       </Section>
 
       {stripeReady() && !user.billingExempt && (
-        <Section title="Card" note="For one-tap top-ups. Stripe keeps it; we never see the number.">
+        <Section
+          title="Payment card"
+          note="For one-tap top-ups. Stripe keeps it; we never see the number."
+        >
           <CardOnFile
             card={user.card ? cardLabel(user.card) : null}
             auto={!!prefs.autoTopUp}
