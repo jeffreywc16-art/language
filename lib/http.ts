@@ -1,4 +1,5 @@
-import { REASON } from '@/lib/result';
+import type { Resting } from '@/lib/money/math';
+import { REASON, restingCode } from '@/lib/result';
 
 // The one error type routes and actions throw on purpose. The wrappers in
 // lib/auth turn it into a response; anything else is a bug and becomes a 500.
@@ -19,7 +20,7 @@ export const unauthorized = () => new HttpError(401, REASON.signedOut);
 /** Something switched off on purpose (top-ups before Stripe was set up). */
 export const unavailable = (message: string) => new HttpError(503, message);
 /** Out of basic mode for today, or out of the shared basic budget (lib/money/tier.ts). */
-export const resting = (message: string) => new HttpError(429, message);
+export const resting = (why: Resting) => new HttpError(429, restingCode(why));
 
 /** Returns the row or throws a 404, so "not yours" and "not there" look the same. */
 export function found<T>(row: T | undefined | null, what = 'Not found'): T {

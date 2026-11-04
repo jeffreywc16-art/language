@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import type { Resting } from '@/components/talk/types';
+import type { Resting } from '@/lib/money/math';
+import { REASON } from '@/lib/result';
 
 // Basic mode is used up for today: a calm stop, never mid-reply, with the way
 // back. App-screen English is fine here (it's about the app, not the talk).
@@ -10,10 +11,7 @@ export default function RestingCard({ why, onClose }: { why: Resting; onClose: (
     <div className="mx-auto flex max-w-sm flex-col items-center gap-4 rounded-3xl bg-card px-6 py-6 text-center shadow-lift">
       <p className="font-display text-2xl">See you tomorrow</p>
       <p className="text-ink-soft">
-        {why === 'your-day'
-          ? 'You’ve used today’s basic mode. It comes back at midnight your time.'
-          : 'Basic mode is resting for everyone today. It comes back at midnight UTC.'}{' '}
-        Adding credit brings back the full voices right away.
+        {REASON.resting[why]} Adding credit brings back the full voices right away.
       </p>
       <div className="flex gap-3">
         <Link

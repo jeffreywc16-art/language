@@ -13,6 +13,3 @@ export type Line = {
 };
 
 export type Conv = { id: string; language: string };
-
-/** Why basic mode is resting: their own day's limit, or everyone's budget for today. */
-export type Resting = 'your-day' | 'everyone';

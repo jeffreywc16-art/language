@@ -2,7 +2,7 @@ import 'server-only';
 import { unstable_rethrow } from 'next/navigation';
 import { HttpError } from '@/lib/http';
 import { requireAdmin, requireUser, type User } from '@/lib/auth/session';
-import { caught, fail, ok, REASON, type Result } from '@/lib/result';
+import { caught, ok, REASON, refusal, type Result } from '@/lib/result';
 
 // The only place sign-in is checked and errors become answers. Every API
 // route is `route(...)` (or `open(...)` when it authenticates itself, like the
@@ -62,7 +62,7 @@ export function action<A extends unknown[], T>(
       return ok(await fn(user, ...args));
     } catch (e) {
       unstable_rethrow(e);
-      if (e instanceof HttpError) return fail(e.message);
+      if (e instanceof HttpError) return refusal(e.message);
       return caught(e);
     }
   };

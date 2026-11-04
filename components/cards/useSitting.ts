@@ -13,8 +13,8 @@ import {
 import type { Tier } from '@/lib/ai/stacks';
 import { Mic } from '@/components/audio/mic';
 import { speaker } from '@/components/audio/speaker';
-import type { Resting } from '@/components/talk/types';
-import { reach, settled, type Failure } from '@/lib/result';
+import type { Resting } from '@/lib/money/math';
+import { reach, restingOf, settled } from '@/lib/result';
 
 // Call and response, hands-free (ported from Echo): the cue is said in their
 // home language, the mic opens by itself, they answer with whatever they have,
@@ -41,22 +41,15 @@ const MAX_ECHOES = 8;
 /** The repeat window waits this long for them to start saying it back. */
 export const ECHO_WAIT_MS = 4000;
 
-type Checked =
-  { text: string; ok: boolean; tier?: Tier } | 'resting-your-day' | 'resting-everyone' | null;
-
-const restingOf = (f: Failure) =>
-  f.code !== 'resting'
-    ? null
-    : f.reason.endsWith('everyone')
-      ? 'resting-everyone'
-      : 'resting-your-day';
+/** What the checker heard, or why basic mode is resting, or nothing (it failed). */
+type Checked = { text: string; ok: boolean; tier?: Tier } | Resting | null;
 
 async function check(clip: Blob, cardId: string): Promise<Checked> {
   const form = new FormData();
   form.append('audio', clip, 'answer.wav');
   form.append('cardId', cardId);
   const r = await reach('/api/cards/attempt', { method: 'POST', body: form });
-  if (!r.ok) return restingOf(r);
+  if (!r.ok) return restingOf(r.code);
   // `ok` here is whether it was heard right, not whether the call worked.
   return r.data.json().catch(() => null) as Promise<{
     text: string;
@@ -118,11 +111,11 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
       if (!wrote.ok) {
         // Basic mode used up for today is a rest, not a failure.
         // There is no sitting yet, so it rests at the start, with the mic closed.
-        const why = restingOf(wrote);
+        const why = restingOf(wrote.code);
         if (!why) return (setStep('error'), false);
         mic.current?.close();
         mic.current = null;
-        setResting(why === 'resting-everyone' ? 'everyone' : 'your-day');
+        setResting(why);
         setStep('start');
         return false;
       }
@@ -196,8 +189,7 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
       let recorded = false;
       const checked = clip
         ? check(clip.wav, c.id).then((r) => {
-            if (r === 'resting-your-day' || r === 'resting-everyone')
-              return stopFor(r === 'resting-everyone' ? 'everyone' : 'your-day');
+            if (typeof r === 'string') return stopFor(r);
             if (!r) return;
             if (r.tier) sawTier(r.tier);
             if (showing.current === c.id) {

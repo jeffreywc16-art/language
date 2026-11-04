@@ -99,6 +99,21 @@ check({
           'a per-minute estimate from dollar rates, shown to three places; real charges are priced()',
       },
     },
+    {
+      // The code travels between server and browser; only lib/result.ts
+      // turns it into the sentence a screen shows (Jack, 2026-11-04: Settings
+      // showed the raw "resting:your-day").
+      job: 'basic mode resting, in code and in words',
+      ingredient: /[`'"]resting:|comes back at midnight/,
+      owner: ['lib/result.ts'],
+    },
+    {
+      // The AI is "your friend" wherever a person sees it (Jack, 2026-11-04).
+      // "partner" stays the code's name for it, never the screen's.
+      job: 'naming the AI to a person',
+      ingredient: /\b[Yy]our partner\b/,
+      owner: [],
+    },
     // The screens' jobs.
     {
       job: "a screen's head",
