@@ -89,8 +89,8 @@ function OutOfCredit({ onClose }: { onClose: () => void }) {
         Your credit has run out
       </h2>
       <p className="mt-2 text-ink-soft">
-        You can keep talking for free in basic mode, with simpler voices and a daily limit. Top
-        up to get the full voices back.
+        You can keep talking for free in basic mode, with simpler voices and a daily limit. Top up
+        to get the full voices back.
       </p>
       <div className="mt-6 flex flex-col gap-3">
         <Link
