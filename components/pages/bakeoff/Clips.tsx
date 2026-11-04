@@ -5,6 +5,7 @@ import { useRecorder } from '@/components/audio/recorder';
 import { speaker } from '@/components/audio/speaker';
 import Icon from '@/components/ui/Icon';
 import ClipCard, { type Clip, type Result } from '@/components/pages/bakeoff/ClipCard';
+import { reach, REASON } from '@/lib/result';
 
 // Which transcriber hears Jack best (ported from Echo's Bakeoff): record one
 // clip, every transcriber hears the same audio, side by side.
@@ -35,14 +36,14 @@ export default function Clips({
   async function runOne(clipId: string, transcriber: string) {
     const k = `${clipId}|${transcriber}`;
     mark(k, true);
-    const r = await fetch(`/api/clips/${clipId}/run`, {
+    const r = await reach(`/api/clips/${clipId}/run`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ transcriber }),
     });
     const result: Result = r.ok
-      ? await r.json()
-      : { text: '', ms: 0, error: (await r.text()) || `HTTP ${r.status}` };
+      ? await r.data.json().catch(() => ({ text: '', ms: 0, error: REASON.unexpected }))
+      : { text: '', ms: 0, error: r.reason };
     setClips((cs) =>
       cs.map((c) =>
         c.id === clipId ? { ...c, results: { ...c.results, [transcriber]: result } } : c,
@@ -65,11 +66,11 @@ export default function Clips({
     const form = new FormData();
     form.append('audio', clip.wav, 'clip.wav');
     form.append('seconds', String(Math.round(clip.seconds)));
-    const r = await fetch('/api/clips', { method: 'POST', body: form });
+    const r = await reach('/api/clips', { method: 'POST', body: form });
     setSaving(false);
-    if (!r.ok) return setError((await r.text()) || 'Could not save the clip');
+    if (!r.ok) return setError(r.reason);
     setError(null);
-    const { id } = (await r.json()) as { id: string };
+    const { id } = (await r.data.json()) as { id: string };
     setClips((cs) => [
       { id, seconds: Math.round(clip.seconds), at: new Date().toISOString(), results: {} },
       ...cs,

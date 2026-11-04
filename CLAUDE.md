@@ -53,6 +53,26 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
 - Tests are barebones: the pure logic, plus `npm run test:db` (user isolation, money,
   invites) against the `blethery_test` database. Never test against live data.
 
+## One way per job
+
+Every job is done one way, and `npm run check` (in `vercel.json`'s build and CI) fails
+the build on a hand-made copy: `scripts/check-one-way.mjs` on the shared engine
+(`scripts/one-way.mjs`, from `one-way-kit`; never edit it here), knip, jscpd, eslint
+`--max-warnings 0`, prettier. To do a job a new way, change its owner.
+
+| Job                             | The one way                                                                        |
+| ------------------------------- | ---------------------------------------------------------------------------------- |
+| Refusing (bad input, not yours) | throw an `HttpError` helper from `lib/http.ts`                                     |
+| Something that can fail         | `Result` = `{ ok: true, data }` or `{ ok: false, reason, code? }`, `lib/result.ts` |
+| Turning a throw into an answer  | `route()` / `open()` / `action()` in `lib/auth/wrap.ts`, nowhere else              |
+| A call from the browser         | an action inside `settled(...)`; the app's API through `reach()` (`lib/result.ts`) |
+| Who is signed in                | `lib/auth/session.ts` (`currentUser`, `requireUser`, `requireAdmin`), `pageUser()` |
+| What a request may reach        | `lib/door.ts`, held to every route and page by `tests/door.test.ts`                |
+| The database                    | only `lib/`, each file starting `import 'server-only'` (eslint + the check)        |
+| Days, zones, clocks, date words | `lib/day.ts`: the person's day in `users.timeZone`, shared things in UTC           |
+| Money in words, prices          | `formatUsd()` and `priced()` in `lib/money/math.ts`; amounts from the constants    |
+| Layers                          | `lib` never imports `app` or `components` (eslint)                                 |
+
 ## Environments
 
 |                                   | Branch  | Database        | Stripe |
@@ -70,7 +90,7 @@ Build on `staging`; merge to `main` only when staging passes its end-to-end chec
 ## Commands
 
 - `npm run dev`; local sign-in as anyone in the test database: `DEV_USER=<email> npm run dev`
-- `npm run typecheck`, `npm run lint`, `npm run format`
+- `npm run check` (the gate), `npm run typecheck`, `npm run lint`, `npm run format`
 - Tests need Node 22 on this machine: `npx -y node@22.12.0 ./node_modules/vitest/vitest.mjs run`
   - database tests (blethery_test): `npx -y node@22.12.0 --env-file=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.db.config.mts`
   - the language gate (live providers, costs a little): `npx -y node@22.12.0 --env-file=.env.local ./node_modules/vitest/vitest.mjs run --config vitest.live.config.mts`

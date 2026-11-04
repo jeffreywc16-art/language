@@ -8,9 +8,9 @@ import { originOf } from '@/lib/stripe/client';
 import { cardSetupUrl } from '@/lib/stripe/cards';
 import { topUpNow, type TopUpResult } from '@/lib/stripe/charge';
 import { savePrefs } from '@/lib/people/profile';
-import { createInvite, invitesOf, revokeInvite } from '@/lib/invites/manage';
+import { createInvite, revokeInvite } from '@/lib/invites/manage';
 
-/** One tap: $10 on the saved card, or Stripe's page when the bank wants a confirmation. */
+/** One tap: a top-up on the saved card, or Stripe's page when the bank wants a confirmation. */
 export const topUp = action(async (user, requestKey: string): Promise<TopUpResult> => {
   // The key comes from the button press, so a double tap is one charge.
   const key = /^[\w-]{8,64}$/.test(requestKey) ? requestKey : randomUUID();
@@ -40,8 +40,6 @@ export const newInvite = action(async (user) => {
   revalidatePath('/invites');
   return code;
 });
-
-export const myInvites = action(async (user) => invitesOf(user.id));
 
 export const cancelInvite = action(async (user, code: string) => {
   await revokeInvite(user.id, code);

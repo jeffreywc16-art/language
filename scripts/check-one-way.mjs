@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// One way per job, checked. Fails the build when a job's raw ingredients turn
+// up outside the one file that does it. The engine is scripts/one-way.mjs,
+// the same in every repo (one-way-kit); this file is Blethery's own jobs.
+//
+// To do a job a new way, change its owner, not this list. An entry in
+// `allow` is a file that holds the ingredient for a different reason, said.
+//
+//   node scripts/check-one-way.mjs      exit 1 on any finding
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { check } from './one-way.mjs';
+
+// Database code never reaches the browser: every lib file that imports the
+// database starts with server-only, so a client file importing one fails the
+// build. (Blethery's data access is lib/<feature>/, not *Store.ts files, so
+// this is said by what a file imports rather than by its name.)
+const walk = (dir) =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : /\.tsx?$/.test(name) ? [path] : [];
+  });
+const exposed = walk('lib').filter((path) => {
+  const text = readFileSync(path, 'utf8');
+  return (
+    /from '(@\/lib\/db|drizzle-orm|postgres)'/.test(text) &&
+    !path.split(/[\\/]/).includes('db') &&
+    !text.startsWith("import 'server-only';")
+  );
+});
+if (exposed.length) {
+  console.error('One way per job: a file that reaches the database must start with server-only\n');
+  for (const path of exposed) console.error(`  ${path}`);
+  process.exit(1);
+}
+
+check({
+  jobs: [
+    {
+      job: 'a failure',
+      ingredient: /\bok:\s*(false|true)\b|instanceof HttpError|'error' in |return \{ error:/,
+      owner: ['lib/result.ts', 'lib/auth/wrap.ts'],
+      allow: {
+        'app/api/cards/attempt/route.ts':
+          "`ok` is whether the answer was heard right, the checker's own reply",
+        'app/api/e2e/signin/route.ts': 'the staging runner reads only the status',
+        'app/api/turn/route.ts': 'a streamed turn says basic mode is resting as its own event',
+      },
+    },
+    {
+      job: 'raising a refusal',
+      ingredient: /new HttpError\(/,
+      owner: ['lib/http.ts'],
+    },
+    {
+      job: 'the signed-in check',
+      ingredient: /\bauth\(\)|\bsession\.user\b/,
+      owner: ['lib/auth/session.ts'],
+    },
+    {
+      job: 'talking to the database',
+      ingredient:
+        /from '(drizzle-orm|postgres|@\/lib\/db)'|\bdb\.(query|select|insert|update|delete|transaction)\b/,
+      owner: /^lib\//,
+      allow: {
+        'components/audio/kept.ts': "the phone's own IndexedDB, holding a clip for a retry",
+      },
+    },
+    {
+      job: 'a day or a date',
+      ingredient:
+        /toLocaleDateString|toLocaleTimeString|toLocaleString\(|Intl\.DateTimeFormat|toISOString\(\)\.slice\(0, ?10\)|86_?400_?000|24 \* 60 \* 60|\.get(UTC)?(FullYear|Month|Date|Day|Hours|Minutes)\(\)|toDateString\(|Date\.UTC\(/,
+      owner: ['lib/day.ts'],
+      allow: {
+        'app/layout.tsx':
+          'the day/night paper is picked by an inline script before React runs, so it cannot import',
+      },
+    },
+    {
+      job: "a call from the browser to the app's API",
+      ingredient: /fetch\(\s*['`]\/api/,
+      owner: ['lib/result.ts'],
+      allow: {
+        'components/talk/useTurn.ts':
+          'a turn is read as a stream, line by line, and settles itself on every path',
+      },
+    },
+    {
+      job: 'an amount of money in words',
+      ingredient: /(?<![{\\'])\$\d|\.toFixed\(2\)/,
+      owner: ['lib/money/math.ts'],
+    },
+    {
+      job: 'the price of a call',
+      ingredient: /\*\s*(bill\.)?markup\b|\bmarkup\s*\*/,
+      owner: ['lib/money/math.ts'],
+      allow: {
+        'components/pages/price.ts':
+          'a per-minute estimate from dollar rates, shown to three places; real charges are priced()',
+      },
+    },
+  ],
+  browserCalls: { actions: /^@\/app\/actions\// },
+});

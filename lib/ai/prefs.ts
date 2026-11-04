@@ -18,7 +18,7 @@ export type Prefs = {
   thinkingMs?: number | null;
   /** Jack's "try basic mode" switch: wins over every premium condition. */
   forceBasic?: boolean;
-  /** Add $10 to the saved card when credit runs low (off unless they turn it on). */
+  /** Top up the saved card when credit runs low (off unless they turn it on). */
   autoTopUp?: boolean;
   /** Why auto top-up switched itself off (a declined card), to show in Settings. */
   autoTopUpStopped?: string;

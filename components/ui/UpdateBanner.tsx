@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { reach } from '@/lib/result';
 
 // Ported from Protocol (owner, 2026-09-23: "Did you actually apply them?").
 // An installed app can keep running the build it was opened with long after a
@@ -15,14 +16,11 @@ export default function UpdateBanner({ build }: { build: string | null }) {
     if (!build) return;
     let alive = true;
     async function check() {
-      try {
-        const res = await fetch('/api/version', { cache: 'no-store' });
-        if (!res.ok) return;
-        const body = (await res.json()) as { build?: string | null };
-        if (alive && body.build && body.build !== build) setStale(true);
-      } catch {
-        // Offline, or the check failed: say nothing rather than cry wolf.
-      }
+      // Offline, or the check failed: say nothing rather than cry wolf.
+      const res = await reach('/api/version', { cache: 'no-store' });
+      if (!res.ok) return;
+      const body = (await res.data.json().catch(() => ({}))) as { build?: string | null };
+      if (alive && body.build && body.build !== build) setStale(true);
     }
     void check();
     const onFocus = () => void check();

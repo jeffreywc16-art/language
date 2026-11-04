@@ -1,7 +1,7 @@
 import 'server-only';
 import Stripe from 'stripe';
 import { headers } from 'next/headers';
-import { HttpError } from '@/lib/http';
+import { unavailable } from '@/lib/http';
 
 // Stripe, for $10 top-ups. Friends save a card at sign-up (lib/stripe/cards.ts)
 // and top up with one tap or automatically (lib/stripe/charge.ts); Stripe's own
@@ -14,7 +14,7 @@ export const stripeReady = () => !!process.env.STRIPE_SECRET_KEY;
 
 export function stripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) throw new HttpError(503, 'Top-ups aren’t switched on yet. They’re coming soon.');
+  if (!key) throw unavailable('Top-ups aren’t switched on yet. They’re coming soon.');
   return (client ??= new Stripe(key));
 }
 

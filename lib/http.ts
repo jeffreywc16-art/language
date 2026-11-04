@@ -16,6 +16,8 @@ export const badRequest = (message = 'Bad request') => new HttpError(400, messag
 export const notFound = (message = 'Not found') => new HttpError(404, message);
 export const forbidden = (message = 'Forbidden') => new HttpError(403, message);
 export const unauthorized = () => new HttpError(401, REASON.signedOut);
+/** Something switched off on purpose (top-ups before Stripe was set up). */
+export const unavailable = (message: string) => new HttpError(503, message);
 /** Out of basic mode for today, or out of the shared basic budget (lib/money/tier.ts). */
 export const resting = (message: string) => new HttpError(429, message);
 
