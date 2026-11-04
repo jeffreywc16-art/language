@@ -8,7 +8,7 @@ export default function Done() {
     <div className="flex flex-1 flex-col gap-6">
       <PageHead title="You're all set." />
       <p className="text-ink-soft">
-        Put {brand.name} on your home screen so your partner is one tap away, like any other app.
+        Put {brand.name} on your home screen so your friend is one tap away, like any other app.
       </p>
       <div className="mt-auto flex flex-col gap-3">
         <Link

@@ -60,11 +60,7 @@ export async function tierOf(user: User, use: Use) {
     },
     use,
   );
-  return {
-    tier: decision.tier,
-    reason: 'reason' in decision ? decision.reason : undefined,
-    config,
-  } as const;
+  return { ...decision, config };
 }
 
 /** The stack and bill for the next thing this person does; throws (429) when basic mode is resting. */
@@ -74,8 +70,7 @@ export async function billFor(
   requestId: string | null = null,
 ): Promise<{ stack: Stack; bill: Bill }> {
   const t = await tierOf(user, use);
-  if (t.tier === 'resting')
-    throw resting(t.reason === 'everyone' ? 'resting:everyone' : 'resting:your-day');
+  if (t.tier === 'resting') throw resting(t.reason);
   return {
     stack: stackFor(t.tier, user.prefs, t.config),
     bill: {

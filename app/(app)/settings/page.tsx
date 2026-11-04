@@ -48,7 +48,7 @@ export default async function SettingsPage() {
         </Section>
       )}
 
-      <Section title="Your name" note="What your partner calls you.">
+      <Section title="Your name" note="What your friend calls you.">
         <NameForm initial={user.callName || user.name.split(' ')[0] || ''} />
       </Section>
 

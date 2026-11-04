@@ -7,7 +7,7 @@ import { Problem } from '@/components/ui/Problem';
 import Confirm from '@/components/ui/Confirm';
 import { settled } from '@/lib/result';
 
-// Their partner's note about them, theirs to read, correct or wipe.
+// Their friend's note about them, theirs to read, correct or wipe.
 export default function MemoryEditor({ initial }: { initial: string }) {
   const [note, setNote] = useState(initial);
   const [draft, setDraft] = useState<string | null>(null);
@@ -69,7 +69,7 @@ export default function MemoryEditor({ initial }: { initial: string }) {
       </div>
       {clearing ? (
         <Confirm
-          title="Clear what your partner remembers?"
+          title="Clear what your friend remembers?"
           yes="Yes, clear it"
           doing="Clearing…"
           pending={pending}
@@ -77,7 +77,7 @@ export default function MemoryEditor({ initial }: { initial: string }) {
           onYes={() => save('')}
           onNo={() => setClearing(false)}
         >
-          Everything in this note goes. Your partner starts learning about you again from your next
+          Everything in this note goes. Your friend starts learning about you again from your next
           conversation.
         </Confirm>
       ) : (

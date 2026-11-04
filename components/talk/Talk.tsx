@@ -15,7 +15,8 @@ import RestingCard from '@/components/talk/RestingCard';
 import TalkHeader from '@/components/talk/TalkHeader';
 import WordSheet from '@/components/talk/WordSheet';
 import { useTurn } from '@/components/talk/useTurn';
-import type { Conv, Line, Resting } from '@/components/talk/types';
+import type { Conv, Line } from '@/components/talk/types';
+import type { Resting } from '@/lib/money/math';
 import { settled } from '@/lib/result';
 
 // The conversation (ported from Echo). One primary action, the mic; lines read
