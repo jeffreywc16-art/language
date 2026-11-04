@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         <li>Your name, email and photo from Google, so you can sign in.</li>
         <li>Your conversations, their transcripts, and the voice recordings behind them.</li>
         <li>Your cards and your answers to them, with the audio.</li>
-        <li>The note your partner keeps about you, so it remembers who you are.</li>
+        <li>The note your friend keeps about you, so it remembers who you are.</li>
         <li>
           Your payments: amounts and dates. Never your card number. Stripe holds that, not us.
         </li>

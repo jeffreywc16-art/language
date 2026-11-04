@@ -39,7 +39,7 @@ export default function DeleteAccount({ balance }: { balance: string | null }) {
       }
       onNo={() => setAsking(false)}
     >
-      Your conversations, cards, recordings and what your partner remembers about you all go, for
+      Your conversations, cards, recordings and what your friend remembers about you all go, for
       good.
       {balance && ` Your unspent credit (${balance}) is lost too.`} Coming back needs a new invite.
     </Confirm>

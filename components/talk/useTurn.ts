@@ -7,7 +7,9 @@ import type { Segment } from '@/lib/db/schema';
 import { speaker } from '@/components/audio/speaker';
 import { readySentences } from '@/components/audio/sentences';
 import { forget, keep } from '@/components/audio/kept';
-import type { Conv, Line, Resting } from '@/components/talk/types';
+import type { Conv, Line } from '@/components/talk/types';
+import type { Resting } from '@/lib/money/math';
+import { restingOf } from '@/lib/result';
 
 // One turn from the screen's side: post the clip, read the streamed events
 // (lib/talk/turn.ts), voice each sentence as soon as it's finished, and keep
@@ -87,7 +89,7 @@ export function useTurn(languageOf: (code: string) => Language, hooks: Hooks) {
             } else if (ev.t === 'error') {
               settled = true;
               if (ev.stage === 'resting') {
-                rest(String(ev.message).endsWith('everyone') ? 'everyone' : 'your-day');
+                rest(restingOf(String(ev.message)) ?? 'your-day');
                 if (wav) await keep({ id: userKey, conversationId: c.id, wav, at: Date.now() });
                 update(userKey, { pending: false, failed: 'heard' });
               } else await fail(ev.stage === 'heard' ? 'heard' : 'reply');

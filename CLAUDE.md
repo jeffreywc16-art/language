@@ -11,6 +11,8 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
 - **The partner just talks** (`lib/talk/partner.ts`): a friend who asks, shares and
   reflects back, and recasts what you said. No grading, scores, levels, scenarios.
   A person's own description of their level is context, not a level system.
+  On screen it is always "your friend", never "your partner" (Jack, 2026-11-04;
+  the check holds it); "partner" is only the code's name for it.
 - **Nothing in your home language from the conversation screen.** Only target-language
   text, icons, and what the person said. App screens (settings, onboarding, credit)
   are English.
@@ -76,6 +78,7 @@ the build on a hand-made copy: `scripts/check-one-way.mjs` on the shared engine
 | The way back                    | `components/ui/BackLink.tsx`: a step back, else the parent; keeps history too      |
 | A screen's head                 | `components/ui/PageHead.tsx` (the way back comes with it); `<h1>` nowhere else     |
 | A section's head                | `components/ui/SectionHead.tsx`                                                    |
+| Basic mode resting              | `resting()` raises a code; `refusal()` in `lib/result.ts` gives the sentence       |
 | Showing a failure               | `Problem` (`components/ui/Problem.tsx`); a whole screen: `ProblemScreen.tsx`       |
 | A screen's wait                 | every `loading.tsx` is `<RouteWait>` (`components/ui/Waiting.tsx`)                 |
 | Asking first                    | `components/ui/Confirm.tsx`, in place; never the browser's `confirm()`             |

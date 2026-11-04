@@ -8,7 +8,7 @@ export default async function AboutMePage() {
   return (
     <Shell title="About me" right={<BasicMark />}>
       <p className="mb-5 text-sm text-ink-soft">
-        What your partner remembers about you. It updates this after each conversation, and you can
+        What your friend remembers about you. It updates this after each conversation, and you can
         change anything here.
       </p>
       <MemoryEditor initial={user.memory} />

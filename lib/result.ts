@@ -1,4 +1,5 @@
 import { unstable_rethrow } from 'next/navigation';
+import type { Resting } from '@/lib/money/math';
 
 // The one shape a thing that can fail answers with: what it made, or a reason
 // a person can read (one-way-kit). Server code raises a refusal by throwing
@@ -6,11 +7,12 @@ import { unstable_rethrow } from 'next/navigation';
 // place it becomes this shape (an action) or a response (a route). A browser
 // call settles into it, so every wait ends and has something to say.
 
-/** Why a caller may act on a failure, beyond showing its reason. */
-export type FailCode =
-  // Basic mode is used up for today (lib/money/tier.ts): the reason ends in
-  // 'your-day' or 'everyone', and the screen rests instead of failing.
-  'resting';
+/**
+ * Why a caller may act on a failure, beyond showing its reason. Basic mode
+ * used up for today (lib/money/tier.ts) travels as this code, so a screen
+ * can rest instead of failing; its reason is already the sentence.
+ */
+export type FailCode = `resting:${Resting}`;
 
 export type Failure = { ok: false; reason: string; code?: FailCode };
 export type Result<T = undefined> = { ok: true; data: T } | Failure;
@@ -20,7 +22,34 @@ export const REASON = {
   signedOut: 'Sign in first',
   offline: 'Couldn’t reach Blethery. Check your connection and try again.',
   unexpected: 'Something went wrong. Try again.',
+  resting: {
+    'your-day': 'You’ve used today’s basic mode. It comes back at midnight your time.',
+    everyone: 'Basic mode is resting for everyone today. It comes back at midnight UTC.',
+  },
 } as const;
+
+/** What a refusal says when basic mode is resting: a code, never shown (lib/http.ts raises it). */
+export const restingCode = (why: Resting): FailCode => `resting:${why}`;
+
+/** Which rest a refusal's words or a failure's code name, if any. */
+export function restingOf(said: string | undefined): Resting | null {
+  return said === restingCode('your-day')
+    ? 'your-day'
+    : said === restingCode('everyone')
+      ? 'everyone'
+      : null;
+}
+
+/**
+ * A refusal the app raised on purpose (an HttpError's words), as a person
+ * reads it: a resting code becomes its sentence and keeps the code, so the
+ * raw code never reaches a screen. Routes (via reach) and actions both come
+ * through here.
+ */
+export function refusal(said: string): Failure {
+  const why = restingOf(said);
+  return why ? fail(REASON.resting[why], restingCode(why)) : fail(said);
+}
 
 export function ok<T>(data: T): { ok: true; data: T } {
   return { ok: true, data };
@@ -55,8 +84,8 @@ export function settled<T>(call: Promise<Result<T>>): Promise<Result<T>> {
 
 /**
  * A browser call to the app's own API: the response when the route answered
- * OK, else the route's reason (`code: 'resting'` when basic mode is used up),
- * or REASON.offline when the connection dropped.
+ * OK, else the route's reason (with a resting code when basic mode is used
+ * up), or REASON.offline when the connection dropped.
  */
 export async function reach(url: string, init?: RequestInit): Promise<Result<Response>> {
   let res: Response;
@@ -68,8 +97,8 @@ export async function reach(url: string, init?: RequestInit): Promise<Result<Res
   if (res.ok) return ok(res);
   const said = await res.text().catch(() => '');
   // A platform error page is HTML, not a reason anyone wrote.
-  const reason = said && !said.trimStart().startsWith('<') ? said : REASON.unexpected;
-  // A 429 is basic mode resting only when the app said so (lib/money/tier.ts),
-  // not when a platform's rate limit answered.
-  return fail(reason, res.status === 429 && said.startsWith('resting:') ? 'resting' : undefined);
+  if (!said || said.trimStart().startsWith('<')) return fail(REASON.unexpected);
+  // Basic mode is resting only when the app said so exactly (a platform's
+  // rate limit says something else).
+  return refusal(said);
 }

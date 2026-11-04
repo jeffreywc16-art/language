@@ -71,7 +71,7 @@ export default function Welcome({
       </div>
 
       {step === 0 && (
-        <Question title="What should your partner call you?">
+        <Question title="What should your friend call you?">
           <input
             autoFocus
             value={callName}
@@ -100,7 +100,7 @@ export default function Welcome({
       )}
       {step === 3 && (
         <Question
-          title="Anything your partner should know about you?"
+          title="Anything your friend should know about you?"
           note="Work, family, what you love, why you're learning. Optional, and you can change it later."
         >
           <textarea

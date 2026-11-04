@@ -60,7 +60,10 @@ export type TierInput = {
   caps: { turns: number; answers: number; budgetMicros: number };
 };
 
-export type TierDecision = { tier: Tier } | { tier: 'resting'; reason: 'your-day' | 'everyone' };
+/** Why basic mode is resting: their own day's limit, or everyone's budget for today. */
+export type Resting = 'your-day' | 'everyone';
+
+export type TierDecision = { tier: Tier } | { tier: 'resting'; reason: Resting };
 
 /** Premium while there's credit; basic after; resting when basic mode is used up for today. */
 export function decideTier(i: TierInput, use: 'turn' | 'answer'): TierDecision {

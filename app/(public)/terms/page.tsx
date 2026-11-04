@@ -44,7 +44,7 @@ export default function TermsPage() {
 
       <h2>No promises</h2>
       <p>
-        {brand.name} is provided as it is. It may be down sometimes, and it may change. Your partner
+        {brand.name} is provided as it is. It may be down sometimes, and it may change. Your friend
         is an AI and can be wrong, about the language and about anything else, so don’t lean on it
         for things that matter.
       </p>
