@@ -4,6 +4,7 @@ import { db, type Tx } from '@/lib/db';
 import { accounts, invites, ledger, settings, users } from '@/lib/db/schema';
 import { mergeConfig } from '@/lib/config';
 import { grantFor } from '@/lib/money/math';
+import { utcMonthStart } from '@/lib/day';
 
 // Joining with an invite: claim the code, make the person, and grant what the
 // month's free-credit budget still allows, all in one transaction. The
@@ -13,15 +14,12 @@ import { grantFor } from '@/lib/money/math';
 
 export type Person = { googleId: string; email: string; name: string; image: string | null };
 
-const startOfUtcMonth = (now = new Date()) =>
-  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-
 /** Free credit granted through invites this UTC month. */
 export async function grantedThisMonth(q: Tx | typeof db = db): Promise<number> {
   const [{ total }] = await q
     .select({ total: sql<string>`coalesce(sum(${ledger.micros}), 0)` })
     .from(ledger)
-    .where(and(eq(ledger.kind, 'grant'), gte(ledger.at, startOfUtcMonth())));
+    .where(and(eq(ledger.kind, 'grant'), gte(ledger.at, utcMonthStart())));
   return Number(total);
 }
 

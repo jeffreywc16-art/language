@@ -41,7 +41,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
         </p>
         <p className="text-ink-soft">
           {invite.creditMicros > 0
-            ? `Comes with ${formatUsd(invite.creditMicros).replace(/\.00$/, '')} of credit.`
+            ? `Comes with ${formatUsd(invite.creditMicros, { whole: true })} of credit.`
             : 'This month’s free credit has run out, but you can still join.'}
         </p>
       </div>

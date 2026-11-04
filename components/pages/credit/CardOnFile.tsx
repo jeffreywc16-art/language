@@ -3,6 +3,9 @@
 import { useState, useTransition } from 'react';
 import { setAutoTopUp, startCardSetup } from '@/app/actions/credit';
 import { Problem } from '@/components/pages/Shell';
+import { settled } from '@/lib/result';
+import { formatUsd } from '@/lib/money/math';
+import { AUTO_BELOW_MICROS, TOP_UP_MICROS } from '@/lib/stripe/decide';
 
 // The saved card (change it on Stripe's page) and the auto top-up switch: $10
 // whenever credit drops under $2. It switches itself off, and says why, if
@@ -24,15 +27,15 @@ export default function CardOnFile({
 
   const change = () =>
     start(async () => {
-      const r = await startCardSetup(returnTo);
-      if (r.ok) window.location.href = r.value;
-      else setError(r.error);
+      const r = await settled(startCardSetup(returnTo));
+      if (r.ok) window.location.href = r.data;
+      else setError(r.reason);
     });
   const toggle = () =>
     start(async () => {
-      const r = await setAutoTopUp(!on);
+      const r = await settled(setAutoTopUp(!on));
       if (r.ok) setOn(!on);
-      else setError(r.error);
+      else setError(r.reason);
     });
 
   return (
@@ -48,7 +51,8 @@ export default function CardOnFile({
           <span>
             Auto top-up
             <span className="block text-sm text-ink-faint">
-              Add $10 when your credit drops under $2
+              Add {formatUsd(TOP_UP_MICROS, { whole: true })} when your credit drops under{' '}
+              {formatUsd(AUTO_BELOW_MICROS, { whole: true })}
             </span>
           </span>
           <input

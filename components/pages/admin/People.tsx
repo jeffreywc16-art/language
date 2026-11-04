@@ -1,14 +1,9 @@
 import { formatUsd } from '@/lib/money/math';
 import type { PersonRow } from '@/lib/admin/report';
 import AdjustCredit from '@/components/pages/admin/AdjustCredit';
+import { shortDay } from '@/lib/day';
 
-const day = (d: Date) =>
-  d.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: '2-digit',
-    timeZone: 'UTC',
-  });
+const day = (d: Date) => shortDay(d, 'UTC', { year: true });
 
 // Everyone, newest first, with this month's spend: what premium charged them,
 // what that cost us, and what their basic use cost Jack.

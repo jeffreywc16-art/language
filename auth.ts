@@ -1,9 +1,6 @@
 import NextAuth, { type DefaultSession } from 'next-auth';
 import Google from 'next-auth/providers/google';
-import { and, eq } from 'drizzle-orm';
-import { db } from '@/lib/db';
-import { accounts } from '@/lib/db/schema';
-import { admit } from '@/lib/auth/admit';
+import { accountUser, admit } from '@/lib/auth/admit';
 
 declare module 'next-auth' {
   interface Session {
@@ -34,18 +31,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return 'userId' in result ? true : `/no-invite?why=${result.refuse}`;
     },
     async jwt({ token, account }) {
-      if (account?.providerAccountId) {
-        const [row] = await db
-          .select({ userId: accounts.userId })
-          .from(accounts)
-          .where(
-            and(
-              eq(accounts.provider, account.provider),
-              eq(accounts.providerAccountId, account.providerAccountId),
-            ),
-          );
-        token.userId = row?.userId;
-      }
+      if (account?.providerAccountId)
+        token.userId = await accountUser(account.provider, account.providerAccountId);
       return token;
     },
     async session({ session, token }) {

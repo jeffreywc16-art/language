@@ -55,7 +55,13 @@ export default async function CreditPage({
         </div>
       )}
 
-      <Usage {...usage} markup={config.markup} owner={user.isAdmin} />
+      {/* What it cost and the markup are Jack's alone, so a friend's page never holds them. */}
+      <Usage
+        {...usage}
+        cost={user.isAdmin ? usage.cost : 0}
+        markup={user.isAdmin ? config.markup : 0}
+        owner={user.isAdmin}
+      />
 
       <div className="mt-10 flex flex-col gap-3 text-sm text-ink-soft">
         <p>

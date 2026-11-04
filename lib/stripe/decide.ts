@@ -4,6 +4,10 @@
 
 export const TOP_UP_CENTS = 1000;
 const centsToMicros = (cents: number) => cents * 10_000;
+/** What one top-up adds, in credit. */
+export const TOP_UP_MICROS = centsToMicros(TOP_UP_CENTS);
+/** Auto top-up adds TOP_UP_MICROS when credit drops under this (lib/stripe/auto.ts). */
+export const AUTO_BELOW_MICROS = 2_000_000;
 
 const idOf = (v: string | { id: string } | null | undefined) =>
   typeof v === 'string' ? v : (v?.id ?? null);

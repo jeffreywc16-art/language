@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { cancelInvite } from '@/app/actions/credit';
+import { settled } from '@/lib/result';
 
 // An unused link can be copied again (it may have been made and forgotten)
 // or revoked.
@@ -30,8 +31,8 @@ export default function OpenInvite({ code }: { code: string }) {
         title={error ?? undefined}
         onClick={() =>
           start(async () => {
-            const r = await cancelInvite(code);
-            setError(r.ok ? null : r.error);
+            const r = await settled(cancelInvite(code));
+            setError(r.ok ? null : r.reason);
           })
         }
         className={`rounded-full bg-sunk px-3 py-1 text-xs disabled:opacity-50 ${error ? 'text-warn' : ''}`}

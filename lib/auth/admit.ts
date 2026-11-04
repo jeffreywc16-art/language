@@ -41,6 +41,15 @@ export async function admit(p: Person & { emailVerified: boolean }): Promise<Adm
   return { userId };
 }
 
+/** Our user id for a Google account, once admit() has let it in. */
+export async function accountUser(provider: string, providerAccountId: string) {
+  const [row] = await db
+    .select({ userId: accounts.userId })
+    .from(accounts)
+    .where(and(eq(accounts.provider, provider), eq(accounts.providerAccountId, providerAccountId)));
+  return row?.userId;
+}
+
 /** Jack's row: found by email (e.g. made by a script) or created; never charged. */
 async function ensureAdmin(p: Person): Promise<string> {
   return db.transaction(async (tx) => {

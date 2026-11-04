@@ -2,7 +2,7 @@ import 'server-only';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { aiCalls } from '@/lib/db/schema';
-import { startOfUtcMonth } from '@/lib/admin/report';
+import { utcMonthStart } from '@/lib/day';
 
 /**
  * Someone's use this UTC month, for the credit page: how much they talked, what
@@ -20,6 +20,6 @@ export async function usageThisMonth(userId: string) {
       charged: sql<string>`coalesce(sum(${aiCalls.chargedMicros}), 0)`,
     })
     .from(aiCalls)
-    .where(and(eq(aiCalls.userId, userId), gte(aiCalls.at, startOfUtcMonth())));
+    .where(and(eq(aiCalls.userId, userId), gte(aiCalls.at, utcMonthStart())));
   return { ...row, cost: Number(row.cost), charged: Number(row.charged) };
 }

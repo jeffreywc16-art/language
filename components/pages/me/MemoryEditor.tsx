@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { updateMemory } from '@/app/actions/me';
 import Icon from '@/components/ui/Icon';
 import { Problem } from '@/components/pages/Shell';
+import { settled } from '@/lib/result';
 
 // Their partner's note about them, theirs to read, correct or wipe.
 export default function MemoryEditor({ initial }: { initial: string }) {
@@ -14,12 +15,12 @@ export default function MemoryEditor({ initial }: { initial: string }) {
 
   const save = (text: string) =>
     start(async () => {
-      const r = await updateMemory(text);
+      const r = await settled(updateMemory(text));
       if (r.ok) {
         setNote(text);
         setDraft(null);
       }
-      setError(r.ok ? null : r.error);
+      setError(r.ok ? null : r.reason);
     });
 
   if (draft !== null)

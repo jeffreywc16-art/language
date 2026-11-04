@@ -4,10 +4,10 @@ import {
   decideTier,
   formatUsd,
   grantFor,
-  startOfDay,
   type Bill,
   type TierInput,
 } from '@/lib/money/math';
+import { dayStart } from '@/lib/day';
 
 const bill = (over: Partial<Bill> = {}): Bill => ({
   userId: 'u',
@@ -80,10 +80,17 @@ describe('decideTier', () => {
   });
 });
 
-describe('startOfDay', () => {
+describe('dayStart', () => {
   it('is local midnight in their time zone', () => {
     const now = new Date('2026-10-15T03:30:00Z'); // 20:30 the day before in Los Angeles
-    expect(startOfDay(now, 'America/Los_Angeles').toISOString()).toBe('2026-10-14T07:00:00.000Z');
-    expect(startOfDay(now, 'UTC').toISOString()).toBe('2026-10-15T00:00:00.000Z');
+    expect(dayStart(now, 'America/Los_Angeles').toISOString()).toBe('2026-10-14T07:00:00.000Z');
+    expect(dayStart(now, 'UTC').toISOString()).toBe('2026-10-15T00:00:00.000Z');
+  });
+
+  it('is midnight on a daylight-saving day too', () => {
+    // 2026-11-01 in Chicago: midnight was still daylight time (UTC-5), the evening is UTC-6.
+    const evening = new Date('2026-11-02T03:00:00Z'); // 21:00 on Nov 1 in Chicago
+    expect(dayStart(evening, 'America/Chicago').toISOString()).toBe('2026-11-01T05:00:00.000Z');
+    expect(dayStart(evening, 'America/Chicago', 1).toISOString()).toBe('2026-11-02T06:00:00.000Z');
   });
 });

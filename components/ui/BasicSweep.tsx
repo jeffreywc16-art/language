@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useStanding } from '@/components/ui/Standing';
+import { phoneToday } from '@/lib/day';
 
 // Basic mode announces itself with one wash of colour across the whole screen
 // (Jack: "a cool kind of animation that's simple but kind of sweeps through the
@@ -14,18 +15,17 @@ import { useStanding } from '@/components/ui/Standing';
 // 2026-10-16).
 
 const SEEN = 'blethery-basic-swept';
-const today = () => new Date().toDateString();
 
 function seenToday(): boolean {
   try {
-    return localStorage.getItem(SEEN) === today();
+    return localStorage.getItem(SEEN) === phoneToday();
   } catch {
     return false;
   }
 }
 function markSeen() {
   try {
-    localStorage.setItem(SEEN, today());
+    localStorage.setItem(SEEN, phoneToday());
   } catch {}
 }
 
@@ -89,8 +89,8 @@ function OutOfCredit({ onClose }: { onClose: () => void }) {
         Your credit has run out
       </h2>
       <p className="mt-2 text-ink-soft">
-        You can keep talking for free in basic mode, with simpler voices and a daily limit. Top
-        up to get the full voices back.
+        You can keep talking for free in basic mode, with simpler voices and a daily limit. Top up
+        to get the full voices back.
       </p>
       <div className="mt-6 flex flex-col gap-3">
         <Link

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Language } from '@/lib/languages';
 import Icon from '@/components/ui/Icon';
 import { useRecorder } from '@/components/audio/recorder';
+import { reach } from '@/lib/result';
 
 // "I want to say ___": typed, or said in any mix of languages, and the writer
 // makes a card (or two or three) for it.
@@ -14,7 +15,7 @@ export default function WantToSay({ lang, onAdded }: { lang: Language; onAdded: 
 
   async function send(body: FormData | string) {
     setState('writing');
-    const r = await fetch('/api/cards/write', {
+    const r = await reach('/api/cards/write', {
       method: 'POST',
       ...(typeof body === 'string'
         ? {
@@ -22,8 +23,8 @@ export default function WantToSay({ lang, onAdded }: { lang: Language; onAdded: 
             body: JSON.stringify({ lang: lang.code, want: body }),
           }
         : { body }),
-    }).catch(() => null);
-    if (!r?.ok) return setState('error');
+    });
+    if (!r.ok) return setState('error');
     setText('');
     setState('idle');
     onAdded();

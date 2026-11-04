@@ -7,6 +7,8 @@ import HomePick from '@/components/pages/languages/HomePick';
 import LearningList from '@/components/pages/languages/LearningList';
 import { Problem } from '@/components/pages/Shell';
 import Done from '@/components/pages/welcome/Done';
+import { settled } from '@/lib/result';
+import { phoneZone } from '@/lib/day';
 
 // First sign-in, one small question at a time (docs/design.md, Onboarding).
 // The last question is optional; the install screen comes after saving.
@@ -42,15 +44,17 @@ export default function Welcome({
     setError(null);
     if (step < STEPS - 1) return setStep(step + 1);
     start(async () => {
-      const r = await finishOnboarding({
-        callName,
-        home,
-        learning,
-        about,
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      });
+      const r = await settled(
+        finishOnboarding({
+          callName,
+          home,
+          learning,
+          about,
+          timeZone: phoneZone(),
+        }),
+      );
       if (r.ok) setStep(STEPS);
-      else setError(r.error);
+      else setError(r.reason);
     });
   }
 

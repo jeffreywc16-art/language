@@ -1,0 +1,9 @@
+{
+  "path": ["app", "components", "lib", "scripts"],
+  "ignore": ["**/*.json", "**/node_modules/**"],
+  "minTokens": 50,
+  "threshold": 0.2,
+  "reporters": ["console"],
+  "silent": true,
+  "gitignore": true
+}

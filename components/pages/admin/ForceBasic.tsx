@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { setForceBasic } from '@/app/actions/admin';
 import { Problem } from '@/components/pages/Shell';
+import { settled } from '@/lib/result';
 
 // Jack's way to live in basic mode for a while and feel what friends feel
 // when their credit runs out.
@@ -15,9 +16,9 @@ export default function ForceBasic({ on: initial }: { on: boolean }) {
     const next = !on;
     setOn(next);
     start(async () => {
-      const r = await setForceBasic(next);
+      const r = await settled(setForceBasic(next));
       if (!r.ok) setOn(!next);
-      setError(r.ok ? null : r.error);
+      setError(r.ok ? null : r.reason);
     });
   };
 

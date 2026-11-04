@@ -1,3 +1,5 @@
+import { REASON } from '@/lib/result';
+
 // The one error type routes and actions throw on purpose. The wrappers in
 // lib/auth turn it into a response; anything else is a bug and becomes a 500.
 
@@ -13,7 +15,9 @@ export class HttpError extends Error {
 export const badRequest = (message = 'Bad request') => new HttpError(400, message);
 export const notFound = (message = 'Not found') => new HttpError(404, message);
 export const forbidden = (message = 'Forbidden') => new HttpError(403, message);
-export const unauthorized = () => new HttpError(401, 'Sign in first');
+export const unauthorized = () => new HttpError(401, REASON.signedOut);
+/** Something switched off on purpose (top-ups before Stripe was set up). */
+export const unavailable = (message: string) => new HttpError(503, message);
 /** Out of basic mode for today, or out of the shared basic budget (lib/money/tier.ts). */
 export const resting = (message: string) => new HttpError(429, message);
 
