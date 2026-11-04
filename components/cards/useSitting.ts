@@ -117,9 +117,13 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
       const wrote = await refill();
       if (!wrote.ok) {
         // Basic mode used up for today is a rest, not a failure.
+        // There is no sitting yet, so it rests at the start, with the mic closed.
         const why = restingOf(wrote);
-        if (why) stopFor(why === 'resting-everyone' ? 'everyone' : 'your-day');
-        else setStep('error');
+        if (!why) return (setStep('error'), false);
+        mic.current?.close();
+        mic.current = null;
+        setResting(why === 'resting-everyone' ? 'everyone' : 'your-day');
+        setStep('start');
         return false;
       }
       r = await settled(cardSitting(lang));
@@ -260,6 +264,8 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
   async function resume() {
     speaker.unlock();
     setResting(null);
+    // Rested before any card was loaded: back to the start.
+    if (!sit.current) return setStep('start');
     if (await openMic()) void loop();
   }
 

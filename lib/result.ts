@@ -1,3 +1,5 @@
+import { unstable_rethrow } from 'next/navigation';
+
 // The one shape a thing that can fail answers with: what it made, or a reason
 // a person can read (one-way-kit). Server code raises a refusal by throwing
 // an HttpError (lib/http.ts); the wrappers in lib/auth/wrap.ts are the only
@@ -40,10 +42,15 @@ export function caught(e: unknown, reason: string = REASON.unexpected): Failure 
 /**
  * A server action called from the browser, which may never answer (the
  * connection drops, the deployment changed under an open tab): turned into a
- * Result, so every caller ends its wait and has something to say.
+ * Result, so every caller ends its wait and has something to say. A
+ * redirect (signing out after deleting the account) is not a failure: Next
+ * rejects with it so its boundary can navigate, so it is passed on.
  */
 export function settled<T>(call: Promise<Result<T>>): Promise<Result<T>> {
-  return call.catch(() => fail(REASON.offline));
+  return call.catch((e: unknown) => {
+    unstable_rethrow(e);
+    return fail(REASON.offline);
+  });
 }
 
 /**
@@ -62,5 +69,7 @@ export async function reach(url: string, init?: RequestInit): Promise<Result<Res
   const said = await res.text().catch(() => '');
   // A platform error page is HTML, not a reason anyone wrote.
   const reason = said && !said.trimStart().startsWith('<') ? said : REASON.unexpected;
-  return fail(reason, res.status === 429 ? 'resting' : undefined);
+  // A 429 is basic mode resting only when the app said so (lib/money/tier.ts),
+  // not when a platform's rate limit answered.
+  return fail(reason, res.status === 429 && said.startsWith('resting:') ? 'resting' : undefined);
 }

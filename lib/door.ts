@@ -76,7 +76,8 @@ export const DOORS: Door[] = [
 /** The call a file must make to hold its guard. */
 export const GUARD_CALL: Record<Exclude<Guard, 'open'>, RegExp> = {
   person: /\b(route(<[^>]*>)?\(|pageUser\(\)|currentUser\(\))/,
-  admin: /\b(route(<[^>]*>)?\(|pageUser\()[\s\S]*\{ admin: true \}/,
+  // A route's every route(...) call ending in { admin: true } is counted by the test.
+  admin: /\bpageUser\(\{ admin: true \}\)|\broute(<[^>]*>)?\(/,
   secret: /\bsameSecret\(/,
   signature: /\.constructEventAsync\(/,
 };

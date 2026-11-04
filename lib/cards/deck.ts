@@ -37,7 +37,7 @@ export async function sitting(userId: string, code: string): Promise<Card[]> {
     .select()
     .from(cards)
     .where(and(mine(userId, code), isNotNull(cards.dueAt), lte(cards.dueAt, new Date())))
-    .orderBy(asc(cards.dueAt));
+    .orderBy(asc(cards.dueAt), asc(cards.rank));
   const fresh = await db
     .select()
     .from(cards)

@@ -34,7 +34,9 @@ export default function Deck({ lang, cards: initial }: { lang: Language; cards: 
     setCards((cs) => cs.filter((c) => c.id !== id));
     // A removal that didn't land puts the card back where it was.
     if (!(await settled(dropCard(id))).ok && card)
-      setCards((cs) => [...cs.slice(0, at), card, ...cs.slice(at)]);
+      setCards((cs) =>
+        cs.some((c) => c.id === id) ? cs : [...cs.slice(0, at), card, ...cs.slice(at)],
+      );
   }
 
   return (

@@ -72,12 +72,14 @@ export function addDays(date: string, days: number): string {
 }
 
 /**
- * Midnight at the start of the day `at` falls on in the zone, `days` later
- * (for "today" queries, and a card's next day). It was the wall-clock time
- * since midnight taken off `at`, an hour off on a daylight-saving day.
+ * When the day `at` falls on began in the zone, `days` later (for "today"
+ * queries, and a card's next day). A day starts at midnight unless
+ * `startsAt` says another hour. It was the wall-clock time since midnight
+ * taken off `at`, an hour off on a daylight-saving day.
  */
-export function dayStart(at: Date, timeZone: string, days = 0): Date {
-  return localInstant(addDays(localDateString(at, timeZone), days), 0, 0, timeZone);
+export function dayStart(at: Date, timeZone: string, days = 0, startsAt = 0): Date {
+  const day = localDateString(new Date(at.getTime() - startsAt * 3_600_000), timeZone);
+  return localInstant(addDays(day, days), startsAt, 0, timeZone);
 }
 
 /** The first moment of the UTC calendar month `at` falls in, `months` later (negative is earlier). */

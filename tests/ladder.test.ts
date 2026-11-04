@@ -11,7 +11,12 @@ describe('nextReview', () => {
     expect(b.dueAt.getTime()).toBeGreaterThan(a.dueAt.getTime());
     const c = nextReview(b.step, false, zone, now);
     expect(c.step).toBe(0);
-    // Their next morning, not 24 hours on: midnight starting Oct 14 in Chicago.
-    expect(c.dueAt.toISOString()).toBe('2026-10-14T05:00:00.000Z');
+    // Their next morning, not 24 hours on: 4 am on Oct 14 in Chicago.
+    expect(c.dueAt.toISOString()).toBe('2026-10-14T09:00:00.000Z');
+  });
+
+  it('counts a card done just after midnight as the day before', () => {
+    const late = new Date('2026-10-14T05:30:00Z'); // 00:30 on Oct 14 in Chicago
+    expect(nextReview(0, false, zone, late).dueAt.toISOString()).toBe('2026-10-14T09:00:00.000Z');
   });
 });

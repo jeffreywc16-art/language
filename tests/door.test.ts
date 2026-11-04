@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { DOORS, GUARD_CALL } from '@/lib/door';
 
 // lib/door.ts is the list of what a request may reach. It cannot drift from
-// the code: every route and page is on it, and each makes its guard's call.
+// the code: every route and page is on it, every handler a route exports
+// makes its guard's call, and every server action goes through action().
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -15,16 +16,47 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-describe('the door list', () => {
-  const files = walk('app').filter((f) => /\/(route\.ts|page\.tsx)$/.test(f));
+/** The code without its comments, so a comment naming a guard never counts as making it. */
+const code = (file: string) =>
+  readFileSync(file, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '');
 
-  it('lists every route and page, and nothing that is gone', () => {
+// Anything Next serves from app/ on its own: routes, pages and metadata files.
+const SERVED =
+  /\/(route|page)\.[jt]sx?$|\/(sitemap|robots|manifest|icon|apple-icon|opengraph-image|twitter-image)\.[jt]sx?$/;
+
+describe('the door list', () => {
+  const files = walk('app').filter((f) => SERVED.test(f));
+
+  it('lists everything app/ serves, and nothing that is gone', () => {
     expect(DOORS.map((d) => d.file).sort()).toEqual([...files].sort());
   });
 
   for (const d of DOORS.filter((x) => x.guard !== 'open')) {
     it(`${d.file} makes its ${d.guard} check`, () => {
-      expect(readFileSync(d.file, 'utf8')).toMatch(GUARD_CALL[d.guard as keyof typeof GUARD_CALL]);
+      expect(code(d.file)).toMatch(GUARD_CALL[d.guard as keyof typeof GUARD_CALL]);
+    });
+  }
+
+  // Every handler a route exports is wrapped, and an admin route's every
+  // route(...) call ends with { admin: true }.
+  for (const d of DOORS.filter((x) => /\/route\.[jt]sx?$/.test(x.file))) {
+    it(`${d.file}: every handler is route(...) or open(...)`, () => {
+      const text = code(d.file);
+      const handlers = [
+        ...text.matchAll(/^export\s+(?!const maxDuration\b|const dynamic\b|type\b)(.*)$/gm),
+      ];
+      for (const [, rest] of handlers) {
+        if (d.guard === 'open' && /^const \{ GET, POST \} = handlers;$/.test(rest)) continue;
+        expect(rest).toMatch(/^const (GET|POST|PUT|PATCH|DELETE) = (route|open)(<[^>]*>)?\(/);
+        if (d.guard === 'person' || d.guard === 'admin') expect(rest).toMatch(/= route/);
+      }
+      if (d.guard === 'admin') {
+        const calls = text.match(/\broute(<[^>]*>)?\(/g) ?? [];
+        const admin = text.match(/\{ admin: true \},?\s*\);/g) ?? [];
+        expect(admin.length).toBe(calls.length);
+      }
     });
   }
 
@@ -32,12 +64,19 @@ describe('the door list', () => {
     // Sign-in and sign-out are the only actions open to someone signed out.
     const OPEN = ['signInWithGoogle', 'signInWithInvite', 'signOutAction'];
     for (const file of walk('app/actions')) {
-      const text = readFileSync(file, 'utf8');
-      for (const m of text.matchAll(/^export (?:async function (\w+)|const (\w+) = (\w+)\()/gm)) {
-        const name = m[1] ?? m[2];
-        if (OPEN.includes(name)) continue;
-        expect(`${file} ${name}: ${m[3] ?? 'a bare function'}`).toBe(`${file} ${name}: action`);
+      for (const [, rest] of code(file).matchAll(/^export\s+(?!type\b)(.*)$/gm)) {
+        const name = /^(?:async function|const) (\w+)/.exec(rest)?.[1];
+        if (name && OPEN.includes(name)) continue;
+        expect(`${file}: export ${rest}`).toMatch(/: export const \w+ = action\(/);
       }
     }
+  });
+
+  it("only app/actions holds 'use server'", () => {
+    const elsewhere = [...walk('app'), ...walk('components'), ...walk('lib')].filter(
+      (f) =>
+        /\.[jt]sx?$/.test(f) && !f.startsWith('app/actions/') && /['"]use server['"]/.test(code(f)),
+    );
+    expect(elsewhere).toEqual([]);
   });
 });
