@@ -27,7 +27,7 @@ export const startCardSetup = action(async (user, returnTo: string) => {
 
 export const setAutoTopUp = action(async (user, on: boolean) => {
   if (on && !user.card) throw badRequest('Add a card first');
-  await savePrefs(user.id, user.prefs, { autoTopUp: on, autoTopUpStopped: undefined });
+  await savePrefs(user.id, { autoTopUp: on, autoTopUpStopped: undefined });
   revalidatePath('/settings');
   revalidatePath('/credit');
 });

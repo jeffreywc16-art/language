@@ -1,9 +1,6 @@
 'use server';
 
-import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { db } from '@/lib/db';
-import { users } from '@/lib/db/schema';
 import { action } from '@/lib/auth/wrap';
 import { badRequest } from '@/lib/http';
 import { isPartner, transcribersFor } from '@/lib/ai/catalog';
@@ -12,11 +9,11 @@ import { languageOf, isLanguage } from '@/lib/languages';
 import { THINKING_TIMES, type Prefs } from '@/lib/ai/prefs';
 import type { Learning } from '@/lib/people/learning';
 import {
+  finishedOnboarding,
   saveCallName,
   saveLanguages,
   saveMemory,
   savePrefs,
-  validTimeZone,
 } from '@/lib/people/profile';
 import { deleteAccount } from '@/lib/people/remove';
 import { signOut } from '@/auth';
@@ -32,17 +29,7 @@ export type Onboarding = {
 export const finishOnboarding = action(async (user, o: Onboarding) => {
   await saveCallName(user.id, o.callName);
   await saveLanguages(user.id, o.home, o.learning);
-  const about = o.about.trim();
-  await db
-    .update(users)
-    .set({
-      timeZone: validTimeZone(o.timeZone),
-      onboardedAt: new Date(),
-      ...(about && !user.memory
-        ? { memory: `In their own words: ${about.slice(0, 2000)}`, memoryAt: new Date() }
-        : {}),
-    })
-    .where(eq(users.id, user.id));
+  await finishedOnboarding(user, o.timeZone, o.about.trim());
   revalidatePath('/', 'layout');
 });
 
@@ -88,7 +75,7 @@ export const updatePrefs = action(async (user, patch: Prefs) => {
       throw badRequest('Unknown thinking time');
     clean.thinkingMs = patch.thinkingMs;
   }
-  await savePrefs(user.id, user.prefs, clean);
+  await savePrefs(user.id, clean);
   revalidatePath('/settings');
 });
 

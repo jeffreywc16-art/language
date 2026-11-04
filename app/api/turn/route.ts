@@ -2,6 +2,7 @@ import { route } from '@/lib/auth/wrap';
 import { conversationOf } from '@/lib/talk/conversations';
 import { runTurn } from '@/lib/talk/turn';
 import { HttpError } from '@/lib/http';
+import { caught } from '@/lib/result';
 
 export const maxDuration = 300;
 
@@ -23,11 +24,10 @@ export const POST = route(async (req, { user }) => {
       } catch (e) {
         // Basic mode resting for today shows as its own card, not a failure.
         const resting = e instanceof HttpError && e.status === 429;
-        if (!resting) console.error('[turn]', e);
         send({
           t: 'error',
           stage: resting ? 'resting' : 'reply',
-          message: e instanceof Error ? e.message : String(e),
+          message: resting ? e.message : caught(e).reason,
         });
       } finally {
         controller.close();

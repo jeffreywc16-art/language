@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { pageUser } from '@/lib/auth/page';
 import { getConfig } from '@/lib/config.server';
+import { PARTNERS, TRANSCRIBERS } from '@/lib/ai/catalog';
 import { grantedThisMonth } from '@/lib/invites/join';
 import { costByProvider, monthTotals, people } from '@/lib/admin/report';
 import { BasicMark } from '@/components/ui/BasicSweep';
@@ -51,7 +52,11 @@ export default async function AdminPage() {
         <Providers rows={providers} />
       </Section>
       <Section title="Settings">
-        <ConfigForm config={config} />
+        <ConfigForm
+          config={config}
+          transcribers={TRANSCRIBERS.map(({ id, label }) => ({ id, label }))}
+          partners={PARTNERS.map(({ id, label }) => ({ id, label }))}
+        />
       </Section>
       <Section title="You">
         <Link

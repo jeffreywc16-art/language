@@ -25,7 +25,7 @@ describe('one person cannot reach another’s things', async () => {
 
   it('cards, reviewing and removing them', async () => {
     await notFound(cardOf(a.id, bs.card.id));
-    await notFound(review(a.id, bs.card.id, true));
+    await notFound(review({ id: a.id, timeZone: 'UTC' }, bs.card.id, true));
     await notFound(removeCard(a.id, bs.card.id));
     expect((await cardOf(b.id, bs.card.id)).removedAt).toBeNull();
   });

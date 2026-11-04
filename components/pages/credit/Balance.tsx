@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { balanceNow } from '@/app/actions/credit';
 import { formatUsd } from '@/lib/money/math';
+import { settled } from '@/lib/result';
 
 // The balance, and after Stripe sends them back, a short wait for the webhook
 // to land: poll until it rises above what the page loaded with.
@@ -26,10 +27,10 @@ export default function Balance({
     if (paid !== 'waiting') return;
     const started = Date.now();
     const timer = setInterval(async () => {
-      const r = await balanceNow();
-      if (r.ok && r.value > initial) {
+      const r = await settled(balanceNow());
+      if (r.ok && r.data > initial) {
         clearInterval(timer);
-        setMicros(r.value);
+        setMicros(r.data);
         setWait('added');
       } else if (Date.now() - started > GIVE_UP_MS) {
         clearInterval(timer);

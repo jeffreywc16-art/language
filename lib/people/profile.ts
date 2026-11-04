@@ -1,11 +1,12 @@
 import 'server-only';
-import { eq } from 'drizzle-orm';
+import { eq, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { userLanguages, users } from '@/lib/db/schema';
 import { isLanguage } from '@/lib/languages';
 import { badRequest } from '@/lib/http';
 import type { Prefs } from '@/lib/ai/prefs';
 import type { Learning } from '@/lib/people/learning';
+import { isValidTimeZone } from '@/lib/day';
 
 // Changing who someone is to the app: their name, languages, memory and
 // choices. The same language rules hold at onboarding and in Settings: one
@@ -48,18 +49,37 @@ export async function saveMemory(userId: string, memory: string) {
     .where(eq(users.id, userId));
 }
 
-export async function savePrefs(userId: string, current: Prefs, patch: Prefs) {
+/**
+ * Merges a change into their choices in the database itself, so two writes at
+ * once never undo each other (a Settings tap read before auto top-up switched
+ * itself off used to switch it back on). A key set to undefined is removed.
+ */
+export async function savePrefs(userId: string, patch: Prefs) {
+  const entries = Object.entries(patch);
+  let prefs: SQL = sql`${users.prefs}`;
+  for (const [key, value] of entries)
+    if (value === undefined) prefs = sql`(${prefs} - ${key}::text)`;
+  const set = Object.fromEntries(entries.filter(([, value]) => value !== undefined));
   await db
     .update(users)
-    .set({ prefs: { ...current, ...patch } })
+    .set({ prefs: sql`${prefs} || ${JSON.stringify(set)}::jsonb` })
     .where(eq(users.id, userId));
 }
 
-export function validTimeZone(tz: string): string {
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: tz });
-    return tz;
-  } catch {
-    return 'UTC';
-  }
+/** The end of onboarding: their zone, and what they said about themselves if there's no note yet. */
+export async function finishedOnboarding(
+  user: { id: string; memory: string },
+  timeZone: string,
+  about: string,
+) {
+  await db
+    .update(users)
+    .set({
+      timeZone: isValidTimeZone(timeZone) ? timeZone : 'UTC',
+      onboardedAt: new Date(),
+      ...(about && !user.memory
+        ? { memory: `In their own words: ${about.slice(0, 2000)}`, memoryAt: new Date() }
+        : {}),
+    })
+    .where(eq(users.id, user.id));
 }

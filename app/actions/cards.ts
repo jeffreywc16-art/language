@@ -31,7 +31,7 @@ export const cardSitting = action(async (user, lang: string): Promise<CardView[]
 });
 
 export const reviewCard = action(async (user, id: string, clean: boolean) => {
-  await review(user.id, id, clean);
+  await review(user, id, clean);
 });
 
 export type DeckCard = {

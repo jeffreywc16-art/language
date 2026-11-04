@@ -53,9 +53,9 @@ export async function deck(userId: string, code: string): Promise<Card[]> {
 }
 
 /** A card finished for today: up the ladder if it went clean, else again tomorrow. */
-export async function review(userId: string, id: string, clean: boolean) {
-  const c = await cardOf(userId, id);
-  const next = nextReview(c.step, clean);
+export async function review(user: { id: string; timeZone: string }, id: string, clean: boolean) {
+  const c = await cardOf(user.id, id);
+  const next = nextReview(c.step, clean, user.timeZone);
   await db
     .update(cards)
     .set({ step: next.step, dueAt: next.dueAt, seenAt: new Date() })

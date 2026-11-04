@@ -7,6 +7,7 @@ import { languageOf } from '@/lib/languages';
 import { recordingPath, writeBlob } from '@/lib/blob';
 import { gatewayCost, metered } from '@/lib/money/meter';
 import { billFor } from '@/lib/money/tier';
+import { caught } from '@/lib/result';
 import { hearWithBackup } from '@/lib/speech/stt';
 import { breathOf, learningOf, personFor } from '@/lib/people/learning';
 import { partnerStream, type TurnOut } from '@/lib/talk/partner';
@@ -66,11 +67,8 @@ export async function runTurn(
       heard = h.text;
       timings.transcribe = Date.now() - t0;
     } catch (e) {
-      return send({
-        t: 'error',
-        stage: 'heard',
-        message: e instanceof Error ? e.message : String(e),
-      });
+      // The provider's own words stay in the log; the screen only shows which stage failed.
+      return send({ t: 'error', stage: 'heard', message: caught(e).reason });
     }
     if (!heard) return send({ t: 'error', stage: 'heard', message: 'Nothing heard' });
     send({ t: 'heard', text: heard });
@@ -120,11 +118,7 @@ export async function runTurn(
       };
     });
   } catch (e) {
-    return send({
-      t: 'error',
-      stage: 'reply',
-      message: e instanceof Error ? e.message : String(e),
-    });
+    return send({ t: 'error', stage: 'reply', message: caught(e).reason });
   }
 
   // A "recast" that only changes punctuation or apostrophes isn't one (gpt-oss

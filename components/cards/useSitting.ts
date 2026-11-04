@@ -14,6 +14,7 @@ import type { Tier } from '@/lib/ai/stacks';
 import { Mic } from '@/components/audio/mic';
 import { speaker } from '@/components/audio/speaker';
 import type { Resting } from '@/components/talk/types';
+import { settled } from '@/lib/result';
 
 // Call and response, hands-free (ported from Echo): the cue is said in their
 // home language, the mic opens by itself, they answer with whatever they have,
@@ -101,23 +102,23 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
 
   async function load(): Promise<boolean> {
     setStep('loading');
-    let r = await cardSitting(lang);
-    if (r.ok && !r.value.length) {
+    let r = await settled(cardSitting(lang));
+    if (r.ok && !r.data.length) {
       setStep('writing');
       if (!(await refill().catch(() => null))) return (setStep('error'), false);
-      r = await cardSitting(lang);
+      r = await settled(cardSitting(lang));
     } else void refill().catch(() => {});
     if (!r.ok) return (setStep('error'), false);
-    cardsById.current = new Map(r.value.map((c) => [c.id, c]));
-    sit.current = startSitting(r.value);
+    cardsById.current = new Map(r.data.map((c) => [c.id, c]));
+    sit.current = startSitting(r.data);
     setCount(progress(sit.current));
-    if (!r.value.length) setStep('done');
-    return r.value.length > 0;
+    if (!r.data.length) setStep('done');
+    return r.data.length > 0;
   }
 
   function finish(s: Sitting, id: string) {
     const e = s.entries.find((x) => x.id === id);
-    if (e) void reviewCard(id, !e.missed).catch(() => {});
+    if (e) void settled(reviewCard(id, !e.missed));
   }
 
   function stopFor(why: Resting) {

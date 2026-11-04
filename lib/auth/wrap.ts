@@ -1,19 +1,21 @@
 import 'server-only';
+import { unstable_rethrow } from 'next/navigation';
 import { HttpError } from '@/lib/http';
 import { requireAdmin, requireUser, type User } from '@/lib/auth/session';
+import { caught, fail, ok, REASON, type Result } from '@/lib/result';
 
-// The only place sign-in is checked and errors become responses. Every API
+// The only place sign-in is checked and errors become answers. Every API
 // route is `route(...)` (or `open(...)` when it authenticates itself, like the
 // Stripe webhook and the cron), every server action `action(...)`. Echo had the
 // same try/catch in 35 places; nothing else in this app catches for these
-// reasons.
+// reasons. lib/door.ts lists every route and page with the guard it uses.
 
 type Opts = { admin?: boolean };
 
 function toResponse(e: unknown): Response {
   if (e instanceof HttpError) return new Response(e.message, { status: e.status });
   console.error('[route]', e);
-  return new Response('Something went wrong', { status: 500 });
+  return new Response(REASON.unexpected, { status: 500 });
 }
 
 /** An API route that needs a signed-in person. */
@@ -44,12 +46,11 @@ export function open<P = Record<string, string>>(
   };
 }
 
-export type Result<T> = { ok: true; value: T } | { ok: false; error: string; status: number };
-
 /**
- * A server action. Next masks thrown messages in production, so expected
- * failures (HttpError) come back as values the screen can show; anything else
- * is a bug and still throws.
+ * A server action. Next masks thrown messages in production, so a refusal
+ * (HttpError) comes back as its reason; anything else is logged and comes
+ * back as REASON.unexpected, so the screen says so instead of crashing. A
+ * redirect (signing out) still goes through.
  */
 export function action<A extends unknown[], T>(
   fn: (user: User, ...args: A) => Promise<T>,
@@ -58,10 +59,11 @@ export function action<A extends unknown[], T>(
   return async (...args: A): Promise<Result<T>> => {
     try {
       const user = await (opts.admin ? requireAdmin() : requireUser());
-      return { ok: true, value: await fn(user, ...args) };
+      return ok(await fn(user, ...args));
     } catch (e) {
-      if (e instanceof HttpError) return { ok: false, error: e.message, status: e.status };
-      throw e;
+      unstable_rethrow(e);
+      if (e instanceof HttpError) return fail(e.message);
+      return caught(e);
     }
   };
 }

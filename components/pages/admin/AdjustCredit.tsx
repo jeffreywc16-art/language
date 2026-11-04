@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { adjustCredit } from '@/app/actions/admin';
 import { MICROS } from '@/lib/money/math';
+import { settled } from '@/lib/result';
 
 // A grant or a correction in dollars (negative takes credit away). It lands
 // as an 'adjust' ledger row with the note, so the history says why.
@@ -33,13 +34,13 @@ export default function AdjustCredit({ userId }: { userId: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const r = await adjustCredit(userId, micros, note);
+          const r = await settled(adjustCredit(userId, micros, note));
           if (r.ok) {
             setOpen(false);
             setUsd('');
             setNote('');
           }
-          setError(r.ok ? null : r.error);
+          setError(r.ok ? null : r.reason);
         });
       }}
     >

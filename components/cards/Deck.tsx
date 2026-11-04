@@ -7,6 +7,7 @@ import { dropCard } from '@/app/actions/cards';
 import Icon from '@/components/ui/Icon';
 import { speaker } from '@/components/audio/speaker';
 import WantToSay from '@/components/cards/WantToSay';
+import { settled } from '@/lib/result';
 
 type Card = {
   id: string;
@@ -28,8 +29,12 @@ export default function Deck({ lang, cards: initial }: { lang: Language; cards: 
   const [cards, setCards] = useState(initial);
 
   async function remove(id: string) {
+    const at = cards.findIndex((c) => c.id === id);
+    const card = cards[at];
     setCards((cs) => cs.filter((c) => c.id !== id));
-    await dropCard(id);
+    // A removal that didn't land puts the card back where it was.
+    if (!(await settled(dropCard(id))).ok && card)
+      setCards((cs) => [...cs.slice(0, at), card, ...cs.slice(at)]);
   }
 
   return (

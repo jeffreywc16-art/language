@@ -6,6 +6,7 @@ import { languageOf } from '@/lib/languages';
 import type { VoicePick } from '@/lib/ai/prefs';
 import Icon from '@/components/ui/Icon';
 import { Problem } from '@/components/pages/Shell';
+import { reach, settled } from '@/lib/result';
 
 // A voice per language they're learning. Only Jack may audition a voice he
 // hasn't chosen (/api/voice takes `pick` from admins only), so a tap here
@@ -35,18 +36,18 @@ export default function Voices({
     setError(null);
     try {
       if ((voices[code] ?? chosen[code]) !== pick.voice) {
-        const r = await updatePrefs({ voices: { [code]: pick } });
-        if (!r.ok) return setError(r.error);
+        const r = await settled(updatePrefs({ voices: { [code]: pick } }));
+        if (!r.ok) return setError(r.reason);
         setVoices((v) => ({ ...v, [code]: pick.voice }));
       }
-      const res = await fetch('/api/voice', {
+      const res = await reach('/api/voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: languageOf(code).sample, lang: code }),
       });
-      if (!res.ok) return setError((await res.text()) || 'Could not play that voice');
-      player.src = URL.createObjectURL(await res.blob());
-      await player.play();
+      if (!res.ok) return setError(res.reason);
+      player.src = URL.createObjectURL(await res.data.blob());
+      await player.play().catch(() => setError('Could not play that voice'));
     } finally {
       setBusy(null);
     }

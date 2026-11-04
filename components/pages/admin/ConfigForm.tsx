@@ -4,8 +4,8 @@ import { useState, useTransition } from 'react';
 import { updateConfig } from '@/app/actions/admin';
 import type { Config } from '@/lib/config';
 import { MICROS } from '@/lib/money/math';
-import { PARTNERS, TRANSCRIBERS } from '@/lib/ai/catalog';
 import { Problem } from '@/components/pages/Shell';
+import { settled } from '@/lib/result';
 
 // Jack's knobs (lib/config.ts). Money is typed in dollars and stored in
 // micro-dollars; counts and the markup as they are.
@@ -25,7 +25,19 @@ const FIELDS: Field[] = [
 const shown = (f: Field, c: Config) =>
   String(f.kind === 'usd' ? (c[f.key] as number) / MICROS : c[f.key]);
 
-export default function ConfigForm({ config }: { config: Config }) {
+type Named = { id: string; label: string };
+
+// The choices come in as names only: the catalog's per-minute costs stay on
+// the server, out of the browser's code.
+export default function ConfigForm({
+  config,
+  transcribers,
+  partners,
+}: {
+  config: Config;
+  transcribers: Named[];
+  partners: Named[];
+}) {
   const [values, setValues] = useState(() =>
     Object.fromEntries(FIELDS.map((f) => [f.key, shown(f, config)])),
   );
@@ -46,9 +58,9 @@ export default function ConfigForm({ config }: { config: Config }) {
     }
     setSaved(false);
     start(async () => {
-      const r = await updateConfig(patch);
+      const r = await settled(updateConfig(patch));
       setSaved(r.ok);
-      setError(r.ok ? null : r.error);
+      setError(r.ok ? null : r.reason);
     });
   }
 
@@ -75,9 +87,9 @@ export default function ConfigForm({ config }: { config: Config }) {
         label="Default hearing"
         value={transcriber}
         onChange={setTranscriber}
-        options={TRANSCRIBERS}
+        options={transcribers}
       />
-      <Choice label="Default friend" value={partner} onChange={setPartner} options={PARTNERS} />
+      <Choice label="Default friend" value={partner} onChange={setPartner} options={partners} />
       <div className="flex items-center gap-3">
         <button
           type="submit"
@@ -102,7 +114,7 @@ function Choice({
   label: string;
   value: string;
   onChange: (v: string) => void;
-  options: { id: string; label: string }[];
+  options: Named[];
 }) {
   return (
     <label className="flex items-center justify-between gap-3 text-sm">

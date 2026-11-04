@@ -16,6 +16,7 @@ import TalkHeader from '@/components/talk/TalkHeader';
 import WordSheet from '@/components/talk/WordSheet';
 import { useTurn } from '@/components/talk/useTurn';
 import type { Conv, Line, Resting } from '@/components/talk/types';
+import { settled } from '@/lib/result';
 
 // The conversation (ported from Echo). One primary action, the mic; lines read
 // like subtitles; any word can be tapped to hear it.
@@ -88,12 +89,12 @@ export default function Talk({
     speaker.unlock();
     speaker.stop();
     setCard(null);
-    const r = await newConversation(code);
+    const r = await settled(newConversation(code));
     if (!r.ok) return;
-    setConv(r.value);
-    setChoice(r.value.language);
+    setConv(r.data);
+    setChoice(r.data.language);
     setLines([]);
-    await turn.run(r.value, null);
+    await turn.run(r.data, null);
   }
 
   async function mic() {

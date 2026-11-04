@@ -4,7 +4,8 @@ import { db } from '@/lib/db';
 import { aiCalls } from '@/lib/db/schema';
 import { getConfig } from '@/lib/config.server';
 import { stackFor, type Stack, type Tier } from '@/lib/ai/stacks';
-import { decideTier, startOfDay, type Bill } from '@/lib/money/math';
+import { decideTier, type Bill } from '@/lib/money/math';
+import { dayStart } from '@/lib/day';
 import { resting } from '@/lib/http';
 import type { User } from '@/lib/auth/session';
 
@@ -15,7 +16,7 @@ import type { User } from '@/lib/auth/session';
 export type Use = 'turn' | 'answer' | 'other';
 
 export async function basicUseToday(user: User) {
-  const since = startOfDay(new Date(), user.timeZone);
+  const since = dayStart(new Date(), user.timeZone);
   const [row] = await db
     .select({
       turns: sql<number>`count(*) filter (where ${aiCalls.job} = 'partner')::int`,
@@ -27,7 +28,7 @@ export async function basicUseToday(user: User) {
 }
 
 export async function basicSpentToday(): Promise<number> {
-  const since = startOfDay(new Date(), 'UTC');
+  const since = dayStart(new Date(), 'UTC');
   const [row] = await db
     .select({ total: sql<string>`coalesce(sum(${aiCalls.costMicros}), 0)` })
     .from(aiCalls)

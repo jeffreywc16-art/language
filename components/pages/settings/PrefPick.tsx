@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { updatePrefs } from '@/app/actions/me';
 import Icon from '@/components/ui/Icon';
 import { Problem } from '@/components/pages/Shell';
+import { settled } from '@/lib/result';
 
 // One choice from a short list, saved the moment it's tapped (hearing, friend,
 // thinking time). The server checks the value against the catalog.
@@ -28,9 +29,9 @@ export default function PrefPick({
     const before = value;
     setValue(v);
     start(async () => {
-      const r = await updatePrefs({ [pref]: v });
+      const r = await settled(updatePrefs({ [pref]: v }));
       if (!r.ok) setValue(before);
-      setError(r.ok ? null : r.error);
+      setError(r.ok ? null : r.reason);
     });
   };
 
