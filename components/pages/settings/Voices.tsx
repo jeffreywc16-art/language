@@ -5,7 +5,7 @@ import { updatePrefs } from '@/app/actions/me';
 import { languageOf } from '@/lib/languages';
 import type { VoicePick } from '@/lib/ai/prefs';
 import Icon from '@/components/ui/Icon';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { reach, settled } from '@/lib/result';
 
 // A voice per language they're learning. Only Jack may audition a voice he
@@ -83,7 +83,7 @@ export default function Voices({
           </div>
         );
       })}
-      <Problem error={error} />
+      <Problem reason={error} />
     </div>
   );
 }

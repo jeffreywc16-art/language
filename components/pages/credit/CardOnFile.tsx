@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { setAutoTopUp, startCardSetup } from '@/app/actions/credit';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { settled } from '@/lib/result';
 import { formatUsd } from '@/lib/money/math';
 import { AUTO_BELOW_MICROS, TOP_UP_MICROS } from '@/lib/stripe/decide';
@@ -64,8 +64,8 @@ export default function CardOnFile({
           />
         </label>
       )}
-      {stopped && !on && <p className="px-4 py-3 text-sm text-warn">{stopped}</p>}
-      <Problem error={error} />
+      {stopped && !on && <Problem reason={stopped} className="px-4 py-3" />}
+      <Problem reason={error} className="px-4 py-3" />
     </div>
   );
 }

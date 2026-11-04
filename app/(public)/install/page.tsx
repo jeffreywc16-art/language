@@ -1,5 +1,6 @@
 import Install from '@/components/public/Install';
 import { brand } from '@/lib/brand';
+import PageHead from '@/components/ui/PageHead';
 
 // Chrome and Edge fire `beforeinstallprompt` once, early, often before React
 // has hydrated and Install.tsx is listening. This catches it on the first
@@ -12,9 +13,7 @@ export default function InstallPage() {
     <div className="flex flex-col gap-8">
       <script dangerouslySetInnerHTML={{ __html: CATCH_PROMPT }} />
       <div className="flex flex-col gap-3">
-        <h1 className="font-display text-4xl leading-tight">
-          Put {brand.name} on your home screen
-        </h1>
+        <PageHead size="lg" title={`Put ${brand.name} on your home screen`} />
         <p className="text-ink-soft">It opens like an app, full screen, one tap away.</p>
       </div>
       <Install />

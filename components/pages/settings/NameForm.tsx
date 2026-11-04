@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { updateName } from '@/app/actions/me';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { settled } from '@/lib/result';
 
 export default function NameForm({ initial }: { initial: string }) {
@@ -40,7 +40,7 @@ export default function NameForm({ initial }: { initial: string }) {
           Save
         </button>
       </div>
-      <Problem error={error} />
+      <Problem reason={error} />
     </form>
   );
 }

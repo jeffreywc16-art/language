@@ -72,6 +72,13 @@ the build on a hand-made copy: `scripts/check-one-way.mjs` on the shared engine
 | Days, zones, clocks, date words | `lib/day.ts`: the person's day in `users.timeZone`, shared things in UTC           |
 | Money in words, prices          | `formatUsd()` and `priced()` in `lib/money/math.ts`; amounts from the constants    |
 | Layers                          | `lib` never imports `app` or `components` (eslint)                                 |
+| Where a screen sits, its parent | `ROUTES` in `components/ui/nav.ts`; every page must be in it                       |
+| The way back                    | `components/ui/BackLink.tsx`: a step back, else the parent; keeps history too      |
+| A screen's head                 | `components/ui/PageHead.tsx` (the way back comes with it); `<h1>` nowhere else     |
+| A section's head                | `components/ui/SectionHead.tsx`                                                    |
+| Showing a failure               | `Problem` (`components/ui/Problem.tsx`); a whole screen: `ProblemScreen.tsx`       |
+| A screen's wait                 | every `loading.tsx` is `<RouteWait>` (`components/ui/Waiting.tsx`)                 |
+| Asking first                    | `components/ui/Confirm.tsx`, in place; never the browser's `confirm()`             |
 
 ## Environments
 

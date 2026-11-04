@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, IBM_Plex_Sans, Literata } from 'next/font/google';
 import RegisterSW from '@/components/ui/RegisterSW';
 import UpdateBanner from '@/components/ui/UpdateBanner';
+import { NavMemory } from '@/components/ui/BackLink';
 import { brand } from '@/lib/brand';
 import './globals.css';
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh">
         <RegisterSW />
+        <NavMemory />
         <UpdateBanner build={process.env.APP_BUILD ?? null} />
         {children}
       </body>

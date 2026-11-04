@@ -5,7 +5,7 @@ import { updateLanguages } from '@/app/actions/me';
 import { LANGUAGES } from '@/lib/languages';
 import type { Learning } from '@/lib/people/learning';
 import LearningList from '@/components/pages/languages/LearningList';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import { settled } from '@/lib/result';
 
 // Home plus the languages they're learning, saved together because the rules
@@ -40,11 +40,11 @@ export default function LanguagesForm({
   return (
     <div className="flex flex-col gap-4">
       <label className="flex items-center justify-between gap-3">
-        <span>Home language</span>
+        <span className="shrink-0">Home language</span>
         <select
           value={home}
           onChange={(e) => pickHome(e.target.value)}
-          className="rounded-xl border border-line bg-card px-3 py-2"
+          className="min-w-0 rounded-xl border border-line bg-card px-3 py-2"
         >
           {LANGUAGES.map((l) => (
             <option key={l.code} value={l.code}>
@@ -70,7 +70,7 @@ export default function LanguagesForm({
           {pending ? 'Saving…' : 'Save languages'}
         </button>
       )}
-      <Problem error={error} />
+      <Problem reason={error} />
     </div>
   );
 }

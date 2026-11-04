@@ -1,4 +1,5 @@
 import { formatUsd, priced } from '@/lib/money/math';
+import SectionHead from '@/components/ui/SectionHead';
 
 // This month at a glance on the credit page. Friends see only what Blethery
 // charged them; what it cost to run, and the markup, are for Jack alone (Jack,
@@ -32,7 +33,7 @@ export default function Usage({
   ];
   return (
     <section className="mt-10">
-      <h2 className="mb-2 text-sm font-semibold text-ink-faint">This month</h2>
+      <SectionHead>This month</SectionHead>
       <dl className="divide-y divide-line rounded-2xl border border-line bg-card">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 px-4 py-3">

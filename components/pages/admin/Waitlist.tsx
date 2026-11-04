@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { letInFromWaitlist } from '@/app/actions/admin';
-import { Problem } from '@/components/pages/Shell';
+import { Problem } from '@/components/ui/Problem';
 import type { Waiting } from '@/lib/invites/waitlist';
 import { settled } from '@/lib/result';
 import { shortDay } from '@/lib/day';
@@ -49,7 +49,7 @@ export default function Waitlist({ rows }: { rows: Waiting[] }) {
           </li>
         ))}
       </ul>
-      <Problem error={error} />
+      <Problem reason={error} />
     </div>
   );
 }
