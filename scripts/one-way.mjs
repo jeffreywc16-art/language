@@ -56,7 +56,7 @@ export function findings(/** @type {Config} */ config) {
       const lines = f.text.split('\n');
       for (const m of f.text.matchAll(re)) {
         const line = lineOf(f.text, m.index);
-        if (/^\s*(\/\/|\*)/.test(lines[line - 1])) continue; // a comment naming it
+        if (/^\s*(\/\/|\/?\*)/.test(lines[line - 1])) continue; // a comment naming it
         out.push(`${f.path}:${line}  ${job}: done by hand. ${where}`);
       }
     }
@@ -96,6 +96,12 @@ export function findings(/** @type {Config} */ config) {
               `${f.path}:${lineOf(f.text, call.index)}  a call from the browser: wrap ${name}() in settled().`,
             );
           }
+          // Handed over by name, React calls it bare, and a throw takes the
+          // whole screen (Studio's contact form).
+          for (const call of f.text.matchAll(new RegExp(`useActionState\\(\\s*${name}\\b`, 'g')))
+            out.push(
+              `${f.path}:${lineOf(f.text, call.index)}  a call from the browser: hand useActionState a function that settles ${name}().`,
+            );
         }
       }
     }
@@ -119,7 +125,10 @@ export function findings(/** @type {Config} */ config) {
   if (config.routes) {
     const nav = byPath.get(config.routes.nav)?.text ?? '';
     const start = nav.indexOf('export const ROUTES');
-    const table = start < 0 ? '' : nav.slice(start, nav.indexOf('\n};', start));
+    // The table ends at its closing brace, written `};` or `} satisfies …;`.
+    const rest = start < 0 ? '' : nav.slice(start);
+    const end = rest.search(/\n\}(\s+satisfies\b[^;\n]*)?;/);
+    const table = end < 0 ? rest : rest.slice(0, end);
     const routes = new Map();
     for (const m of table.matchAll(
       /'(\/[^']*)':\s*\{\s*kind:\s*'(\w+)'(?:[^}]*?parent:\s*'([^']*)')?/g,
