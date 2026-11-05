@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fail, ok, REASON, settled } from '@/lib/result';
+import { caught, fail, ok, REASON, settled, SERVER_DOWN } from '@/lib/result';
 
 // A failed save says which failure it was: the owner's connection, the
 // server, or no answer yet (when it may still have saved). Saying the wrong
@@ -20,10 +20,20 @@ describe('settled', () => {
     );
   });
 
-  it('a server that threw is the server, not the connection', async () => {
+  it('a server whose database could not be reached says the server is down', async () => {
+    const down = Object.assign(new Error('An unexpected response'), { digest: SERVER_DOWN });
+    expect(await settled(Promise.reject(down))).toEqual(fail(REASON.serverDown));
+  });
+
+  it('a server that threw for its own reason did not save, and is not down', async () => {
     expect(await settled(Promise.reject(new Error('An unexpected response')))).toEqual(
-      fail(REASON.serverDown),
+      fail(REASON.notSaved),
     );
+  });
+
+  it('a write whose database could not be reached says so, not its own reason', () => {
+    const down = Object.assign(new Error('connect ECONNREFUSED'), { digest: SERVER_DOWN });
+    expect(caught(down)).toEqual(fail(REASON.serverDown));
   });
 
   it('no answer in time says it may have gone through', async () => {
