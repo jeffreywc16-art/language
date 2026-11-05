@@ -13,7 +13,7 @@ import { breathOf, learningOf, personFor } from '@/lib/people/learning';
 import { partnerStream, type TurnOut } from '@/lib/talk/partner';
 import { toSegments } from '@/lib/talk/segments';
 import { marksFor } from '@/lib/talk/marks';
-import { words } from '@/lib/cards/match';
+import { realRecast } from '@/lib/talk/recast';
 import {
   historyMessages,
   OPENER,
@@ -123,9 +123,7 @@ export async function runTurn(
     return send({ t: 'error', stage: 'reply', message: caught(e).reason });
   }
 
-  // A "recast" that only changes punctuation or apostrophes isn't one (gpt-oss
-  // does this); showing their own line twice would read as a correction.
-  if (words(out.recast).join(' ') === words(heard).join(' ')) out.recast = '';
+  out.recast = realRecast(out.recast, heard, out.reply);
   send({ t: 'recast', text: audio ? out.recast : '' });
   const reply = toSegments(out.reply, out.replyWords);
   const recast = audio && out.recast ? toSegments(out.recast, out.recastWords) : null;
