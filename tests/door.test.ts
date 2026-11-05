@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DOORS, GUARD_CALL } from '@/lib/door';
+import { DOORS, GUARD_CALL, strangerMaySee } from '@/lib/door';
 
 // lib/door.ts is the list of what a request may reach. It cannot drift from
 // the code: every route and page is on it, every handler a route exports
@@ -78,5 +78,25 @@ describe('the door list', () => {
         /\.[jt]sx?$/.test(f) && !f.startsWith('app/actions/') && /['"]use server['"]/.test(code(f)),
     );
     expect(elsewhere).toEqual([]);
+  });
+});
+
+// A stranger sees home and the open pages; every other address, real or made
+// up, is answered as nowhere (proxy.ts), so none can be told from another.
+describe('what a stranger may see', () => {
+  it('home and the open pages, nothing signed-in, nothing made up', () => {
+    for (const p of ['/', '/i/a-code', '/install', '/no-invite', '/privacy', '/terms/'])
+      expect(strangerMaySee(p), p).toBe(true);
+    for (const p of ['/cards', '/cards/deck', '/me', '/settings', '/credit', '/invites'])
+      expect(strangerMaySee(p), p).toBe(false);
+    for (const p of ['/admin', '/bakeoff', '/welcome', '/made-up', '/i/a/b', '/privacyx'])
+      expect(strangerMaySee(p), p).toBe(false);
+  });
+
+  it('proxy.ts asks it, before any page streams', () => {
+    expect(code('proxy.ts')).toMatch(/strangerMaySee\(req\.nextUrl\.pathname\)/);
+    // Files are left out by a literal dot; a lost backslash once made the
+    // matcher leave out every page, and the proxy answered nobody.
+    expect(code('proxy.ts')).toContain(String.raw`|.*\\.[^/]*$).*)'`);
   });
 });

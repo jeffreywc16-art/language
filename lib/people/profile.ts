@@ -1,9 +1,9 @@
 import 'server-only';
-import { eq, sql, type SQL } from 'drizzle-orm';
+import { and, eq, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { userLanguages, users } from '@/lib/db/schema';
 import { isLanguage } from '@/lib/languages';
-import { badRequest } from '@/lib/http';
+import { badRequest, ChangedSince } from '@/lib/http';
 import type { Prefs } from '@/lib/ai/prefs';
 import type { Learning } from '@/lib/people/learning';
 import { isValidTimeZone } from '@/lib/day';
@@ -42,11 +42,22 @@ export async function saveCallName(userId: string, callName: string) {
   await db.update(users).set({ callName: name }).where(eq(users.id, userId));
 }
 
-export async function saveMemory(userId: string, memory: string) {
-  await db
+/**
+ * Their note, replacing `was`: what the page showed them, or the newer note a
+ * Keep mine names. If the note says something else now (their friend rewrote
+ * it after a conversation, or another tab saved), nothing is written and the
+ * refusal carries what it says now, so neither version is lost unseen
+ * (code-quality 23). One statement, so nothing slips in between.
+ */
+export async function saveMemory(userId: string, memory: string, was: string) {
+  const [saved] = await db
     .update(users)
     .set({ memory: memory.slice(0, 20_000), memoryAt: new Date() })
-    .where(eq(users.id, userId));
+    .where(and(eq(users.id, userId), eq(users.memory, was)))
+    .returning({ id: users.id });
+  if (saved) return;
+  const [now] = await db.select({ memory: users.memory }).from(users).where(eq(users.id, userId));
+  throw new ChangedSince(now?.memory ?? '');
 }
 
 /**

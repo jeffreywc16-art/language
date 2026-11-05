@@ -12,9 +12,20 @@ import type { Resting } from '@/lib/money/math';
  * used up for today (lib/money/tier.ts) travels as this code, so a screen
  * can rest instead of failing; its reason is already the sentence.
  */
-export type FailCode = `resting:${Resting}`;
+export type FailCode =
+  | `resting:${Resting}`
+  // It changed somewhere else since the screen showed it (stale()): the
+  // screen offers Keep mine and Show the newer one (components/ui/Problem.tsx).
+  | 'stale';
 
-export type Failure = { ok: false; reason: string; code?: FailCode };
+export type Failure = {
+  ok: false;
+  reason: string;
+  code?: FailCode;
+  /** With 'stale': what it says now. A Keep mine save names it as what it
+   *  replaces, so a third change in between is refused again. */
+  newer?: string;
+};
 export type Result<T = undefined> = { ok: true; data: T } | Failure;
 
 /** The reasons said in more than one place, so they are said one way. */
@@ -28,11 +39,22 @@ export const REASON = {
   // offered blind (owner, 2026-11-04).
   noAnswer: 'Still no answer. It may have gone through, so look before trying again.',
   unexpected: 'Something went wrong. Try again.',
+  notSaved: 'Could not save that.',
+  // A save over something changed since the screen showed it (your friend
+  // rewriting the note after a conversation, another tab): nothing saved.
+  changed: 'This changed somewhere else since this page opened, so yours wasn’t saved.',
   resting: {
     'your-day': 'You’ve used today’s basic mode. It comes back at midnight your time.',
     everyone: 'Basic mode is resting for everyone today. It comes back at midnight UTC.',
   },
 } as const;
+
+/**
+ * The digest a page's error carries to the browser when the database could
+ * not be reached (set in lib/db/unreached.ts, read by PageError): the one
+ * thing about a thrown error that survives the trip in production.
+ */
+export const SERVER_DOWN = 'server-down';
 
 /** What a refusal says when basic mode is resting: a code, never shown (lib/http.ts raises it). */
 export const restingCode = (why: Resting): FailCode => `resting:${why}`;
@@ -61,6 +83,11 @@ export function ok<T>(data: T): { ok: true; data: T } {
   return { ok: true, data };
 }
 
+/** Refused: it changed since the screen showed it, and `newer` is what it says now. */
+export function stale(reason: string, newer: string): Failure {
+  return { ok: false, reason, code: 'stale', newer };
+}
+
 export function fail(reason: string, code?: FailCode): Failure {
   return code ? { ok: false, reason, code } : { ok: false, reason };
 }
@@ -71,7 +98,9 @@ export function fail(reason: string, code?: FailCode): Failure {
  */
 export function caught(e: unknown, reason: string = REASON.unexpected): Failure {
   console.error(`[failed] ${reason}`, e);
-  return fail(reason);
+  // A database that could not be reached is said as such, not as the
+  // write's own reason, so the owner knows to wait rather than fix it.
+  return fail(serverDown(e) ? REASON.serverDown : reason);
 }
 
 /** How long a call from the browser may take before its wait ends. */
@@ -107,18 +136,28 @@ export function settled<T>(call: Promise<Result<T>>, patience = PATIENCE_MS): Pr
   });
   const answered = call.catch((e: unknown) => {
     unstable_rethrow(e);
-    return fail(unreached(e));
+    return fail(whyFailed(e));
   });
   return Promise.race([answered, late]).finally(() => clearTimeout(timer));
 }
 
 /**
- * Why a call got no answer: fetch rejects with a TypeError when the network
- * is gone; anything else came back from a server that could not answer.
+ * Why a call failed: fetch rejects with a TypeError when the network is
+ * gone; a server whose database could not be reached sends the SERVER_DOWN
+ * digest with its error (lib/db/unreached.ts); anything else threw for its
+ * own reason, and is said as not saved, never as the server being down. A
+ * fetch carries no digest and rejects only when the connection drops or the
+ * wait is cut, so the app's own routes keep the server-down words for that.
  */
-function unreached(e: unknown): string {
+function whyFailed(e: unknown, otherwise: string = REASON.notSaved): string {
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-  return offline || e instanceof TypeError ? REASON.offline : REASON.serverDown;
+  if (offline || e instanceof TypeError) return REASON.offline;
+  return serverDown(e) ? REASON.serverDown : otherwise;
+}
+
+/** Whether an error carries the SERVER_DOWN digest (lib/db/unreached.ts). */
+function serverDown(e: unknown): boolean {
+  return (e as { digest?: unknown } | null)?.digest === SERVER_DOWN;
 }
 
 /**
@@ -138,7 +177,7 @@ export async function reach(
   try {
     res = await fetch(url, { ...init, signal: late.signal });
   } catch (e) {
-    return fail(late.signal.aborted ? REASON.noAnswer : unreached(e));
+    return fail(late.signal.aborted ? REASON.noAnswer : whyFailed(e, REASON.serverDown));
   } finally {
     clearTimeout(timer);
   }

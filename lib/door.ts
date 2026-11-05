@@ -1,7 +1,9 @@
-// What a request may reach, and what stops it: the one list. There is no
-// proxy, so every route and page guards itself; this file says how each one
-// does, and tests/door.test.ts holds the list to the code: every route.ts and
-// page.tsx under app/ is here, and each makes the call its guard names.
+// What a request may reach, and what stops it: the one list. Every route and
+// page guards itself; this file says how each one does, and tests/door.test.ts
+// holds the list to the code: every route.ts and page.tsx under app/ is here,
+// and each makes the call its guard names. In front of the pages, proxy.ts
+// answers a stranger with what a made-up address gets, unless the page is one
+// strangerMaySee() names (security rule 9).
 // Opening a door means adding it here, with why. Server actions are held the
 // same way by the test: every one is action(...), so it signs the person in.
 //
@@ -15,13 +17,15 @@
 
 export type Guard = 'person' | 'admin' | 'secret' | 'signature' | 'open';
 
-export type Door = { file: string; guard: Guard; why: string };
+/** `landing`: a stranger sees this page too (home shows them the landing page). */
+export type Door = { file: string; guard: Guard; why: string; landing?: true };
 
 export const DOORS: Door[] = [
   {
     file: 'app/(app)/page.tsx',
     guard: 'person',
     why: 'Talk; signed out, the layout shows Landing',
+    landing: true,
   },
   { file: 'app/(app)/cards/page.tsx', guard: 'person', why: 'their cards' },
   { file: 'app/(app)/cards/deck/page.tsx', guard: 'person', why: 'their deck' },
@@ -81,3 +85,27 @@ export const GUARD_CALL: Record<Exclude<Guard, 'open'>, RegExp> = {
   secret: /\bsameSecret\(/,
   signature: /\.constructEventAsync\(/,
 };
+
+/** The address a page file answers, as a pattern: groups dropped, a [param] any one segment. */
+function pathOf(file: string): RegExp {
+  const path = file
+    .replace(/^app/, '')
+    .replace(/\/\([^/]+\)/g, '')
+    .replace(/\/page\.tsx$/, '')
+    .replace(/\[[^\]]+\]/g, '[^/]+');
+  return new RegExp(`^${path || '/'}$`);
+}
+
+const STRANGER_PAGES = DOORS.filter(
+  (d) => /\/page\.tsx$/.test(d.file) && (d.guard === 'open' || d.landing),
+).map((d) => pathOf(d.file));
+
+/**
+ * Whether someone not signed in may be shown this page: the open pages and
+ * home. Any other address, real or made up, answers them as nowhere does
+ * (proxy.ts), so a stranger can't tell which exist.
+ */
+export function strangerMaySee(pathname: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return STRANGER_PAGES.some((p) => p.test(path));
+}

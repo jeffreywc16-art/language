@@ -110,14 +110,16 @@ export function findings(/** @type {Config} */ config) {
               `${f.path}:${lineOf(f.text, call.index)}  a call from the browser: wrap ${name}() in settled().`,
             );
           }
-          // Handed over by name, React calls it bare, and a throw takes the
-          // whole screen (Studio's contact form).
-          for (const call of f.text.matchAll(new RegExp(`useActionState\\(\\s*${name}\\b`, 'g')))
-            out.push(
-              `${f.path}:${lineOf(f.text, call.index)}  a call from the browser: hand useActionState a function that settles ${name}().`,
-            );
         }
       }
+      // useActionState holds its answer until the server's own request ends,
+      // so no time limit can end the wait (Studio's contact form still said
+      // "Sending…" after 53 s, 2026-11-04), and handed an action by name it
+      // calls it bare. Keep the answer in state and call through settled().
+      for (const call of f.text.matchAll(/\buseActionState\b(?=\s*[<(])/g))
+        out.push(
+          `${f.path}:${lineOf(f.text, call.index)}  a form's wait no time limit can end: keep the answer in state and call through settled().`,
+        );
     }
   }
 
@@ -255,7 +257,11 @@ export function findings(/** @type {Config} */ config) {
       const fromFont = [
         ...f.text.matchAll(/import \{([^}]+)\} from 'next\/font\/(?:google|local)'/g),
       ];
-      const faces = [...f.text.matchAll(/font-family:([^;]+);/g)];
+      // In a stylesheet, or set from code (Desk sets most faces inline).
+      const faces = [
+        ...f.text.matchAll(/font-family:([^;]+);/g),
+        ...f.text.matchAll(/fontFamily:\s*(['"`][^\n]*)/g),
+      ];
       for (const m of [...fromFont, ...faces])
         if (banned.test(m[1]))
           out.push(

@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { eq } from 'drizzle-orm';
+import type { Session } from 'next-auth';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
@@ -24,6 +25,18 @@ export const currentUser = cache(async (): Promise<User | null> => {
   const [row] = await db.select().from(users).where(eq(users.id, id));
   return row && !row.deletedAt ? row : null;
 });
+
+/**
+ * Whether a request claims a person, from what it carries alone, before any
+ * database read: the proxy's first look (proxy.ts), so a stranger is answered
+ * before a page can stream. The same three ways in as signedInId(); who it
+ * really is, and whether they are still here, is currentUser()'s to say.
+ */
+export function claimsPerson(session: Session | null, e2e: string | undefined): boolean {
+  if (process.env.NODE_ENV === 'development' && process.env.DEV_USER) return true;
+  if (process.env.VERCEL_ENV === 'preview' && verify(e2e)) return true;
+  return !!session?.user?.id;
+}
 
 async function signedInId(): Promise<string | null> {
   if (process.env.NODE_ENV === 'development' && process.env.DEV_USER) {
