@@ -178,7 +178,7 @@ tier, exempt, markup }`. The call returns its value and its cost (the gateway's 
 - Balance = ledger sum minus charges, worked out from the rows on every read
   (`lib/money/balance.ts`), never stored. (Superseded 2026-11-05: `users.balance_micros` was a
   running copy nudged by every write; it agreed with the rows for everyone when it was retired,
-  and stays in the table, unread, until Jack says it can go.)
+  and was dropped the same day, with Jack's yes, after agreeing once more.)
 - **Tier gate** (`tierFor(user)`): exempt (and not forcing basic) or balance > 0 means
   premium. Otherwise basic, until either of two limits is reached, and then a calm "see you
   tomorrow" card:

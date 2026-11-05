@@ -9,7 +9,8 @@ import { users } from '@/lib/db/schema';
 // (top-ups, invite grants, refunds, adjustments), money out is what each call
 // charged (ai_calls). Every screen, /admin and every charge check reads it
 // here. users.balance_micros was that running number until 2026-11-05; it
-// agreed with the rows for everyone when this replaced it.
+// agreed with the rows for everyone when this replaced it, and was dropped
+// (drizzle/0001).
 
 /**
  * Someone's balance in micro-dollars, as a SQL expression, for a select, a

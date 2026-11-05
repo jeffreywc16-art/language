@@ -92,14 +92,10 @@ check({
     },
     {
       // Worked out from the rows on every read, never a stored number nudged
-      // by each write (code-quality 22; the stored copy retired 2026-11-05).
+      // by each write (code-quality 22; the stored copy was dropped 2026-11-05).
       job: "a person's credit",
-      ingredient: /supersededBalanceMicros|\bbalance_micros\b|sum\((c\.)?charged_micros\)/,
+      ingredient: /sum\((c\.)?charged_micros\)/,
       owner: ['lib/money/balance.ts'],
-      allow: {
-        'lib/db/schema/people.ts': 'the retired stored copy itself, kept unread until Jack says',
-        'lib/people/user.ts': 'leaves the retired copy out of every read of a person',
-      },
     },
     {
       job: 'the price of a call',

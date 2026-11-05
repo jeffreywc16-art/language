@@ -37,12 +37,6 @@ export const users = pgTable(
     timeZone: text('time_zone').notNull().default('UTC'),
     isAdmin: boolean('is_admin').notNull().default(false),
     billingExempt: boolean('billing_exempt').notNull().default(false),
-    /**
-     * Superseded 2026-11-05: the running balance every write used to nudge. No
-     * longer written or read (the balance is lib/money/balance.ts); it agreed
-     * with the rows for everyone that day. Kept until Jack says it can go.
-     */
-    supersededBalanceMicros: bigint('balance_micros', { mode: 'number' }).notNull().default(0),
     invitedBy: uuid('invited_by'),
     /** Their Stripe customer, which holds the card saved at sign-up (lib/stripe/cards.ts). */
     stripeCustomerId: text('stripe_customer_id'),
