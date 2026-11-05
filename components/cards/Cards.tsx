@@ -81,7 +81,7 @@ export default function Cards({
         {s.resting && <RestingCard why={s.resting} onClose={() => s.resume()} />}
         {s.step === 'start' && (
           <>
-            <Dragon mood="idle" size={120} perch />
+            <Dragon mood="idle" size={120} perch className="md:h-40 md:w-40" />
             <button
               type="button"
               onClick={() => void s.start()}

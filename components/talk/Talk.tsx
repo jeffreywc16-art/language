@@ -156,8 +156,8 @@ export default function Talk({
         {header}
         <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6 pb-24">
           <div className="flex flex-col items-center gap-2">
-            <Dragon mood="idle" size={132} perch />
-            <p className="font-display text-5xl font-black">{lang.label}</p>
+            <Dragon mood="idle" size={132} perch className="md:h-44 md:w-44" />
+            <p className="font-display text-5xl font-extrabold">{lang.label}</p>
           </div>
           <button
             type="button"

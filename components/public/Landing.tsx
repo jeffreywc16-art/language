@@ -11,8 +11,8 @@ export default function Landing() {
     <main className="flex min-h-dvh flex-col items-center px-6 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
       <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-10">
         <div className="flex flex-col items-center gap-4">
-          <Dragon mood="wave" size={150} perch />
-          <h1 className="font-display text-6xl leading-none font-black text-accent">
+          <Dragon mood="wave" size={150} perch className="md:h-52 md:w-52" />
+          <h1 className="font-display text-6xl leading-none font-extrabold text-accent">
             {brand.name}
             {/* Marks the name as claimed (terms, "The name"). */}
             <sup className="ml-0.5 align-super text-base text-ink-faint">™</sup>

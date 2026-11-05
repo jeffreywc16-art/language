@@ -1,14 +1,17 @@
 @import 'tailwindcss';
 
-/* Bright and playful, on purpose not the quiet paper of Jack's other apps
-   (Jack, 2026-11-04: "funner ... more exaggerated, kidsy Duolingo style").
-   White by day, deep slate by night, switched by the clock before paint
-   (layout.tsx). One accent, a bright jade, for what to tap and what's chosen;
+/* A storybook with a playful streak, on purpose not the quiet paper of
+   Jack's other apps (Jack, 2026-11-04: "storybook mixed with Duolingo ...
+   still kind of childlike, but a little bit more magical"; Blethery is a
+   friend you confide in, not just a game). Words you read are set in
+   Alegreya, a storybook serif; the controls in round Nunito. Warm cream by
+   day, deep storybook indigo by night, switched by the clock before paint
+   (layout.tsx). One accent, a calm jade, for what to tap and what's chosen;
    coral is the mic recording, amber is a warning. Buttons are chunky: a lip
    underneath that they press down into. */
 
 @theme {
-  --font-display: var(--font-nunito), 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+  --font-display: var(--font-alegreya), 'Noto Serif SC', 'Songti SC', Georgia, serif;
   --font-sans: var(--font-nunito), 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
@@ -32,38 +35,38 @@
 
 :root,
 [data-paper='day'] {
-  --paper: #ffffff;
-  --card: #ffffff;
-  --sunk: #f1f6f4;
-  --line: #e2e9e6;
-  --ink: #24323a;
-  --ink-soft: #4f5f67;
-  --ink-faint: #7b8a91;
-  --accent: #0f9a66;
-  --accent-lip: #0a7a50;
-  --accent-ink: #ffffff;
-  --accent-soft: #dcf5e9;
-  --rec: #e8414f;
-  --rec-lip: #b92c39;
-  --warn: #b86e00;
+  --paper: #fbf6ec;
+  --card: #fffcf6;
+  --sunk: #f3ecdd;
+  --line: #e7ddca;
+  --ink: #2c2a3e;
+  --ink-soft: #57536a;
+  --ink-faint: #7c768c;
+  --accent: #2e8b6a;
+  --accent-lip: #20684f;
+  --accent-ink: #fffcf6;
+  --accent-soft: #ddefe4;
+  --rec: #d9534f;
+  --rec-lip: #a83a37;
+  --warn: #a86a12;
   color-scheme: light;
 }
 
 [data-paper='night'] {
-  --paper: #15222b;
-  --card: #1c2d38;
-  --sunk: #192833;
-  --line: #2a3e4a;
-  --ink: #f2f7f5;
-  --ink-soft: #c3d0d5;
-  --ink-faint: #7f939c;
-  --accent: #3dd598;
-  --accent-lip: #23a673;
-  --accent-ink: #0b2a1d;
-  --accent-soft: #1d3b33;
-  --rec: #ff6b76;
-  --rec-lip: #c94452;
-  --warn: #ffb547;
+  --paper: #181b2e;
+  --card: #21253d;
+  --sunk: #1d2136;
+  --line: #30355a;
+  --ink: #f3ede0;
+  --ink-soft: #cbc4d8;
+  --ink-faint: #8d88a6;
+  --accent: #6bd3a6;
+  --accent-lip: #3e9f78;
+  --accent-ink: #10251c;
+  --accent-soft: #213b37;
+  --rec: #f07a70;
+  --rec-lip: #b9524a;
+  --warn: #f2b45a;
   color-scheme: dark;
 }
 
@@ -78,8 +81,7 @@ body {
 
 @layer base {
   .font-display {
-    font-weight: 800;
-    letter-spacing: -0.01em;
+    font-weight: 700;
   }
 }
 
@@ -101,9 +103,7 @@ body {
     background: var(--accent);
     color: var(--accent-ink);
     font-weight: 800;
-    font-size: 15px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 16px;
     box-shadow: 0 var(--lip-h) 0 var(--lip);
     transition:
       transform 90ms ease-out,
@@ -128,16 +128,12 @@ body {
     color: var(--ink-soft);
     border: 2px solid var(--line);
   }
-  /* Small buttons often carry a name (a language, in its own script), so
-     they keep their case. */
   .btn-sm {
     --lip-h: 3px;
     height: 2.25rem;
     padding-inline: 1rem;
     border-radius: 0.75rem;
     font-size: 14px;
-    letter-spacing: 0;
-    text-transform: none;
   }
   .btn-lg {
     height: 3.5rem;
@@ -147,7 +143,6 @@ body {
     --lip-h: 6px;
     padding: 0;
     border-radius: 999px;
-    letter-spacing: 0;
   }
   .btn-rec {
     --lip: var(--rec-lip);
@@ -155,7 +150,7 @@ body {
     color: #fff;
   }
 
-  /* The one way to draw a panel: a white card with a soft grey edge. */
+  /* The one way to draw a panel: a page-white card with a soft edge. */
   .panel {
     background: var(--card);
     border: 2px solid var(--line);
@@ -416,30 +411,48 @@ button {
   }
 }
 
-/* The opening's sky and the name the clouds part to show
-   (components/ui/DragonFlight.tsx): a bright day sky, or a deep night one by
-   the same clock as the paper. */
+/* The opening's storybook sky and the name the clouds part to show
+   (components/ui/DragonFlight.tsx): a soft day sky warming toward the
+   horizon, or a deep night one with stars, by the same clock as the paper. */
 .opening-sky {
-  --sky-top: #6ccdf7;
-  --sky-bottom: #c4ecff;
-  --sky-lip: #2f9fd6;
-  --cloud: #ffffff;
-  --cloud-shade: #dff3ff;
+  --sky-top: #9fd6f0;
+  --sky-bottom: #f8ead2;
+  --cloud: #fffaf0;
+  --cloud-shade: #ecdfc8;
+  --name: #2c3a5e;
+  --name-glow: 0 3px 0 #fffaf0;
   background: linear-gradient(var(--sky-top), var(--sky-bottom));
 }
 [data-paper='night'] .opening-sky {
-  --sky-top: #14233f;
-  --sky-bottom: #2d4a78;
-  --sky-lip: #0d1830;
-  --cloud: #d8e4f5;
-  --cloud-shade: #a9bcd8;
+  --sky-top: #121530;
+  --sky-bottom: #3a3466;
+  --cloud: #d9d6ee;
+  --cloud-shade: #a7a2cc;
+  --name: #f6efdf;
+  --name-glow: 0 0 28px rgb(255 214 110 / 0.45);
+}
+.opening-cloud-back {
+  opacity: 0.85;
 }
 .opening-name {
-  color: #fff;
-  font-size: min(19vw, 104px);
+  color: var(--name);
+  font-size: clamp(56px, min(19vw, 15vh), 168px);
   line-height: 1;
-  letter-spacing: -0.02em;
-  text-shadow: 0 6px 0 var(--sky-lip);
+  text-shadow: var(--name-glow);
+}
+.opening-star {
+  display: none;
+  background: #fff6d8;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+[data-paper='night'] .opening-star {
+  display: block;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+    scale: 0.6;
+  }
 }
 
 /* While the opening flight is in the air, the dragon it lands on waits unseen

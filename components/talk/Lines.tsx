@@ -131,7 +131,7 @@ export function LineView({
           <p className="text-[15px] leading-snug text-ink-faint">{line.text}</p>
         )}
         {line.recast && (
-          <p className="font-display text-xl leading-relaxed font-bold text-ink-soft">
+          <p className="font-display text-xl leading-relaxed font-medium text-ink-soft">
             <Words text={line.recast} segments={line.recastSegments} onTap={onTap} />
             <Controls text={line.recast} k={`${line.key}|recast`} lang={lang} />
           </p>
@@ -141,7 +141,7 @@ export function LineView({
 
   return (
     <div className={`pr-6 ${arrive ? 'land-friend' : ''}`}>
-      <p className="font-display text-[26px] leading-[1.45] font-bold">
+      <p className="font-display text-[27px] leading-[1.45] font-medium">
         <Words text={line.text} segments={line.segments} onTap={onTap} />
         {!line.pending && <Controls text={line.text} k={line.key} lang={lang} />}
       </p>
