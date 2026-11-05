@@ -59,10 +59,8 @@ export async function joinWithInvite(code: string, p: Person): Promise<string | 
       config.freeBudgetMicros,
       await grantedThisMonth(tx),
     );
-    if (grant > 0) {
+    if (grant > 0)
       await tx.insert(ledger).values({ userId: user.id, micros: grant, kind: 'grant', ref: code });
-      await tx.update(users).set({ balanceMicros: grant }).where(eq(users.id, user.id));
-    }
     return user.id;
   });
 }

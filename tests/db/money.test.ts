@@ -20,7 +20,7 @@ describe('charging for calls', async () => {
   afterAll(cleanUp);
 
   it('charges cost x markup to a premium person, nothing in basic mode or when exempt', async () => {
-    const p = await person({ balanceMicros: 1_000_000 });
+    const p = await person({ credit: 1_000_000 });
     await metered(bill(p.id), 'test', 'openai/gpt-oss-120b', async () => ({
       value: 1,
       costUsd: 0.01,
@@ -38,7 +38,7 @@ describe('charging for calls', async () => {
   });
 
   it('estimates from the price table when the provider gives no cost', async () => {
-    const p = await person({ balanceMicros: 1_000_000 });
+    const p = await person({ credit: 1_000_000 });
     await metered(bill(p.id), 'test', 'cartesia:sonic-3.6:v', async () => ({
       value: 1,
       units: { characters: 100 },
@@ -47,7 +47,7 @@ describe('charging for calls', async () => {
   });
 
   it('a failed call records and charges nothing, and still throws', async () => {
-    const p = await person({ balanceMicros: 1_000_000 });
+    const p = await person({ credit: 1_000_000 });
     await expect(
       metered(bill(p.id), 'test', 'x', async () => Promise.reject(new Error('boom'))),
     ).rejects.toThrow('boom');

@@ -8,7 +8,7 @@ import { gatewayCost, metered } from '@/lib/money/meter';
 import { billFor } from '@/lib/money/tier';
 import { RESUME_MS } from '@/lib/talk/conversations';
 import { languageOf } from '@/lib/languages';
-import type { User } from '@/lib/auth/session';
+import { userFields, type User } from '@/lib/people/user';
 
 // One markdown note per person, rewritten when a conversation ends (idle half
 // an hour, or they started another). One pass per person at a time: a lease on
@@ -80,7 +80,7 @@ export async function remember(userId: string, opts: { include?: string } = {}):
         or(isNull(users.memorizingUntil), lt(users.memorizingUntil, now)),
       ),
     )
-    .returning();
+    .returning(userFields);
   if (!claimed) return;
   try {
     await fold(claimed, opts.include);

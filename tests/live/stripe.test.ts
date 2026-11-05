@@ -15,7 +15,7 @@ import { balanceOf, cleanUp, person } from '../db/people';
 // cards: one that just works, one whose bank wants the payer to confirm, one
 // that's declined. Needs STRIPE_SECRET_KEY set to a test key.
 
-async function withCard(testCard: string, over: Partial<typeof users.$inferInsert> = {}) {
+async function withCard(testCard: string, over: Parameters<typeof person>[0] = {}) {
   const p = await person({ email: `test-${randomUUID()}@example.com`, ...over });
   const customer = await customerFor(p);
   const pm = await stripe().paymentMethods.attach(testCard, { customer });
@@ -24,8 +24,8 @@ async function withCard(testCard: string, over: Partial<typeof users.$inferInser
     brand: pm.card?.brand ?? 'visa',
     last4: pm.card?.last4 ?? '',
   };
-  const [u] = await db.update(users).set({ card }).where(eq(users.id, p.id)).returning();
-  return u;
+  await db.update(users).set({ card }).where(eq(users.id, p.id));
+  return { ...p, card };
 }
 
 describe('topping up with a saved card', () => {
@@ -54,7 +54,7 @@ describe('topping up with a saved card', () => {
 
   it('auto top-up adds $10 once when credit runs low, and never twice in its window', async () => {
     const u = await withCard('pm_card_visa', {
-      balanceMicros: 1_000_000,
+      credit: 1_000_000,
       prefs: { autoTopUp: true },
     });
     await Promise.all([autoTopUpIfLow(u.id), autoTopUpIfLow(u.id)]);
@@ -64,12 +64,12 @@ describe('topping up with a saved card', () => {
 
   it('a declined card switches auto top-up off and says why', async () => {
     const u = await withCard('pm_card_chargeCustomerFail', {
-      balanceMicros: 500_000,
+      credit: 500_000,
       prefs: { autoTopUp: true },
     });
     await autoTopUpIfLow(u.id);
     const [after] = await db.select().from(users).where(eq(users.id, u.id));
-    expect(after.balanceMicros).toBe(500_000);
+    expect(await balanceOf(u.id)).toBe(500_000);
     expect(after.prefs.autoTopUp).toBe(false);
     expect(after.prefs.autoTopUpStopped).toMatch(/needed attention/);
   });

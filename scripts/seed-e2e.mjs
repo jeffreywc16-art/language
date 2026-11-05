@@ -16,10 +16,19 @@ const people = [
 ];
 for (const p of people) {
   const [u] = await sql`
-    insert into users (email, name, call_name, home_language, time_zone, balance_micros, onboarded_at)
-    values (${p.email}, ${p.name}, ${p.name.split(' ')[0]}, 'en', 'America/Los_Angeles', ${p.balance}, now())
-    on conflict (email) do update set balance_micros = excluded.balance_micros, onboarded_at = now()
+    insert into users (email, name, call_name, home_language, time_zone, onboarded_at)
+    values (${p.email}, ${p.name}, ${p.name.split(' ')[0]}, 'en', 'America/Los_Angeles', now())
+    on conflict (email) do update set onboarded_at = now()
     returning id`;
+  // Credit is worked out from the rows (lib/money/balance.ts): one adjustment
+  // brings them back to the starting balance.
+  const [{ now }] = await sql`
+    select (coalesce((select sum(micros) from ledger where user_id = ${u.id}), 0)
+      - coalesce((select sum(charged_micros) from ai_calls where user_id = ${u.id}), 0))::bigint as now`;
+  const short = p.balance - Number(now);
+  if (short)
+    await sql`insert into ledger (user_id, micros, kind, ref, note)
+      values (${u.id}, ${short}, 'adjust', ${`e2e-seed-${Date.now()}`}, 'end-to-end seed')`;
   for (const [i, code] of ['fr', 'zh-Hans'].entries())
     await sql`insert into user_languages (user_id, code, level, position) values (${u.id}, ${code}, 'beginner', ${i}) on conflict do nothing`;
   console.log(p.email, u.id);
