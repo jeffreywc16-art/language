@@ -19,7 +19,9 @@
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.111",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/oidc": "^4.0.0",
+    "@vercel/speed-insights": "^2.1.0",
     "ai": "^7.0.138",
     "aws4fetch": "^1.0.20",
     "drizzle-orm": "^0.45.4",

@@ -5,6 +5,9 @@ import { formatUsd } from '@/lib/money/math';
 import { brand } from '@/lib/brand';
 import PageHead from '@/components/ui/PageHead';
 
+// An invite link holds a private code: never in search.
+export const metadata = { robots: { index: false, follow: false } };
+
 // An invite link. Reading it never claims it: the code is only carried into
 // sign-in by the button's server action, and spent when the account is made.
 

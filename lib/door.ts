@@ -46,6 +46,7 @@ export const DOORS: Door[] = [
   { file: 'app/(public)/privacy/page.tsx', guard: 'open', why: 'the privacy policy' },
   { file: 'app/(public)/terms/page.tsx', guard: 'open', why: 'the terms' },
   { file: 'app/api/auth/[...nextauth]/route.ts', guard: 'open', why: 'sign-in itself' },
+  { file: 'app/robots.ts', guard: 'open', why: 'the crawler rules: opens nothing' },
   {
     file: 'app/api/version/route.ts',
     guard: 'open',

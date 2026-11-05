@@ -60,6 +60,10 @@ export default function PrivacyPage() {
         <li>Stripe, for payments.</li>
         <li>Google, for sign-in.</li>
       </ul>
+      <p>
+        Vercel also counts visits and how fast pages load, without cookies and without knowing who
+        you are.
+      </p>
 
       <h2>What we don’t do</h2>
       <p>No ads. We don’t sell your data or share it with anyone else.</p>
