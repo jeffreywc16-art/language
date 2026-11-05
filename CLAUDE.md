@@ -47,11 +47,15 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
 
 ## The look
 
-Blethery is the playful one of Jack's apps, on purpose (Jack, 2026-11-04: "funner ...
-kidsy Duolingo style"): Nunito, white by day and slate by night, a bright jade accent,
-chunky buttons that press into their lip, and a round dino-dragon who flies in when
-the app opens and waits with you while screens load. The mic, the waits and the
-cards stay as simple as they were. The app icon is drawn from the dragon
+Blethery is a storybook with a playful streak, on purpose unlike Jack's other apps
+(Jack, 2026-11-04: "storybook mixed with Duolingo ... a little bit more magical"; it is
+a friend you confide in, so playful but not just for kids). Words you read (titles,
+the name, your friend's lines) are Alegreya, a storybook serif; controls are round
+Nunito. Warm cream by day, storybook indigo by night, a calm jade accent, chunky
+buttons that press into their lip, and a round dino-dragon who opens the app (the
+clouds part as it flies across to show the name), waits with you while screens load,
+and sits on the empty talk and cards screens. The mic, the waits and the cards stay
+as simple as they were. The app icon is drawn from the dragon
 (`npx tsx scripts/make-icons.mjs`).
 
 ## Code shape
