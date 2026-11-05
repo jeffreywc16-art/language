@@ -7,9 +7,10 @@ import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { verify } from '@/lib/auth/signed';
+import { userFields, type User } from '@/lib/people/user';
 import { forbidden, unauthorized } from '@/lib/http';
 
-export type User = typeof users.$inferSelect;
+export type { User };
 
 /** The staging end-to-end runner's signed-in user (app/api/e2e/signin). */
 export const E2E_COOKIE = 'blethery-e2e';
@@ -34,7 +35,7 @@ export async function personFrom(
 ): Promise<User | null> {
   const id = await signedInId(session, e2e);
   if (!id) return null;
-  const [row] = await db.select().from(users).where(eq(users.id, id));
+  const [row] = await db.select(userFields).from(users).where(eq(users.id, id));
   return row && !row.deletedAt ? row : null;
 }
 

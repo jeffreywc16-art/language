@@ -4,6 +4,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { db } from '@/lib/db';
 import { aiCalls, ledger, users } from '@/lib/db/schema';
 import { utcMonthStart } from '@/lib/day';
+import { balance } from '@/lib/money/balance';
 
 // What /admin shows Jack: who's here and what they cost, the month's money,
 // and cost by provider. Months are UTC calendar months, like the free-credit
@@ -38,7 +39,7 @@ export async function people(): Promise<PersonRow[]> {
         id: users.id,
         name: users.name,
         email: users.email,
-        balanceMicros: users.balanceMicros,
+        balanceMicros: balance(users.id),
         invitedBy: inviter.name,
         joined: users.createdAt,
         deletedAt: users.deletedAt,

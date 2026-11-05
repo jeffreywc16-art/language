@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { invites, ledger, settings, users } from '@/lib/db/schema';
 import { joinWithInvite, grantedThisMonth } from '@/lib/invites/join';
-import { cleanUp, person } from './people';
+import { balanceOf, cleanUp, person } from './people';
 
 const google = () => ({
   googleId: randomUUID(),
@@ -66,8 +66,7 @@ describe('joining with an invite', async () => {
     const balances = [];
     for (let i = 0; i < 3; i++) {
       const id = await joinWithInvite(await invite(), google());
-      const [u] = await db.select({ b: users.balanceMicros }).from(users).where(eq(users.id, id!));
-      balances.push(u.b);
+      balances.push(await balanceOf(id!));
     }
     expect(balances).toEqual([10_000_000, 5_000_000, 0]);
   });

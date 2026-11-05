@@ -19,9 +19,10 @@ const at = (name: string) => timestamp(name, { withTimezone: true });
 export type SavedCard = { paymentMethod: string; brand: string; last4: string };
 
 /**
- * One person. `balance_micros` is the running copy of ledger minus charges
- * (lib/money); `memory` is their note (lib/memory). A deleted person keeps an
- * anonymized row so the money history stays whole.
+ * One person. Their credit is worked out from the ledger and ai_calls
+ * (lib/money/balance.ts), never stored here; `memory` is their note
+ * (lib/memory). A deleted person keeps an anonymized row so the money history
+ * stays whole.
  */
 export const users = pgTable(
   'users',
@@ -36,7 +37,12 @@ export const users = pgTable(
     timeZone: text('time_zone').notNull().default('UTC'),
     isAdmin: boolean('is_admin').notNull().default(false),
     billingExempt: boolean('billing_exempt').notNull().default(false),
-    balanceMicros: bigint('balance_micros', { mode: 'number' }).notNull().default(0),
+    /**
+     * Superseded 2026-11-05: the running balance every write used to nudge. No
+     * longer written or read (the balance is lib/money/balance.ts); it agreed
+     * with the rows for everyone that day. Kept until Jack says it can go.
+     */
+    supersededBalanceMicros: bigint('balance_micros', { mode: 'number' }).notNull().default(0),
     invitedBy: uuid('invited_by'),
     /** Their Stripe customer, which holds the card saved at sign-up (lib/stripe/cards.ts). */
     stripeCustomerId: text('stripe_customer_id'),
