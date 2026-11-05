@@ -1,10 +1,12 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import type { Language } from '@/lib/languages';
 import Icon from '@/components/ui/Icon';
 import Dragon from '@/components/ui/Dragon';
 import { DragonWait } from '@/components/ui/Waiting';
+import { maybeEmote } from '@/components/ui/Emote';
 import { BasicMark } from '@/components/ui/BasicSweep';
 import { useStanding } from '@/components/ui/Standing';
 import RestingCard from '@/components/talk/RestingCard';
@@ -28,6 +30,14 @@ export default function Cards({
 }) {
   const { saw } = useStanding();
   const s = useSitting(lang.code, thinkingMs, saw);
+  // The dragon reacts to a card now and then (components/ui/Emote.tsx): a
+  // right answer is happy, a run of them is a celebration, a miss is a little sad.
+  const streak = useRef(0);
+  useEffect(() => {
+    if (s.gotIt === null) return;
+    streak.current = s.gotIt ? streak.current + 1 : 0;
+    maybeEmote(!s.gotIt ? 'sad' : streak.current >= 3 ? 'excited' : 'happy');
+  }, [s.gotIt]);
   const showCue = s.step === 'call' || s.step === 'listening' || s.step === 'paused';
   const showAnswer = s.step === 'answer' || s.step === 'echo';
 

@@ -3,7 +3,8 @@
 import { useCallback, useState } from 'react';
 import type { Language } from '@/lib/languages';
 import type { Tier } from '@/lib/ai/stacks';
-import type { Segment } from '@/lib/db/schema';
+import type { Marks, Segment } from '@/lib/db/schema';
+import { feelingOf, type Feeling } from '@/lib/talk/feelings';
 import { speaker } from '@/components/audio/speaker';
 import { readySentences } from '@/components/audio/sentences';
 import { forget, keep } from '@/components/audio/kept';
@@ -20,11 +21,13 @@ type Hooks = {
   append: (line: Line) => void;
   sawTier: (tier: Tier) => void;
   rest: (why: Resting) => void;
+  /** The feeling of the moment, for the dragon (components/ui/Emote.tsx). */
+  feel: (feeling: Feeling) => void;
 };
 
 export function useTurn(languageOf: (code: string) => Language, hooks: Hooks) {
   const [busy, setBusy] = useState(false);
-  const { update, append, sawTier, rest } = hooks;
+  const { update, append, sawTier, rest, feel } = hooks;
 
   const run = useCallback(
     async (c: Conv, wav: Blob | null, opts: { key?: string; retry?: boolean } = {}) => {
@@ -86,9 +89,21 @@ export function useTurn(languageOf: (code: string) => Language, hooks: Hooks) {
               voice(ev.text, ev.t === 'reply');
             } else if (ev.t === 'recast') update(userKey, { recast: ev.text || null });
             else if (ev.t === 'lines') {
-              update(partnerKey, { segments: ev.reply as Segment[], pending: false });
+              const marks = (ev.marks ?? {}) as Marks;
+              const feeling = feelingOf(ev.feeling);
+              update(partnerKey, {
+                segments: ev.reply as Segment[],
+                marks: { reply: marks.reply },
+                feeling,
+                pending: false,
+              });
               if (wav)
-                update(userKey, { recastSegments: ev.recast as Segment[] | null, pending: false });
+                update(userKey, {
+                  recastSegments: ev.recast as Segment[] | null,
+                  marks: { said: marks.said, recast: marks.recast },
+                  pending: false,
+                });
+              feel(feeling);
             } else if (ev.t === 'done') {
               settled = true;
               if (wav) void forget(userKey);
@@ -110,7 +125,7 @@ export function useTurn(languageOf: (code: string) => Language, hooks: Hooks) {
         setBusy(false);
       }
     },
-    [languageOf, update, append, sawTier, rest],
+    [languageOf, update, append, sawTier, rest, feel],
   );
 
   return { busy, run };
