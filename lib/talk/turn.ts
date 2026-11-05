@@ -12,6 +12,7 @@ import { hearWithBackup } from '@/lib/speech/stt';
 import { breathOf, learningOf, personFor } from '@/lib/people/learning';
 import { partnerStream, type TurnOut } from '@/lib/talk/partner';
 import { toSegments } from '@/lib/talk/segments';
+import { marksFor } from '@/lib/talk/marks';
 import { words } from '@/lib/cards/match';
 import {
   historyMessages,
@@ -28,7 +29,8 @@ import type { User } from '@/lib/auth/session';
 //   say     the reply so far (the voice speaks each finished sentence)
 //   reply   the whole reply
 //   recast  their words, the natural way (may be empty)
-//   lines   both lines cut into tappable words
+//   lines   both lines cut into tappable words, the words that pair across
+//           them (marks), and the feeling of the moment
 //   done    saved; ids of the stored turns
 //   error   which stage failed
 
@@ -127,8 +129,19 @@ export async function runTurn(
   send({ t: 'recast', text: audio ? out.recast : '' });
   const reply = toSegments(out.reply, out.replyWords);
   const recast = audio && out.recast ? toSegments(out.recast, out.recastWords) : null;
+  const marks = marksFor(out.matches, {
+    said: audio ? heard : '',
+    recast: audio ? out.recast : '',
+    reply: out.reply,
+  });
   timings.total = Date.now() - t0;
-  send({ t: 'lines', reply: reply.segments, recast: recast?.segments ?? null });
+  send({
+    t: 'lines',
+    reply: reply.segments,
+    recast: recast?.segments ?? null,
+    marks,
+    feeling: out.feeling,
+  });
 
   const ids: { user?: string; partner?: string } = {};
   if (audio) {
@@ -140,6 +153,7 @@ export async function runTurn(
         text: heard,
         recast: out.recast || null,
         recastSegments: recast?.segments ?? null,
+        marks: { said: marks.said, recast: marks.recast },
         models: { transcriber: stack.transcriber },
         timings,
         at: new Date(started - 1),
@@ -154,6 +168,8 @@ export async function runTurn(
       role: 'partner',
       text: out.reply,
       segments: reply.segments,
+      marks: { reply: marks.reply },
+      feeling: out.feeling,
       models: { partner: stack.partner },
     })
     .returning({ id: turns.id });

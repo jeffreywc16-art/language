@@ -292,6 +292,77 @@ button {
   }
 }
 
+/* Words that mean the same thing across a turn (components/talk/Lines.tsx):
+   five soft highlighter colours, taken in order down the turn. */
+:root,
+[data-paper='day'] {
+  --pair-0: #fde7b8;
+  --pair-0-ink: #7a4d00;
+  --pair-1: #d6ebfa;
+  --pair-1-ink: #1d5a86;
+  --pair-2: #fadbe3;
+  --pair-2-ink: #93304f;
+  --pair-3: #e5ddf8;
+  --pair-3-ink: #553b9a;
+  --pair-4: #ddefc6;
+  --pair-4-ink: #456312;
+}
+[data-paper='night'] {
+  --pair-0: #4a3a17;
+  --pair-0-ink: #ffd98a;
+  --pair-1: #1f3a52;
+  --pair-1-ink: #a9d6f7;
+  --pair-2: #4d2433;
+  --pair-2-ink: #f7b6c8;
+  --pair-3: #352b55;
+  --pair-3-ink: #cdbcf5;
+  --pair-4: #2f4220;
+  --pair-4-ink: #c4e59a;
+}
+.pair {
+  border-radius: 0.35em;
+  padding: 0 0.15em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.pair-0 {
+  background: var(--pair-0);
+  color: var(--pair-0-ink);
+}
+.pair-1 {
+  background: var(--pair-1);
+  color: var(--pair-1-ink);
+}
+.pair-2 {
+  background: var(--pair-2);
+  color: var(--pair-2-ink);
+}
+.pair-3 {
+  background: var(--pair-3);
+  color: var(--pair-3-ink);
+}
+.pair-4 {
+  background: var(--pair-4);
+  color: var(--pair-4-ink);
+}
+.pair-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--line);
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 700;
+}
+/* Your line: a card of its own, on the sunk paper, so the two voices read apart. */
+.talk-you {
+  background: var(--sunk);
+  border: 2px solid var(--line);
+  border-radius: 1.25rem;
+}
+
 /* The dragon (components/ui/Dragon.tsx). Wings turn on the shoulder, the
    arms on theirs, the tail at its root; a blink squashes the eyes. Its body
    rises as the wings push down. */
@@ -350,6 +421,88 @@ button {
 }
 .dragon[data-mood='cheer'] .dragon-arm-r {
   rotate: -112deg;
+}
+/* Walking: the feet take turns, the body bobs on each step, wings folded. */
+.dragon-foot-l {
+  transform-origin: 97px 198px;
+}
+.dragon-foot-r {
+  transform-origin: 143px 198px;
+}
+.dragon[data-mood='walk'] {
+  --flap: 2.4s;
+}
+.dragon[data-mood='walk'] .dragon-foot-l {
+  animation: step 0.5s ease-in-out infinite;
+}
+.dragon[data-mood='walk'] .dragon-foot-r {
+  animation: step 0.5s ease-in-out infinite 0.25s;
+}
+.dragon[data-mood='walk'] .dragon-whole {
+  animation: bob 0.25s ease-in-out infinite;
+}
+@keyframes step {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+/* The broke dragon's moth (components/ui/BrokeDragon.tsx): out of the purse,
+   fluttering up and away, then a pause before the next one. */
+.broke-moth {
+  opacity: 0;
+  animation: moth-out 3.6s ease-out infinite 0.8s;
+}
+.broke-moth-wings {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: moth-flap 0.18s ease-in-out infinite;
+}
+@keyframes moth-out {
+  0% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  10% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  35% {
+    translate: 14px -30px;
+  }
+  55% {
+    translate: 2px -58px;
+  }
+  75% {
+    opacity: 1;
+    translate: 24px -88px;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    translate: 34px -110px;
+  }
+}
+@keyframes moth-flap {
+  50% {
+    scale: 1 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .broke-moth {
+    opacity: 1;
+    animation: none;
+  }
+  .broke-moth-wings {
+    animation: none;
+  }
+}
+/* An older line's dragon holds still, so only the newest one breathes. */
+.dragon-still * {
+  animation: none !important;
 }
 @keyframes flap-l {
   0%,

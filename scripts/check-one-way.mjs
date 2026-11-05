@@ -169,6 +169,8 @@ check({
         'components/talk/Talk.tsx': 'the word sheet on a phone',
         'components/ui/BasicSweep.tsx': 'the basic-mode sweep and the out-of-credit card',
         'components/ui/DragonFlight.tsx': 'the dragon flying over the screen as the app opens',
+        'components/ui/Emote.tsx':
+          'the dragon crossing the screen to show a feeling, taking no taps',
       },
     },
     {

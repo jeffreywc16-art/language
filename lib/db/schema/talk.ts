@@ -22,6 +22,10 @@ export const conversations = pgTable(
 /** One piece of a line: its exact text, and the word it is, if any. */
 export type Segment = { t: string; w: Word | null };
 export type Word = { lemma: string; reading: string };
+/** Words that mean the same thing across a turn, coloured alike: a stretch of one line (from `at`, `len` long) in pair group `g` (lib/talk/marks.ts). */
+export type Mark = { at: number; len: number; g: number };
+/** A user turn marks what they said and the recast; a partner turn marks its reply. */
+export type Marks = { said?: Mark[]; recast?: Mark[]; reply?: Mark[] };
 
 /** Turns are scoped through their conversation's owner. */
 export const turns = pgTable(
@@ -37,6 +41,9 @@ export const turns = pgTable(
     segments: jsonb('segments').$type<Segment[] | null>(),
     recast: text('recast'),
     recastSegments: jsonb('recast_segments').$type<Segment[] | null>(),
+    marks: jsonb('marks').$type<Marks | null>(),
+    // A partner turn's feeling, as the dragon beside it shows it.
+    feeling: text('feeling'),
     audioPath: text('audio_path'),
     models: jsonb('models').$type<Record<string, string>>(),
     timings: jsonb('timings').$type<Record<string, number>>(),
