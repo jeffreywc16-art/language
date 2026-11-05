@@ -1,46 +1,54 @@
 import type { Mark, Marks } from '@/lib/db/schema';
 import type { RawMatch } from '@/lib/talk/partner';
 
-// Words that mean the same thing across one turn, coloured alike (Jack,
-// 2026-11-05: "synonym pairs ... these words, they all mean the same thing").
-// The model names each match as the exact words in each line; this finds them
-// and keeps where they are (pure, tested). A word that can't be found is
-// dropped rather than colouring the wrong thing, and a match left with fewer
-// than two places has nothing to pair, so it goes too. Groups are numbered in
-// the order they're kept, so the colours run in order down the turn.
+// Words that mean the same thing across one turn (Jack, 2026-11-05: "synonym
+// pairs ... these words, they all mean the same thing"). The model names each
+// match as the exact words in each line; this finds every place they sit and
+// keeps where (pure, tested). The screen draws one blue line under each, every
+// time it appears, and a tap shows the group's words side by side. A word
+// that can't be found is dropped rather than lining the wrong thing, and a
+// group left without two different words has nothing to pair, so it goes too.
 
 export type Lines = { said: string; recast: string; reply: string };
 
-/** The first place `words` sits in `line` that no earlier mark already holds. */
-function place(line: string, words: string, taken: Mark[]): { at: number; len: number } | null {
-  const needle = words.trim();
-  if (!needle) return null;
+/** Letters of scripts written with spaces: "sad" never matches inside "sadness". */
+const SPACED = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\d]/u;
+const joined = (a?: string, b?: string) => !!a && !!b && SPACED.test(a) && SPACED.test(b);
+
+/** Every place `words` sits in `line` as whole words, clear of earlier marks. */
+function places(line: string, words: string, taken: Mark[]): { at: number; len: number }[] {
+  const needle = words.trim().toLowerCase();
+  if (!needle) return [];
   const hay = line.toLowerCase();
-  let from = 0;
-  for (;;) {
-    const at = hay.indexOf(needle.toLowerCase(), from);
-    if (at < 0) return null;
+  const out: { at: number; len: number }[] = [];
+  for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + 1)) {
     const end = at + needle.length;
-    if (!taken.some((m) => at < m.at + m.len && m.at < end)) return { at, len: needle.length };
-    from = at + 1;
+    if (joined(hay[at - 1], hay[at]) || joined(hay[end - 1], hay[end])) continue;
+    if ([...taken, ...out].some((m) => at < m.at + m.len && m.at < end)) continue;
+    out.push({ at, len: needle.length });
   }
+  return out;
 }
+
+const KEYS = ['said', 'recast', 'reply'] as const;
 
 export function marksFor(matches: Partial<RawMatch>[] | undefined, lines: Lines): Marks {
   const out: Required<Marks> = { said: [], recast: [], reply: [] };
   let g = 0;
   for (const m of matches ?? []) {
     const found = {
-      said: place(lines.said, m?.theirs ?? '', out.said),
-      recast: place(lines.recast, m?.recast ?? '', out.recast),
-      reply: place(lines.reply, m?.reply ?? '', out.reply),
+      said: places(lines.said, m?.theirs ?? '', out.said),
+      recast: places(lines.recast, m?.recast ?? '', out.recast),
+      reply: places(lines.reply, m?.reply ?? '', out.reply),
     };
-    const where = (Object.keys(found) as (keyof Lines)[]).filter((k) => found[k]);
-    if (where.length < 2) continue;
-    for (const k of where) out[k].push({ ...found[k]!, g });
+    const words = new Set(
+      KEYS.flatMap((k) => found[k].map((p) => lines[k].slice(p.at, p.at + p.len).toLowerCase())),
+    );
+    if (words.size < 2) continue;
+    for (const k of KEYS) out[k].push(...found[k].map((p) => ({ ...p, g })));
     g++;
   }
-  for (const k of Object.keys(out) as (keyof Lines)[]) out[k].sort((a, b) => a.at - b.at);
+  for (const k of KEYS) out[k].sort((a, b) => a.at - b.at);
   return out;
 }
 
@@ -58,37 +66,34 @@ export function shownMarks(stored: unknown, key: keyof Marks): Mark[] {
   );
 }
 
-/** A piece of text, coloured by its pair group or not. */
-export type Painted = { t: string; g: number | null };
+/** A piece of text, where it starts in its line, and its pair group or none. */
+export type Painted = { t: string; at: number; g: number | null };
 
 /** Cut `text` (which starts at `offset` in its line) where marks begin and end. */
 export function paint(text: string, offset: number, marks: Mark[]): Painted[] {
   const out: Painted[] = [];
   let i = 0;
+  const piece = (from: number, to: number, g: number | null) =>
+    out.push({ t: text.slice(from, to), at: offset + from, g });
   for (const m of marks) {
     const start = Math.max(m.at - offset, 0);
     const end = Math.min(m.at + m.len - offset, text.length);
     if (end <= start || end <= i) continue;
-    if (start > i) out.push({ t: text.slice(i, start), g: null });
-    out.push({ t: text.slice(Math.max(start, i), end), g: m.g });
+    if (start > i) piece(i, start, null);
+    piece(Math.max(start, i), end, m.g);
     i = end;
   }
-  if (i < text.length) out.push({ t: text.slice(i), g: null });
+  if (i < text.length) piece(i, text.length, null);
   return out;
 }
 
-/** The pairs to show under a recast: what they said, beside what it became. */
-export function pairsOf(lines: Pick<Lines, 'said' | 'recast'>, said: Mark[], recast: Mark[]) {
-  return recast.flatMap((r) => {
-    const s = said.find((m) => m.g === r.g);
-    return s
-      ? [
-          {
-            g: r.g,
-            theirs: lines.said.slice(s.at, s.at + s.len),
-            recast: lines.recast.slice(r.at, r.at + r.len),
-          },
-        ]
-      : [];
-  });
+/** One group's words across the turn, each once, in the order said: "sad · 难过". */
+export function groupWords(lines: Lines, marks: Marks, g: number): string[] {
+  const out: string[] = [];
+  for (const k of KEYS)
+    for (const m of marks[k] ?? []) {
+      const w = lines[k].slice(m.at, m.at + m.len);
+      if (m.g === g && !out.some((o) => o.toLowerCase() === w.toLowerCase())) out.push(w);
+    }
+  return out;
 }
