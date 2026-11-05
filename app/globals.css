@@ -416,6 +416,32 @@ button {
   }
 }
 
+/* The opening's sky and the name the clouds part to show
+   (components/ui/DragonFlight.tsx): a bright day sky, or a deep night one by
+   the same clock as the paper. */
+.opening-sky {
+  --sky-top: #6ccdf7;
+  --sky-bottom: #c4ecff;
+  --sky-lip: #2f9fd6;
+  --cloud: #ffffff;
+  --cloud-shade: #dff3ff;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+[data-paper='night'] .opening-sky {
+  --sky-top: #14233f;
+  --sky-bottom: #2d4a78;
+  --sky-lip: #0d1830;
+  --cloud: #d8e4f5;
+  --cloud-shade: #a9bcd8;
+}
+.opening-name {
+  color: #fff;
+  font-size: min(19vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 6px 0 var(--sky-lip);
+}
+
 /* While the opening flight is in the air, the dragon it lands on waits unseen
    (components/ui/DragonFlight.tsx). */
 html[data-dragon-flying] [data-dragon-perch] {
