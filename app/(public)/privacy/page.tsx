@@ -3,6 +3,9 @@ import PageHead from '@/components/ui/PageHead';
 
 export const metadata = { title: `Privacy · ${brand.name}` };
 
+// Built ahead of time: no wait needed, and the build fails if it ever stops being.
+export const dynamic = 'error';
+
 // Plain English, kept true to the code: if what we store or who we send it to
 // changes (lib/db/schema, lib/ai/catalog, lib/speech), this page changes with it.
 export default function PrivacyPage() {
