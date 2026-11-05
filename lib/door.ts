@@ -96,6 +96,16 @@ function pathOf(file: string): RegExp {
   return new RegExp(`^${path || '/'}$`);
 }
 
+const ADMIN_PAGES = DOORS.filter((d) => /\/page\.tsx$/.test(d.file) && d.guard === 'admin').map(
+  (d) => pathOf(d.file),
+);
+
+/** Whether this page is Jack's alone: anyone else gets what a made-up address gets (proxy.ts). */
+export function adminOnly(pathname: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return ADMIN_PAGES.some((p) => p.test(path));
+}
+
 const STRANGER_PAGES = DOORS.filter(
   (d) => /\/page\.tsx$/.test(d.file) && (d.guard === 'open' || d.landing),
 ).map((d) => pathOf(d.file));

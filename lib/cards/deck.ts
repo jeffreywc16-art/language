@@ -52,14 +52,25 @@ export async function deck(userId: string, code: string): Promise<Card[]> {
   return db.select().from(cards).where(mine(userId, code)).orderBy(asc(cards.rank));
 }
 
-/** A card finished for today: up the ladder if it went clean, else again tomorrow. */
-export async function review(user: { id: string; timeZone: string }, id: string, clean: boolean) {
+/**
+ * A card finished for today: up the ladder if it went clean, else again
+ * tomorrow. `from` is the step the sitting saw: a review sent again (a retry
+ * after no answer) finds the card already moved from it and moves nothing, so
+ * the schedule moves once per answer (code-quality 21).
+ */
+export async function review(
+  user: { id: string; timeZone: string },
+  id: string,
+  clean: boolean,
+  from: number,
+) {
   const c = await cardOf(user.id, id);
+  if (c.step !== from) return;
   const next = nextReview(c.step, clean, user.timeZone);
   await db
     .update(cards)
     .set({ step: next.step, dueAt: next.dueAt, seenAt: new Date() })
-    .where(eq(cards.id, c.id));
+    .where(and(eq(cards.id, c.id), eq(cards.step, from)));
 }
 
 export async function removeCard(userId: string, id: string) {

@@ -11,6 +11,7 @@ import RestingCard from '@/components/talk/RestingCard';
 import Ring from '@/components/cards/Ring';
 import { ECHO_WAIT_MS, useSitting } from '@/components/cards/useSitting';
 import BackLink from '@/components/ui/BackLink';
+import { Problem } from '@/components/ui/Problem';
 
 // The cards screen: the cue, a ring for thinking time, the phrase and how it
 // sounds, then the repeat window. No back button (Jack, 2026-10-15); the deck
@@ -147,6 +148,8 @@ export default function Cards({
           </div>
         )}
       </main>
+
+      <Problem reason={s.unsaved} again={s.retryUnsaved} className="mb-3 text-center" />
 
       {s.card && !['start', 'done', 'writing', 'loading'].includes(s.step) && !s.resting && (
         <footer className="flex gap-3">

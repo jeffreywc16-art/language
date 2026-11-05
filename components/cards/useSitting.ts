@@ -67,6 +67,9 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
   const [thinking, setThinking] = useState(false);
   const [count, setCount] = useState({ done: 0, total: 0 });
   const [resting, setResting] = useState<Resting | null>(null);
+  /** Why how a card went couldn't be saved; those reviews wait in `unsaved` for a retry. */
+  const [unsavedWhy, setUnsavedWhy] = useState<string | null>(null);
+  const unsaved = useRef(new Map<string, { clean: boolean; from: number }>());
   const cardsById = useRef(new Map<string, CardView>());
   const sit = useRef<Sitting | null>(null);
   const run = useRef(0);
@@ -133,9 +136,18 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
     return r.data.length > 0;
   }
 
+  /** Moves the card on the ladder; a failure says so and waits for Try again. */
+  async function save(id: string, clean: boolean, from: number) {
+    const r = await settled(reviewCard(id, clean, from));
+    if (r.ok) unsaved.current.delete(id);
+    else unsaved.current.set(id, { clean, from });
+    setUnsavedWhy((was) => (r.ok ? (unsaved.current.size ? was : null) : r.reason));
+  }
+
   function finish(s: Sitting, id: string) {
     const e = s.entries.find((x) => x.id === id);
-    if (e) void settled(reviewCard(id, !e.missed));
+    const c = cardsById.current.get(id);
+    if (e && c) void save(id, !e.missed, c.step);
   }
 
   function stopFor(why: Resting) {
@@ -285,6 +297,12 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
     thinking,
     count,
     resting,
+    /** Why a card's result wasn't saved, while any wait for Try again. */
+    unsaved: unsavedWhy,
+    /** Sends every unsaved result again; each moves its card at most once. */
+    retryUnsaved: () => {
+      for (const [id, v] of unsaved.current) void save(id, v.clean, v.from);
+    },
     start,
     resume,
     pause,
