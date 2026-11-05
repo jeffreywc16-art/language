@@ -33,7 +33,7 @@ export default function ClipCard({
   const [pending, start] = useTransition();
 
   return (
-    <div className="rounded-2xl border border-line bg-card p-4">
+    <div className="panel p-4">
       <div className="mb-3 flex items-center gap-3">
         <audio
           controls
@@ -89,7 +89,7 @@ export default function ClipCard({
                             if (res.ok) router.refresh();
                           })
                         }
-                        className="rounded-full bg-sunk px-3 py-1 text-xs"
+                        className="btn btn-quiet btn-sm"
                       >
                         Make default
                       </button>

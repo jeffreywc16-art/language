@@ -5,7 +5,7 @@ import { useRecorder } from '@/components/audio/recorder';
 import { speaker } from '@/components/audio/speaker';
 import Icon from '@/components/ui/Icon';
 import ClipCard, { type Clip, type Result } from '@/components/pages/bakeoff/ClipCard';
-import { reach, REASON } from '@/lib/result';
+import { PATIENCE, reach, REASON } from '@/lib/result';
 import SectionHead from '@/components/ui/SectionHead';
 import { Problem } from '@/components/ui/Problem';
 
@@ -38,11 +38,15 @@ export default function Clips({
   async function runOne(clipId: string, transcriber: string) {
     const k = `${clipId}|${transcriber}`;
     mark(k, true);
-    const r = await reach(`/api/clips/${clipId}/run`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ transcriber }),
-    });
+    const r = await reach(
+      `/api/clips/${clipId}/run`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transcriber }),
+      },
+      PATIENCE.clipRun,
+    );
     const result: Result = r.ok
       ? await r.data.json().catch(() => ({ text: '', ms: 0, error: REASON.unexpected }))
       : { text: '', ms: 0, error: r.reason };
@@ -68,7 +72,7 @@ export default function Clips({
     const form = new FormData();
     form.append('audio', clip.wav, 'clip.wav');
     form.append('seconds', String(Math.round(clip.seconds)));
-    const r = await reach('/api/clips', { method: 'POST', body: form });
+    const r = await reach('/api/clips', { method: 'POST', body: form }, PATIENCE.clipSave);
     setSaving(false);
     if (!r.ok) return setError(r.reason);
     setError(null);
@@ -91,9 +95,7 @@ export default function Clips({
         type="button"
         onClick={() => void record()}
         disabled={saving}
-        className={`mb-2 flex h-14 items-center gap-3 rounded-full px-6 font-medium shadow-lift ${
-          rec.recording ? 'bg-rec text-white' : 'bg-accent text-accent-ink'
-        }`}
+        className={`btn btn-lg mb-2 ${rec.recording ? 'btn-rec' : ''}`}
       >
         <Icon name={rec.recording ? 'stop' : 'mic'} />
         {saving ? 'Saving…' : rec.recording ? `Stop (${rec.seconds}s)` : 'Record a clip'}

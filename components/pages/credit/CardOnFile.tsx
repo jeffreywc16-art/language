@@ -39,7 +39,7 @@ export default function CardOnFile({
     });
 
   return (
-    <div className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-card">
+    <div className="flex flex-col divide-y divide-line panel">
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <span>{card ?? 'No card yet'}</span>
         <button type="button" onClick={change} disabled={pending} className="text-sm text-accent">

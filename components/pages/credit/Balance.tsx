@@ -41,7 +41,7 @@ export default function Balance({
   }, [paid, initial]);
 
   return (
-    <div className="mb-8 rounded-2xl border border-line bg-card p-5">
+    <div className="mb-8 panel p-5">
       <p className="text-sm text-ink-faint">Your credit</p>
       <p className={`font-display text-5xl ${micros < 0 ? 'text-warn' : ''}`}>
         {formatUsd(micros)}

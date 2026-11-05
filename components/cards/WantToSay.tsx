@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Language } from '@/lib/languages';
 import Icon from '@/components/ui/Icon';
 import { useRecorder } from '@/components/audio/recorder';
-import { reach } from '@/lib/result';
+import { PATIENCE, reach } from '@/lib/result';
 
 // "I want to say ___": typed, or said in any mix of languages, and the writer
 // makes a card (or two or three) for it.
@@ -15,15 +15,19 @@ export default function WantToSay({ lang, onAdded }: { lang: Language; onAdded: 
 
   async function send(body: FormData | string) {
     setState('writing');
-    const r = await reach('/api/cards/write', {
-      method: 'POST',
-      ...(typeof body === 'string'
-        ? {
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ lang: lang.code, want: body }),
-          }
-        : { body }),
-    });
+    const r = await reach(
+      '/api/cards/write',
+      {
+        method: 'POST',
+        ...(typeof body === 'string'
+          ? {
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ lang: lang.code, want: body }),
+            }
+          : { body }),
+      },
+      PATIENCE.cardWrite,
+    );
     if (!r.ok) return setState('error');
     setText('');
     setState('idle');
@@ -46,7 +50,7 @@ export default function WantToSay({ lang, onAdded }: { lang: Language; onAdded: 
         e.preventDefault();
         if (text.trim()) void send(text.trim());
       }}
-      className="mb-8 flex items-center gap-2 rounded-2xl border border-line bg-card p-2"
+      className="mb-8 flex items-center gap-2 panel p-2"
     >
       <input
         value={text}
@@ -64,11 +68,7 @@ export default function WantToSay({ lang, onAdded }: { lang: Language; onAdded: 
       >
         <Icon name={rec.recording ? 'stop' : 'mic'} size={20} />
       </button>
-      <button
-        type="submit"
-        className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-40"
-        disabled={state === 'writing' || !text.trim()}
-      >
+      <button type="submit" className="btn btn-sm" disabled={state === 'writing' || !text.trim()}>
         {state === 'writing' ? <span className="spinner !h-4 !w-4" /> : 'Add'}
       </button>
       {state === 'error' && <span className="text-sm text-warn">Try again</span>}

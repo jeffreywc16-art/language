@@ -41,11 +41,7 @@ export default function LanguagesForm({
     <div className="flex flex-col gap-4">
       <label className="flex items-center justify-between gap-3">
         <span className="shrink-0">Home language</span>
-        <select
-          value={home}
-          onChange={(e) => pickHome(e.target.value)}
-          className="min-w-0 rounded-xl border border-line bg-card px-3 py-2"
-        >
+        <select value={home} onChange={(e) => pickHome(e.target.value)} className="field min-w-0">
           {LANGUAGES.map((l) => (
             <option key={l.code} value={l.code}>
               {l.label === l.name ? l.label : `${l.label} (${l.name})`}
@@ -65,7 +61,7 @@ export default function LanguagesForm({
           type="button"
           onClick={save}
           disabled={pending || !learning.length}
-          className="self-start rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-ink disabled:opacity-40"
+          className="btn btn-sm self-start"
         >
           {pending ? 'Saving…' : 'Save languages'}
         </button>

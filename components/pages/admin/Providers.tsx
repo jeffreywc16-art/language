@@ -7,7 +7,7 @@ import type { ProviderMonth } from '@/lib/admin/report';
 export default function Providers({ rows }: { rows: ProviderMonth[] }) {
   if (!rows.length) return <p className="text-sm text-ink-faint">No calls yet.</p>;
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-card">
+    <div className="overflow-x-auto panel">
       <table className="w-full text-sm">
         <thead className="text-left text-xs text-ink-faint">
           <tr>

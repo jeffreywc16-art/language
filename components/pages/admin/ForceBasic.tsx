@@ -24,7 +24,7 @@ export default function ForceBasic({ on: initial }: { on: boolean }) {
 
   return (
     <div>
-      <label className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card px-4 py-3">
+      <label className="flex items-center justify-between gap-3 panel px-4 py-3">
         <span>Try basic mode</span>
         <input
           type="checkbox"

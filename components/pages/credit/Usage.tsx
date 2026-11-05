@@ -34,7 +34,7 @@ export default function Usage({
   return (
     <section className="mt-10">
       <SectionHead>This month</SectionHead>
-      <dl className="divide-y divide-line rounded-2xl border border-line bg-card">
+      <dl className="divide-y divide-line panel">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 px-4 py-3">
             <dt className="text-ink-soft">{k}</dt>

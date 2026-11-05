@@ -8,19 +8,16 @@ import { REASON } from '@/lib/result';
 // back. App-screen English is fine here (it's about the app, not the talk).
 export default function RestingCard({ why, onClose }: { why: Resting; onClose: () => void }) {
   return (
-    <div className="mx-auto flex max-w-sm flex-col items-center gap-4 rounded-3xl bg-card px-6 py-6 text-center shadow-lift">
+    <div className="mx-auto flex max-w-sm flex-col items-center gap-4 panel px-6 py-6 text-center">
       <p className="font-display text-2xl">See you tomorrow</p>
       <p className="text-ink-soft">
         {REASON.resting[why]} Adding credit brings back the full voices right away.
       </p>
       <div className="flex gap-3">
-        <Link
-          href="/credit"
-          className="rounded-full bg-accent px-5 py-2.5 font-medium text-accent-ink"
-        >
+        <Link href="/credit" className="btn">
           Top up
         </Link>
-        <button type="button" onClick={onClose} className="rounded-full bg-sunk px-5 py-2.5">
+        <button type="button" onClick={onClose} className="btn btn-quiet">
           Okay
         </button>
       </div>

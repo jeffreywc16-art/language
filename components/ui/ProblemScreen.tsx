@@ -26,11 +26,7 @@ function ProblemScreen({
       <p className="mb-6 text-ink-soft">{reason}</p>
       <div className="flex flex-wrap items-center gap-6">
         {again && (
-          <button
-            type="button"
-            onClick={again}
-            className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-ink"
-          >
+          <button type="button" onClick={again} className="btn btn-sm">
             Try again
           </button>
         )}

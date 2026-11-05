@@ -16,7 +16,7 @@ export default function Waitlist({ rows }: { rows: Waiting[] }) {
   if (!rows.length) return <p className="text-ink-faint">Nobody’s waiting.</p>;
   return (
     <div>
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
+      <ul className="divide-y divide-line panel">
         {rows.map((r) => (
           <li key={r.email} className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">
@@ -41,7 +41,7 @@ export default function Waitlist({ rows }: { rows: Waiting[] }) {
                     setError(res.ok ? null : res.reason);
                   })
                 }
-                className="h-10 shrink-0 rounded-full bg-accent px-4 text-sm font-medium text-accent-ink"
+                className="btn btn-sm shrink-0"
               >
                 Let in
               </button>

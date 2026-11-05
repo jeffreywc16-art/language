@@ -34,7 +34,7 @@ export default function LearningList({
       {value.map((l, i) => {
         const lang = languageOf(l.code);
         return (
-          <div key={l.code} className="rounded-xl border border-line bg-card p-3">
+          <div key={l.code} className="panel p-3">
             <div className="mb-2 flex items-center gap-2">
               <span className="flex-1 font-display text-lg">
                 {lang.label}
@@ -78,7 +78,7 @@ export default function LearningList({
               key={l.code}
               type="button"
               onClick={() => onChange([...value, { code: l.code, level: '' }])}
-              className="inline-flex items-center gap-1 rounded-full bg-sunk px-3 py-1.5 text-sm"
+              className="btn btn-quiet btn-sm"
             >
               <Icon name="plus" size={14} />
               {l.label}

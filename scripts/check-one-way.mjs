@@ -161,7 +161,21 @@ check({
         // of its own.
         'components/talk/Talk.tsx': 'the word sheet on a phone',
         'components/ui/BasicSweep.tsx': 'the basic-mode sweep and the out-of-credit card',
+        'components/ui/DragonFlight.tsx': 'the dragon flying over the screen as the app opens',
       },
+    },
+    {
+      // Buttons, panels, choices and fields are classes in app/globals.css
+      // (Jack, 2026-11-04: the chunky Duolingo-ish look); a hand-made one
+      // drifts the moment the look changes.
+      job: 'a button',
+      ingredient: /bg-accent\b[^"`]*text-accent-ink|text-accent-ink[^"`]*bg-accent\b/,
+      owner: [],
+    },
+    {
+      job: 'a panel',
+      ingredient: /rounded-(xl|2xl|3xl) border border-line bg-card/,
+      owner: [],
     },
     {
       job: 'showing a failure',
@@ -183,5 +197,16 @@ check({
   errorScreens: {
     files: ['app/error.tsx', 'app/not-found.tsx'],
     from: '@/components/ui/ProblemScreen',
+  },
+  scrollRoom: 'app/globals.css',
+  dialogs: {},
+  fonts: true,
+  gate: true,
+  schema: true,
+  crons: {
+    allow: {
+      '/api/cron/memory':
+        'reads its markers in R2 first and opens the database only when a conversation is due, or once a day (lib/memory/due.ts)',
+    },
   },
 });

@@ -35,14 +35,14 @@ export default function MemoryEditor({ initial }: { initial: string }) {
           onChange={(e) => setDraft(e.target.value)}
           rows={16}
           maxLength={20_000}
-          className="w-full rounded-2xl border border-line bg-card p-4 text-sm leading-relaxed"
+          className="w-full panel p-4 text-sm leading-relaxed"
         />
         <div className="flex gap-3">
           <button
             type="button"
             disabled={pending}
             onClick={() => save(draft)}
-            className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-ink disabled:opacity-50"
+            className="btn btn-sm"
           >
             {pending ? 'Saving…' : 'Save'}
           </button>
@@ -60,7 +60,7 @@ export default function MemoryEditor({ initial }: { initial: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-2xl border border-line bg-card p-4 text-sm leading-relaxed whitespace-pre-wrap">
+      <div className="panel p-4 text-sm leading-relaxed whitespace-pre-wrap">
         {note || (
           <span className="text-ink-faint">
             Nothing yet. Have a conversation and it starts filling in.
@@ -82,11 +82,7 @@ export default function MemoryEditor({ initial }: { initial: string }) {
         </Confirm>
       ) : (
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setDraft(note)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-sunk px-4 py-2 text-sm"
-          >
+          <button type="button" onClick={() => setDraft(note)} className="btn btn-quiet btn-sm">
             <Icon name="pencil" size={16} /> Edit
           </button>
           {note && (

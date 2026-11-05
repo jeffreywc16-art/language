@@ -9,7 +9,7 @@ import { readySentences } from '@/components/audio/sentences';
 import { forget, keep } from '@/components/audio/kept';
 import type { Conv, Line } from '@/components/talk/types';
 import type { Resting } from '@/lib/money/math';
-import { restingOf } from '@/lib/result';
+import { PATIENCE, restingOf } from '@/lib/result';
 
 // One turn from the screen's side: post the clip, read the streamed events
 // (lib/talk/turn.ts), voice each sentence as soon as it's finished, and keep
@@ -60,7 +60,13 @@ export function useTurn(languageOf: (code: string) => Language, hooks: Hooks) {
       form.append('conversationId', c.id);
       if (wav) form.append('audio', wav, 'clip.wav');
       try {
-        const res = await fetch('/api/turn', { method: 'POST', body: form });
+        // Bounded by the route's own limit, so a connection that dies
+        // silently still ends the wait, with the clip kept for a retry.
+        const res = await fetch('/api/turn', {
+          method: 'POST',
+          body: form,
+          signal: AbortSignal.timeout(PATIENCE.turn),
+        });
         if (!res.ok || !res.body) throw new Error(String(res.status));
         const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
         let buf = '';
