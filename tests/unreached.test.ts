@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { createServer, type Server, type Socket } from 'node:net';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { DrizzleQueryError } from 'drizzle-orm';
 import { PgDatabase } from 'drizzle-orm/pg-core';
+import postgres from 'postgres';
 import { SERVER_DOWN } from '@/lib/result';
-import '@/lib/db/unreached';
+import { CLIENT_OPTIONS, DOWN_FOR_MS, DOWN_JUST_NOW, unreached } from '@/lib/db/unreached';
 
 // A page whose database could not be reached says the server didn't answer;
 // any other failure keeps its own words. The signal rides on a property of
@@ -53,5 +55,62 @@ describe('a database that could not be reached', () => {
     const own = new Error('That claim is already paid.');
     await expect(beginning(own).transaction(async () => 1)).rejects.toBe(own);
     expect((own as { digest?: string }).digest).toBeUndefined();
+  });
+});
+
+// Local sockets only, nothing past this machine: a port nobody listens on
+// stands for a database that never answers (both close without connecting),
+// and a server that resets each connection for one that is there.
+describe('a connect that never reached the database', () => {
+  const servers: Server[] = [];
+  const listening = (onConnect: (s: Socket) => void = () => {}) =>
+    new Promise<number>((resolve) => {
+      const s = createServer(onConnect).listen(0, '127.0.0.1', () =>
+        resolve((s.address() as { port: number }).port),
+      );
+      servers.push(s);
+    });
+  const nobody = async () => {
+    const port = await listening();
+    await new Promise((r) => servers.pop()!.close(r));
+    return port;
+  };
+  const client = (port: number) =>
+    postgres(`postgres://walk:dead@127.0.0.1:${port}/none`, { ...CLIENT_OPTIONS, max: 1 });
+  const codes = async (sql: ReturnType<typeof client>, n: number) =>
+    (await Promise.allSettled(Array.from({ length: n }, () => sql`select 1`))).map((r) => {
+      expect(r.status).toBe('rejected');
+      const e = (r as PromiseRejectedResult).reason;
+      expect(unreached(e)).toBe(true);
+      return (e as { code: string }).code;
+    });
+
+  afterAll(() => {
+    vi.useRealTimers();
+    for (const s of servers) s.close();
+  });
+
+  it('fails the queries queued behind it at once, as the server down', async () => {
+    const sql = client(await nobody());
+    const [first, ...rest] = await codes(sql, 4);
+    expect(first).not.toBe(DOWN_JUST_NOW);
+    expect(rest).toEqual([DOWN_JUST_NOW, DOWN_JUST_NOW, DOWN_JUST_NOW]);
+    await sql.end();
+  });
+
+  it('tries again after a few seconds, so a database that has come back is found', async () => {
+    const port = await listening((s) => s.resetAndDestroy());
+    const sql = client(port);
+    expect(await codes(sql, 1)).toEqual([DOWN_JUST_NOW]);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.now() + DOWN_FOR_MS + 1);
+    // It is reached now, so its own refusal comes back, and reaching it
+    // means the next query tries again too.
+    expect(await codes(sql, 2)).toEqual(['ECONNRESET', 'ECONNRESET']);
+    await sql.end();
+  });
+
+  it("Neon's spent compute hours are the server down", () => {
+    expect((failed({ code: '53000' }) as { digest?: string }).digest).toBe(SERVER_DOWN);
   });
 });

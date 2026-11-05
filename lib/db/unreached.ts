@@ -1,3 +1,4 @@
+import { Socket } from 'node:net';
 import { DrizzleQueryError } from 'drizzle-orm';
 import { PgDatabase } from 'drizzle-orm/pg-core';
 import { SERVER_DOWN } from '@/lib/result';
@@ -6,19 +7,72 @@ import { SERVER_DOWN } from '@/lib/result';
 // apart from a bug (code-quality 15). Worked out in Macro Tracker
 // (2026-11-04) and shared by every app with a database (one-way-kit).
 
+/** How long, after a connect that never reached the database, the next ones fail at once. */
+export const DOWN_FOR_MS = 5_000;
+/** The code a connect refused that way carries. */
+export const DOWN_JUST_NOW = 'DATABASE_DOWN_JUST_NOW';
+
+let downUntil = 0;
+
+type Where = { host: string[]; port: number[]; path?: string };
+
+/**
+ * Every connection's socket. An address that answers nothing at all costs a
+ * whole connect timeout per try, and postgres.js tries again for each query
+ * queued behind it: six queries on one connection waited a minute (Balance,
+ * 2026-11-05). So once a connect closes without ever reaching the database,
+ * the next ones fail at once for a few seconds; after that the next query
+ * tries for real, so a database that has come back is found by the first
+ * page after it. A connect that reaches it ends the wait.
+ *
+ * The socket goes back unconnected, as postgres.js's own does, so its connect
+ * timeout and its failure path (which frees the connection for the next
+ * query) stay its own. A refusal is sent after postgres.js has listened for
+ * it: the next turn of the event loop, never sooner. One host, as every app
+ * has.
+ */
+function socket({ host, port, path }: Where): Socket {
+  const s = new Socket();
+  if (Date.now() < downUntil) {
+    const down = Object.assign(new Error('The database did not answer a moment ago'), {
+      code: DOWN_JUST_NOW,
+    });
+    setImmediate(() => s.destroy(down));
+    return s;
+  }
+  let reached = false;
+  s.once('connect', () => {
+    reached = true;
+    downUntil = 0;
+  });
+  s.once('close', () => {
+    if (!reached) downUntil = Date.now() + DOWN_FOR_MS;
+  });
+  if (path) s.connect(path);
+  else s.connect(port[0], host[0]);
+  // Read for the TLS server name, as on postgres.js's own socket.
+  Object.assign(s, { host: host[0], port: port[0] });
+  return s;
+}
+
 /**
  * The client every app makes, so a dead database answers in seconds, not a
  * minute. postgres.js waits longer before each reconnect after a failure
  * (3^n/100 s, up to 20 s), counted across the whole client and reset only by
  * a connect that works: ten failed queries made the next ten take 20 s on ten
  * connections and 154 s on one (Balance, 2026-11-05). With no wait, a down
- * database costs one quick refusal per query.
+ * database costs one quick refusal per query, and `socket` makes the queries
+ * behind a connect that timed out fail with it.
  */
-export const CLIENT_OPTIONS = { connect_timeout: 10, backoff: () => 0 } as const;
+export const CLIENT_OPTIONS = { connect_timeout: 10, backoff: () => 0, socket } as const;
 
-// The network's codes, postgres.js's own, and Postgres's for a connection
-// lost or refused (class 08, a shutdown, no room for one more).
+// The network's codes, postgres.js's own, ours above, and Postgres's for a
+// connection lost or refused (class 08, a shutdown, no room for one more).
+// 53000 is Neon refusing a project that has used up its compute hours ("Your
+// account or project has exceeded the quota", Protocol's outage, 2026-10-19,
+// from Vercel's logs): the database is there but will not answer.
 const UNREACHED = new Set([
+  DOWN_JUST_NOW,
   'ECONNREFUSED',
   'ECONNRESET',
   'ENOTFOUND',
@@ -34,6 +88,7 @@ const UNREACHED = new Set([
   '57P01',
   '57P02',
   '57P03',
+  '53000',
   '53300',
 ]);
 
