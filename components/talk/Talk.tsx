@@ -6,6 +6,7 @@ import type { Language } from '@/lib/languages';
 import { newConversation } from '@/app/actions/talk';
 import Icon from '@/components/ui/Icon';
 import Dragon from '@/components/ui/Dragon';
+import { maybeEmote } from '@/components/ui/Emote';
 import { useStanding } from '@/components/ui/Standing';
 import { useRecorder } from '@/components/audio/recorder';
 import { speaker } from '@/components/audio/speaker';
@@ -55,6 +56,7 @@ export default function Talk({
     [byCode, languages],
   );
   const lang = languageOf(conv?.language ?? choice);
+  const latestReply = lines.findLast((l) => l.role === 'partner')?.key;
 
   const update = useCallback(
     (key: string, patch: Partial<Line>) =>
@@ -62,7 +64,13 @@ export default function Talk({
     [],
   );
   const append = useCallback((line: Line) => setLines((ls) => [...ls, line]), []);
-  const turn = useTurn(languageOf, { update, append, sawTier: saw, rest: setResting });
+  const turn = useTurn(languageOf, {
+    update,
+    append,
+    sawTier: saw,
+    rest: setResting,
+    feel: maybeEmote,
+  });
 
   useEffect(() => {
     if (!speaker) return;
@@ -207,6 +215,7 @@ export default function Talk({
                 lang={lang.code}
                 speaking={speaking === l.key}
                 arrive={!opened.has(l.key)}
+                latest={l.key === latestReply}
                 onTap={tap}
                 onRetry={() => retry(l)}
                 onDiscard={() => void discard(l)}

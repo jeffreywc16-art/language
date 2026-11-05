@@ -4,6 +4,7 @@ import { learningOf } from '@/lib/people/learning';
 import { resumable, turnsOf } from '@/lib/talk/conversations';
 import Talk from '@/components/talk/Talk';
 import type { Line } from '@/components/talk/types';
+import { feelingOf } from '@/lib/talk/feelings';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +27,8 @@ export default async function Home() {
           segments: t.segments,
           recast: t.recast,
           recastSegments: t.recastSegments,
+          marks: t.marks,
+          feeling: feelingOf(t.feeling),
         })),
       }
     : null;

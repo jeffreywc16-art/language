@@ -15,6 +15,13 @@
       "when": 1793904862503,
       "tag": "0001_drop_stored_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793908489853,
+      "tag": "0002_turn_marks_feeling",
+      "breakpoints": true
     }
   ]
 }

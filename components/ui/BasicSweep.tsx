@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useStanding } from '@/components/ui/Standing';
+import BrokeDragon from '@/components/ui/BrokeDragon';
 import { phoneToday } from '@/lib/day';
 
 // Basic mode announces itself with one wash of colour across the whole screen
@@ -85,10 +86,11 @@ function OutOfCredit({ onClose }: { onClose: () => void }) {
       aria-labelledby="out-of-credit"
       className="m-auto w-[calc(100%-32px)] max-w-sm panel p-6 text-ink shadow-lift backdrop:bg-black/40"
     >
-      <h2 id="out-of-credit" className="text-xl font-semibold">
+      <BrokeDragon />
+      <h2 id="out-of-credit" className="mt-2 text-center font-display text-2xl font-bold">
         Your credit has run out
       </h2>
-      <p className="mt-2 text-ink-soft">
+      <p className="mt-2 text-center text-ink-soft">
         You can keep talking for free in basic mode, with simpler voices and a daily limit. Top up
         to get the full voices back.
       </p>

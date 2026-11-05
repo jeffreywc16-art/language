@@ -3,6 +3,7 @@ import { Output, streamText, type ModelMessage } from 'ai';
 import { z } from 'zod';
 import { gateway, quick } from '@/lib/ai/gateway';
 import type { Language } from '@/lib/languages';
+import { FEELINGS } from '@/lib/talk/feelings';
 
 // The partner: a friend who talks with someone in one language. One streamed,
 // structured call per turn, `reply` first so the voice starts while the recast
@@ -41,7 +42,9 @@ Talk the way a good friend does over coffee: curious about their day, how they f
 
 What they say reaches you through speech recognition, which mishears accents and the switch between languages. Listen the way a friend does to a learner on a bad line: by what makes sense in your conversation. When a word comes through odd but sounds like one either of you has just used, take it to be that word, and answer what they most likely meant.
 
-Also give back their last words as a natural speaker of ${lang.name} would have said them out loud, in that same casual spoken register (a recast, Lyster & Ranta); leave it empty when they already said it that way.
+Also give back their last words as a natural speaker of ${lang.name} would have said them out loud, in that same casual spoken register (a recast, Lyster & Ranta); when they spoke another language, it is how they would say it in ${lang.name}; leave it empty when they already said it that way. Then show them what changed, the way a teacher circles words in matching colours: pair each word or phrase of theirs that the recast puts differently (one they borrowed from another language, or one a native speaker wouldn't choose) with the words that took its place in the recast, and with the words in your reply that carry the same idea, if any.
+
+Name the feeling of this moment, as your face would show it while you answer: what they told you and how you feel about it. Calm is for when nothing much is felt.
 
 Then list the content words of your reply, and of the recast, in the order they appear, each written exactly as it appears in the line.${spacing} Each gets its dictionary form and ${READING[lang.reading]}. Small grammatical words are left out.`;
 }
@@ -52,15 +55,26 @@ const word = z.object({
   reading: z.string().describe('Reading if the language uses one, else empty'),
 });
 
+const match = z.object({
+  theirs: z.string().describe('Their words, exactly as they appear in what they said'),
+  recast: z.string().describe('The words that took their place, exactly as written in the recast'),
+  reply: z
+    .string()
+    .describe('The words in your reply for the same idea, exactly as written there, or empty'),
+});
+
 export const turnSchema = z.object({
   reply: z.string().describe('Your turn, in the conversation language'),
   recast: z.string().describe('Their last words as a natural speaker would say them, or empty'),
+  matches: z.array(match),
+  feeling: z.enum(FEELINGS).describe('The feeling of this moment, as your face shows it'),
   replyWords: z.array(word),
   recastWords: z.array(word),
 });
 
 export type TurnOut = z.infer<typeof turnSchema>;
 export type RawWord = z.infer<typeof word>;
+export type RawMatch = z.infer<typeof match>;
 
 export async function partnerStream(
   model: string,

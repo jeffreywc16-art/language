@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/auth/session';
 import { tierOf } from '@/lib/money/tier';
 import { StandingProvider } from '@/components/ui/Standing';
 import { BasicSweep } from '@/components/ui/BasicSweep';
+import { EmoteLayer } from '@/components/ui/Emote';
 import Landing from '@/components/public/Landing';
 import { needsCard } from '@/lib/stripe/cards';
 
@@ -26,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       }}
     >
       <BasicSweep />
+      <EmoteLayer />
       {children}
     </StandingProvider>
   );

@@ -69,7 +69,7 @@ the name, your friend's lines) are Alegreya, a storybook serif; controls are rou
 Nunito. Warm cream by day, storybook indigo by night, a calm jade accent, chunky
 buttons that press into their lip, and a round dino-dragon who opens the app (the
 clouds part as it flies across to show the name), waits with you while screens load,
-and sits on the empty talk and cards screens. The mic, the waits and the cards stay
+and sits on the empty talk and cards screens. In a conversation, words that mean the same thing across a turn share a colour (`lib/talk/marks.ts`), each reply carries a feeling the dragon beside it shows, and now and then the dragon crosses the screen to act it out; it does the same on the cards, and holds an empty purse when credit runs out. The mic, the waits and the cards stay
 as simple as they were. The app icon is drawn from the dragon
 (`npx tsx scripts/make-icons.mjs`).
 
@@ -90,32 +90,32 @@ the build on a hand-made copy: `scripts/check-one-way.mjs` on the shared engine
 (`scripts/one-way.mjs`, from `one-way-kit`; never edit it here), knip, jscpd, eslint
 `--max-warnings 0`, prettier. To do a job a new way, change its owner.
 
-| Job                             | The one way                                                                                            |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Refusing (bad input, not yours) | throw an `HttpError` helper from `lib/http.ts`                                                         |
-| Something that can fail         | `Result` = `{ ok: true, data }` or `{ ok: false, reason, code? }`, `lib/result.ts`                     |
-| Turning a throw into an answer  | `route()` / `open()` / `action()` in `lib/auth/wrap.ts`, nowhere else                                  |
-| A call from the browser         | an action inside `settled(...)`; the app's API through `reach()` (`lib/result.ts`)                     |
-| How long a call may take        | `settled()` / `reach()` wait 45 s; a slow AI call passes its `PATIENCE`                                |
-| Who is signed in                | `lib/auth/session.ts` (`currentUser`, `requireUser`, `requireAdmin`), `pageUser()`                     |
-| What a request may reach        | `lib/door.ts`, held to every route and page by `tests/door.test.ts`                                    |
-| The database                    | only `lib/`, each file starting `import 'server-only'` (eslint + the check)                            |
-| Days, zones, clocks, date words | `lib/day.ts`: the person's day in `users.timeZone`, shared things in UTC                               |
-| Money in words, prices          | `formatUsd()` and `priced()` in `lib/money/math.ts`; amounts from the constants                        |
-| A person's credit               | `balance()` / `balanceOf()` in `lib/money/balance.ts`, from the ledger and ai_calls rows; never stored |
-| Layers                          | `lib` never imports `app` or `components` (eslint)                                                     |
-| Where a screen sits, its parent | `ROUTES` in `components/ui/nav.ts`; every page must be in it                                           |
-| The way back                    | `components/ui/BackLink.tsx`: a step back, else the parent; keeps history too                          |
-| A screen's head                 | `components/ui/PageHead.tsx` (the way back comes with it); `<h1>` nowhere else                         |
-| A section's head                | `components/ui/SectionHead.tsx`                                                                        |
-| Basic mode resting              | `resting()` raises a code; `refusal()` in `lib/result.ts` gives the sentence                           |
-| Showing a failure               | `Problem` (`components/ui/Problem.tsx`); a whole screen: `ProblemScreen.tsx`                           |
-| A screen's wait                 | every `loading.tsx` is `<RouteWait>` (`components/ui/Waiting.tsx`)                                     |
-| Asking first                    | `components/ui/Confirm.tsx`, in place; never the browser's `confirm()`                                 |
-| A button, panel, choice, field  | `btn` (+ `btn-quiet`, `-sm`, `-lg`, `-round`, `-rec`), `panel`, `choice`, `field` in `app/globals.css` |
-| The dragon                      | `components/ui/Dragon.tsx` (moods); the opening flight lands on a `perch` one                          |
-| Faces                           | `lib/fonts.ts`, from `assets/fonts` (never fetched at build); each slice a family                      |
-| Tables changing                 | `drizzle/*.sql` by `db:generate`, applied by `db:migrate`; never `drizzle-kit push`                    |
+| Job                             | The one way                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusing (bad input, not yours) | throw an `HttpError` helper from `lib/http.ts`                                                                                              |
+| Something that can fail         | `Result` = `{ ok: true, data }` or `{ ok: false, reason, code? }`, `lib/result.ts`                                                          |
+| Turning a throw into an answer  | `route()` / `open()` / `action()` in `lib/auth/wrap.ts`, nowhere else                                                                       |
+| A call from the browser         | an action inside `settled(...)`; the app's API through `reach()` (`lib/result.ts`)                                                          |
+| How long a call may take        | `settled()` / `reach()` wait 45 s; a slow AI call passes its `PATIENCE`                                                                     |
+| Who is signed in                | `lib/auth/session.ts` (`currentUser`, `requireUser`, `requireAdmin`), `pageUser()`                                                          |
+| What a request may reach        | `lib/door.ts`, held to every route and page by `tests/door.test.ts`                                                                         |
+| The database                    | only `lib/`, each file starting `import 'server-only'` (eslint + the check)                                                                 |
+| Days, zones, clocks, date words | `lib/day.ts`: the person's day in `users.timeZone`, shared things in UTC                                                                    |
+| Money in words, prices          | `formatUsd()` and `priced()` in `lib/money/math.ts`; amounts from the constants                                                             |
+| A person's credit               | `balance()` / `balanceOf()` in `lib/money/balance.ts`, from the ledger and ai_calls rows; never stored                                      |
+| Layers                          | `lib` never imports `app` or `components` (eslint)                                                                                          |
+| Where a screen sits, its parent | `ROUTES` in `components/ui/nav.ts`; every page must be in it                                                                                |
+| The way back                    | `components/ui/BackLink.tsx`: a step back, else the parent; keeps history too                                                               |
+| A screen's head                 | `components/ui/PageHead.tsx` (the way back comes with it); `<h1>` nowhere else                                                              |
+| A section's head                | `components/ui/SectionHead.tsx`                                                                                                             |
+| Basic mode resting              | `resting()` raises a code; `refusal()` in `lib/result.ts` gives the sentence                                                                |
+| Showing a failure               | `Problem` (`components/ui/Problem.tsx`); a whole screen: `ProblemScreen.tsx`                                                                |
+| A screen's wait                 | every `loading.tsx` is `<RouteWait>` (`components/ui/Waiting.tsx`)                                                                          |
+| Asking first                    | `components/ui/Confirm.tsx`, in place; never the browser's `confirm()`                                                                      |
+| A button, panel, choice, field  | `btn` (+ `btn-quiet`, `-sm`, `-lg`, `-round`, `-rec`), `panel`, `choice`, `field` in `app/globals.css`                                      |
+| The dragon                      | `components/ui/Dragon.tsx` (moods, faces); the opening lands on a `perch`; feelings only through `maybeEmote()` (`components/ui/Emote.tsx`) |
+| Faces                           | `lib/fonts.ts`, from `assets/fonts` (never fetched at build); each slice a family                                                           |
+| Tables changing                 | `drizzle/*.sql` by `db:generate`, applied by `db:migrate`; never `drizzle-kit push`                                                         |
 
 ## Environments
 
