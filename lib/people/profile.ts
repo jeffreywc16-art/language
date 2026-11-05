@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { userLanguages, users } from '@/lib/db/schema';
 import { isLanguage } from '@/lib/languages';
@@ -25,15 +25,48 @@ export function checkLanguages(home: string, learning: Learning[]): Learning[] {
   return clean;
 }
 
-export async function saveLanguages(userId: string, home: string, learning: Learning[]) {
+/** Home and the languages they learn, as they are kept, so two lists compare as text. */
+const languagesKey = (home: string, learning: Learning[]) =>
+  JSON.stringify({ home, learning: learning.map((l) => ({ code: l.code, level: l.level })) });
+
+/**
+ * Home plus the list they learn, saved together. With `was` (the list the
+ * screen showed, or the newer one a Keep mine names), a list changed since,
+ * in another tab, is not written over: nothing is saved and the refusal
+ * carries the list as it is now, so a language added elsewhere is never
+ * dropped unseen (code-quality 23). Onboarding, the first list, sends none.
+ */
+export async function saveLanguages(
+  userId: string,
+  home: string,
+  learning: Learning[],
+  was?: { home: string; learning: Learning[] },
+) {
   const clean = checkLanguages(home, learning);
   await db.transaction(async (tx) => {
+    const [me] = await tx
+      .select({ home: users.homeLanguage })
+      .from(users)
+      .where(eq(users.id, userId))
+      .for('update');
+    if (was && me) {
+      const rows = await tx
+        .select({ code: userLanguages.code, level: userLanguages.level })
+        .from(userLanguages)
+        .where(eq(userLanguages.userId, userId))
+        .orderBy(asc(userLanguages.position));
+      const now = rows.filter((r) => isLanguage(r.code));
+      const newer = languagesKey(me.home, now);
+      if (newer !== languagesKey(was.home, was.learning)) throw new ChangedSince(newer);
+    }
     await tx.update(users).set({ homeLanguage: home }).where(eq(users.id, userId));
     await tx.delete(userLanguages).where(eq(userLanguages.userId, userId));
     await tx
       .insert(userLanguages)
       .values(clean.map((l, i) => ({ userId, code: l.code, level: l.level, position: i })));
   });
+  // As kept, so the screen's next save names exactly this list.
+  return { home, learning: clean };
 }
 
 export async function saveCallName(userId: string, callName: string) {

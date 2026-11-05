@@ -12,6 +12,8 @@ export type CardView = {
   cue: string;
   cueLanguage: string;
   isNew: boolean;
+  /** Where it stood on the ladder when the sitting began; its review names it. */
+  step: number;
 };
 
 function checkLang(code: string) {
@@ -27,11 +29,12 @@ export const cardSitting = action(async (user, lang: string): Promise<CardView[]
     cue: c.cue,
     cueLanguage: c.cueLanguage,
     isNew: !c.dueAt,
+    step: c.step,
   }));
 });
 
-export const reviewCard = action(async (user, id: string, clean: boolean) => {
-  await review(user, id, clean);
+export const reviewCard = action(async (user, id: string, clean: boolean, from: number) => {
+  await review(user, id, clean, from);
 });
 
 export const dropCard = action(async (user, id: string) => {

@@ -19,35 +19,35 @@ export const E2E_COOKIE = 'blethery-e2e';
  * deleted. Development can sign in as anyone with DEV_USER (an email); the
  * staging deployment honours the end-to-end cookie. Neither works in production.
  */
-export const currentUser = cache(async (): Promise<User | null> => {
-  const id = await signedInId();
+export const currentUser = cache(async (): Promise<User | null> =>
+  personFrom(await auth(), (await cookies()).get(E2E_COOKIE)?.value),
+);
+
+/**
+ * The person a request carries (its session, or the staging runner's cookie),
+ * if they are still here: one way for pages (currentUser) and for proxy.ts,
+ * which reads it before any page can stream. Signed out, no database read.
+ */
+export async function personFrom(
+  session: Session | null,
+  e2e: string | undefined,
+): Promise<User | null> {
+  const id = await signedInId(session, e2e);
   if (!id) return null;
   const [row] = await db.select().from(users).where(eq(users.id, id));
   return row && !row.deletedAt ? row : null;
-});
-
-/**
- * Whether a request claims a person, from what it carries alone, before any
- * database read: the proxy's first look (proxy.ts), so a stranger is answered
- * before a page can stream. The same three ways in as signedInId(); who it
- * really is, and whether they are still here, is currentUser()'s to say.
- */
-export function claimsPerson(session: Session | null, e2e: string | undefined): boolean {
-  if (process.env.NODE_ENV === 'development' && process.env.DEV_USER) return true;
-  if (process.env.VERCEL_ENV === 'preview' && verify(e2e)) return true;
-  return !!session?.user?.id;
 }
 
-async function signedInId(): Promise<string | null> {
+async function signedInId(session: Session | null, e2e: string | undefined) {
   if (process.env.NODE_ENV === 'development' && process.env.DEV_USER) {
     const id = await userIdByEmail(process.env.DEV_USER);
     if (id) return id;
   }
   if (process.env.VERCEL_ENV === 'preview') {
-    const e2e = verify((await cookies()).get(E2E_COOKIE)?.value);
-    if (e2e) return e2e;
+    const runner = verify(e2e);
+    if (runner) return runner;
   }
-  return (await auth())?.user?.id ?? null;
+  return session?.user?.id ?? null;
 }
 
 /** The staging end-to-end runner's test person, by email (app/api/e2e/signin). */
