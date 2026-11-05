@@ -2,6 +2,9 @@ import Install from '@/components/public/Install';
 import { brand } from '@/lib/brand';
 import PageHead from '@/components/ui/PageHead';
 
+// Built ahead of time: no wait needed, and the build fails if it ever stops being.
+export const dynamic = 'error';
+
 // Chrome and Edge fire `beforeinstallprompt` once, early, often before React
 // has hydrated and Install.tsx is listening. This catches it on the first
 // paint and holds it on window for the button (only on a full page load, which

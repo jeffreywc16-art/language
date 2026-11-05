@@ -176,6 +176,10 @@ check({
   browserCalls: { actions: /^@\/app\/actions\// },
   routes: { nav: 'components/ui/nav.ts', backLink: 'components/ui/BackLink.tsx' },
   waits: (route) => `<RouteWait route="${route}" />`,
+  // Every page has its own wait (owner, 2026-11-04: a step inside a section
+  // never reaches a parent's wait, so the old page sat frozen), or says it is
+  // built ahead of time.
+  pageWaits: {},
   errorScreens: {
     files: ['app/error.tsx', 'app/not-found.tsx'],
     from: '@/components/ui/ProblemScreen',

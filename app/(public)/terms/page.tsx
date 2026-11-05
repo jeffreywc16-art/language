@@ -3,6 +3,9 @@ import PageHead from '@/components/ui/PageHead';
 
 export const metadata = { title: `Terms · ${brand.name}` };
 
+// Built ahead of time: no wait needed, and the build fails if it ever stops being.
+export const dynamic = 'error';
+
 export default function TermsPage() {
   return (
     <article className="flex flex-col gap-6 leading-relaxed text-ink-soft [&_h2]:mt-2 [&_h2]:font-medium [&_h2]:text-ink">
