@@ -2,13 +2,18 @@ import { randomUUID } from 'node:crypto';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { aiCalls, cards, conversations, invites, ledger, turns, users } from '@/lib/db/schema';
+import { userFields, type User } from '@/lib/people/user';
 
 // Throwaway people in blethery_test, removed again after each file.
 
 const made: string[] = [];
 
-export async function person(over: Partial<typeof users.$inferInsert> = {}) {
-  const [u] = await db
+/** A throwaway person; `credit` starts them with that much, as a ledger row like any other. */
+export async function person({
+  credit = 0,
+  ...over
+}: Partial<typeof users.$inferInsert> & { credit?: number } = {}): Promise<User> {
+  const [{ id }] = await db
     .insert(users)
     .values({
       email: `test-${randomUUID()}@example.com`,
@@ -16,8 +21,13 @@ export async function person(over: Partial<typeof users.$inferInsert> = {}) {
       onboardedAt: new Date(),
       ...over,
     })
-    .returning();
-  made.push(u.id);
+    .returning({ id: users.id });
+  made.push(id);
+  if (credit)
+    await db
+      .insert(ledger)
+      .values({ userId: id, micros: credit, kind: 'adjust', ref: randomUUID() });
+  const [u] = await db.select(userFields).from(users).where(eq(users.id, id));
   return u;
 }
 
@@ -55,5 +65,4 @@ export async function cleanUp() {
   made.length = 0;
 }
 
-export const balanceOf = async (id: string) =>
-  (await db.select({ b: users.balanceMicros }).from(users).where(eq(users.id, id)))[0].b;
+export { balanceOf } from '@/lib/money/balance';

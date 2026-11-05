@@ -2,6 +2,8 @@ import 'server-only';
 import { and, eq, isNull, lt, or } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
+import { userFields } from '@/lib/people/user';
+import { balance } from '@/lib/money/balance';
 import { stripeReady } from '@/lib/stripe/client';
 import { chargeSaved } from '@/lib/stripe/charge';
 import { AUTO_BELOW_MICROS } from '@/lib/stripe/decide';
@@ -25,11 +27,11 @@ export async function autoTopUpIfLow(userId: string): Promise<void> {
     .where(
       and(
         eq(users.id, userId),
-        lt(users.balanceMicros, AUTO_BELOW_MICROS),
+        lt(balance(users.id), AUTO_BELOW_MICROS),
         or(isNull(users.autoTopUpAt), lt(users.autoTopUpAt, new Date(now.getTime() - WINDOW_MS))),
       ),
     )
-    .returning();
+    .returning(userFields);
   if (!claimed?.card || !claimed.prefs.autoTopUp) return;
   const window = Math.floor(now.getTime() / WINDOW_MS);
   const result = await chargeSaved(claimed, 'auto', `auto-${userId}-${window}`).catch(

@@ -21,7 +21,7 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
 - **Two stacks** (`lib/ai/stacks.ts`): premium while someone has credit, basic (cheap
   open-weight models, paid by Jack, capped per day) when they don't. Never a hard stop.
 - **Every outside call is metered** through `metered()` (`lib/money/meter.ts`) with a
-  `Bill`: cost recorded, price = cost x markup subtracted in the same transaction.
+  `Bill`: cost recorded, price = cost x markup charged on the same row.
   A cost that can't be read is estimated from `lib/ai/prices.ts` and marked so.
 - **Every route and action goes through one wrapper** (`route()` / `action()` in
   `lib/auth`): it signs the person in, scopes by `user.id`, and turns `HttpError`
@@ -102,6 +102,7 @@ the build on a hand-made copy: `scripts/check-one-way.mjs` on the shared engine
 | The database                    | only `lib/`, each file starting `import 'server-only'` (eslint + the check)                            |
 | Days, zones, clocks, date words | `lib/day.ts`: the person's day in `users.timeZone`, shared things in UTC                               |
 | Money in words, prices          | `formatUsd()` and `priced()` in `lib/money/math.ts`; amounts from the constants                        |
+| A person's credit               | `balance()` / `balanceOf()` in `lib/money/balance.ts`, from the ledger and ai_calls rows; never stored |
 | Layers                          | `lib` never imports `app` or `components` (eslint)                                                     |
 | Where a screen sits, its parent | `ROUTES` in `components/ui/nav.ts`; every page must be in it                                           |
 | The way back                    | `components/ui/BackLink.tsx`: a step back, else the parent; keeps history too                          |

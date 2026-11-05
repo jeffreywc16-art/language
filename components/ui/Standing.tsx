@@ -3,14 +3,13 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import type { Tier } from '@/lib/ai/stacks';
 
-// Where this person stands right now: premium or basic, and their balance.
+// Where this person stands right now: premium or basic.
 // The signed-in layout seeds it; a turn or a card answer that reports a
 // different tier updates it, which is what makes the basic sweep play the
 // moment credit runs out (components/ui/BasicSweep.tsx).
 
 type Standing = {
   tier: Tier;
-  balanceMicros: number;
   isAdmin: boolean;
   /** Basic by choice (the owner's "Try basic mode"), not because credit ran out. */
   forced: boolean;
@@ -24,7 +23,7 @@ export function StandingProvider({
   initial,
   children,
 }: {
-  initial: { tier: Tier; balanceMicros: number; isAdmin: boolean; forced: boolean };
+  initial: { tier: Tier; isAdmin: boolean; forced: boolean };
   children: React.ReactNode;
 }) {
   const [tier, setTier] = useState<Tier>(initial.tier);
@@ -39,12 +38,11 @@ export function StandingProvider({
   const value = useMemo(
     () => ({
       tier,
-      balanceMicros: initial.balanceMicros,
       isAdmin: initial.isAdmin,
       forced: initial.forced,
       saw,
     }),
-    [tier, initial.balanceMicros, initial.isAdmin, initial.forced, saw],
+    [tier, initial.isAdmin, initial.forced, saw],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

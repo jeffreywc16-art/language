@@ -1,12 +1,12 @@
 import 'server-only';
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { ledger, users } from '@/lib/db/schema';
+import { ledger } from '@/lib/db/schema';
 import type { LedgerEntry } from '@/lib/stripe/decide';
 
-// Writes a Stripe-driven ledger row and moves the balance with it, once. The
-// (kind, ref) unique index turns a replayed webhook into a no-op: the balance
-// moves only when the row was actually inserted.
+// Writes a Stripe-driven ledger row, once; the balance is worked out from the
+// rows (lib/money/balance.ts). The (kind, ref) unique index turns a replayed
+// webhook into a no-op.
 
 /** Who a payment belongs to, from its top-up row. */
 async function ownerOf(paymentIntent: string | null): Promise<string | null> {
@@ -32,23 +32,16 @@ export async function refundedOn(paymentIntent: string | null): Promise<number> 
 export async function apply(entry: LedgerEntry): Promise<boolean> {
   const userId = entry.userId ?? (await ownerOf(entry.paymentIntent));
   if (!userId) return false;
-  return db.transaction(async (tx) => {
-    const inserted = await tx
-      .insert(ledger)
-      .values({
-        userId,
-        micros: entry.micros,
-        kind: entry.kind,
-        ref: entry.ref,
-        paymentIntent: entry.paymentIntent,
-      })
-      .onConflictDoNothing()
-      .returning({ id: ledger.id });
-    if (!inserted.length) return false;
-    await tx
-      .update(users)
-      .set({ balanceMicros: sql`${users.balanceMicros} + ${entry.micros}` })
-      .where(eq(users.id, userId));
-    return true;
-  });
+  const inserted = await db
+    .insert(ledger)
+    .values({
+      userId,
+      micros: entry.micros,
+      kind: entry.kind,
+      ref: entry.ref,
+      paymentIntent: entry.paymentIntent,
+    })
+    .onConflictDoNothing()
+    .returning({ id: ledger.id });
+  return inserted.length > 0;
 }

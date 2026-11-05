@@ -167,16 +167,18 @@ lookup and every audio route refuses the other's ids.
 - `metered(bill, job, model, run)` wraps every outside call. `Bill = { userId, requestId,
 tier, exempt, markup }`. The call returns its value and its cost (the gateway's reported
   cost; otherwise the price table in `lib/ai/prices.ts` by tokens, audio seconds or
-  characters, marked `estimated`). In one transaction it inserts the `ai_calls` row and
-  subtracts the charge from `users.balance_micros`.
+  characters, marked `estimated`). It inserts the `ai_calls` row, whose `charged_micros`
+  is the charge.
 - Charge = cost x markup (default 2), rounded up. Basic tier and billing-exempt calls record
   the cost and charge 0. A failed or aborted call is charged the gateway-reported cost when
   one came back, and 0 otherwise.
 - Balances may go negative: calls in flight finish, and refunds can land after credit is
   spent. The header chip shows a negative balance as it is ("-$0.12"); a top-up simply adds
   to it.
-- Balance = ledger sum minus charges; `balance_micros` is the running copy, recomputable on
-  /admin.
+- Balance = ledger sum minus charges, worked out from the rows on every read
+  (`lib/money/balance.ts`), never stored. (Superseded 2026-11-05: `users.balance_micros` was a
+  running copy nudged by every write; it agreed with the rows for everyone when it was retired,
+  and stays in the table, unread, until Jack says it can go.)
 - **Tier gate** (`tierFor(user)`): exempt (and not forcing basic) or balance > 0 means
   premium. Otherwise basic, until either of two limits is reached, and then a calm "see you
   tomorrow" card:

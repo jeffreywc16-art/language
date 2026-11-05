@@ -21,7 +21,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <StandingProvider
       initial={{
         tier,
-        balanceMicros: user.balanceMicros,
         isAdmin: user.isAdmin,
         forced: !!user.prefs.forceBasic,
       }}

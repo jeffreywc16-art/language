@@ -1,17 +1,19 @@
 import 'server-only';
 import { after } from 'next/server';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { aiCalls, users } from '@/lib/db/schema';
 import { estimateUsd, type Units } from '@/lib/ai/prices';
 import { chargeFor, usdToMicros, type Bill } from '@/lib/money/math';
+import { balance } from '@/lib/money/balance';
 import { autoTopUpIfLow } from '@/lib/stripe/auto';
 import { AUTO_BELOW_MICROS } from '@/lib/stripe/decide';
 
 // The one place a call to the outside world is recorded and paid for. Every
 // provider call runs through metered(): its row in ai_calls (failures
 // included: Vercel's logs don't live long enough to learn later why a turn
-// went quiet) and the person's charge land in one transaction.
+// went quiet), whose charged_micros is the person's charge: their balance is
+// worked out from it (lib/money/balance.ts).
 
 export type Measured<T> = {
   value: T;
@@ -62,32 +64,27 @@ async function record(
   const costUsd = out ? (out.costUsd ?? estimateUsd(model, out.units ?? {})) : 0;
   const costMicros = usdToMicros(costUsd);
   const charged = bill.userId ? chargeFor(costMicros, bill) : 0;
-  const low = await db.transaction(async (tx) => {
-    await tx.insert(aiCalls).values({
-      userId: bill.userId,
-      requestId: bill.requestId,
-      job,
-      model,
-      tier: bill.tier,
-      ok: !error,
-      reason,
-      ms: Date.now() - started,
-      costMicros,
-      chargedMicros: charged,
-      estimated,
-      units: (out?.units as Record<string, number>) ?? null,
-    });
-    if (!(charged > 0 && bill.userId)) return false;
-    const [after] = await tx
-      .update(users)
-      .set({ balanceMicros: sql`${users.balanceMicros} - ${charged}` })
-      .where(eq(users.id, bill.userId))
-      .returning({ balance: users.balanceMicros, prefs: users.prefs });
-    return !!after?.prefs.autoTopUp && after.balance < AUTO_BELOW_MICROS;
+  await db.insert(aiCalls).values({
+    userId: bill.userId,
+    requestId: bill.requestId,
+    job,
+    model,
+    tier: bill.tier,
+    ok: !error,
+    reason,
+    ms: Date.now() - started,
+    costMicros,
+    chargedMicros: charged,
+    estimated,
+    units: (out?.units as Record<string, number>) ?? null,
   });
+  if (!(charged > 0 && bill.userId)) return;
+  const userId = bill.userId;
+  const [now] = await db
+    .select({ balance: balance(users.id), prefs: users.prefs })
+    .from(users)
+    .where(eq(users.id, userId));
   // Credit just ran low for someone with auto top-up on: add $10 after the response.
-  if (low && bill.userId) {
-    const userId = bill.userId;
+  if (now?.prefs.autoTopUp && now.balance < AUTO_BELOW_MICROS)
     after(() => autoTopUpIfLow(userId).catch((e) => console.error('[auto top-up]', userId, e)));
-  }
 }
