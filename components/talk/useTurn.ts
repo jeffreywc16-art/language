@@ -94,7 +94,6 @@ export function useTurn(languageOf: (code: string) => Language, hooks: Hooks) {
               update(partnerKey, {
                 segments: ev.reply as Segment[],
                 marks: { reply: marks.reply },
-                feeling,
                 pending: false,
               });
               if (wav)

@@ -11,7 +11,7 @@ import { useStanding } from '@/components/ui/Standing';
 import { useRecorder } from '@/components/audio/recorder';
 import { speaker } from '@/components/audio/speaker';
 import { forget, keptFor } from '@/components/audio/kept';
-import { LineView } from '@/components/talk/Lines';
+import { LineView, turnOf } from '@/components/talk/Lines';
 import MicButton from '@/components/talk/MicButton';
 import RestingCard from '@/components/talk/RestingCard';
 import TalkHeader from '@/components/talk/TalkHeader';
@@ -56,7 +56,16 @@ export default function Talk({
     [byCode, languages],
   );
   const lang = languageOf(conv?.language ?? choice);
-  const latestReply = lines.findLast((l) => l.role === 'partner')?.key;
+  // The lined word whose partners are showing; a tap anywhere else closes it.
+  const [tip, setTip] = useState<string | null>(null);
+  useEffect(() => {
+    if (!tip) return;
+    const close = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.('.pair')) setTip(null);
+    };
+    window.addEventListener('pointerdown', close);
+    return () => window.removeEventListener('pointerdown', close);
+  }, [tip]);
 
   const update = useCallback(
     (key: string, patch: Partial<Line>) =>
@@ -208,14 +217,14 @@ export default function Talk({
         {header}
         <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-4 pb-44">
           <div className="flex flex-col gap-6">
-            {lines.map((l) => (
+            {lines.map((l, i) => (
               <LineView
                 key={l.key}
                 line={l}
                 lang={lang.code}
                 speaking={speaking === l.key}
                 arrive={!opened.has(l.key)}
-                latest={l.key === latestReply}
+                pairing={{ ...turnOf(lines, i), tip, onTip: setTip }}
                 onTap={tap}
                 onRetry={() => retry(l)}
                 onDiscard={() => void discard(l)}

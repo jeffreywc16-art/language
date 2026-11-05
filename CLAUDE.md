@@ -69,7 +69,7 @@ the name, your friend's lines) are Alegreya, a storybook serif; controls are rou
 Nunito. Warm cream by day, storybook indigo by night, a calm jade accent, chunky
 buttons that press into their lip, and a round dino-dragon who opens the app (the
 clouds part as it flies across to show the name), waits with you while screens load,
-and sits on the empty talk and cards screens. In a conversation, words that mean the same thing across a turn share a colour (`lib/talk/marks.ts`), each reply carries a feeling the dragon beside it shows, and now and then the dragon crosses the screen to act it out; it does the same on the cards, and holds an empty purse when credit runs out. The mic, the waits and the cards stay
+and sits on the empty talk and cards screens. In a conversation, words that mean the same thing across a turn carry one blue line wherever they appear, and a tap shows the pair (`lib/talk/marks.ts`; coloured cards were too much, 2026-11-05); each reply carries a feeling, and now and then the dragon crosses the screen to act it out; it does the same on the cards, and holds an empty purse when credit runs out. The mic, the waits and the cards stay
 as simple as they were. The app icon is drawn from the dragon
 (`npx tsx scripts/make-icons.mjs`).
 
