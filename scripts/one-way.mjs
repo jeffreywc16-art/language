@@ -11,6 +11,7 @@
 //   browserCalls  every server action a client file calls is settled
 //   routes        every page is placed in nav.ts; a screen reaches the way back
 //   waits         every loading.tsx says its wait the repo's one way
+//   pageWaits     every page has its own wait, or is built ahead of time
 //   errorScreens  error.tsx and not-found.tsx re-export the one screen
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
@@ -26,6 +27,7 @@ import { dirname, join, relative, sep } from 'node:path';
  *   browserCalls?: { actions: RegExp, wrappers?: string[] },
  *   routes?: { nav: string, backLink: string },
  *   waits?: (route: string) => string,
+ *   pageWaits?: { allow?: Record<string, string> },
  *   errorScreens?: { files: string[], from: string },
  * }} Config
  */
@@ -175,6 +177,21 @@ export function findings(/** @type {Config} */ config) {
     for (const f of files.filter((x) => /^app\/(.*\/)?loading\.tsx$/.test(x.path))) {
       const want = config.waits(routeOfFile(f.path));
       if (!f.text.includes(want)) out.push(`${f.path}  a wait: use ${want}.`);
+    }
+  }
+
+  // 5b. Every page has its own wait (owner, 2026-11-04: a trip clicked from
+  //     Balance's Trips sat frozen on the old page, because the only wait was
+  //     the app's own and a step inside a section never reaches it). A page
+  //     the build makes ahead of time needs none: it says so with
+  //     `dynamic = 'force-static'` or `'error'`, and the build holds it.
+  if (config.pageWaits) {
+    const allow = config.pageWaits.allow ?? {};
+    for (const { path, text } of pages) {
+      if (path in allow) continue;
+      if (byPath.has(join(dirname(path), 'loading.tsx').split(sep).join('/'))) continue;
+      if (/export const dynamic = '(force-static|error)'/.test(text)) continue;
+      out.push(`${path}  no wait of its own: add loading.tsx beside it.`);
     }
   }
 
