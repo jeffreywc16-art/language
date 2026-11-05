@@ -13,6 +13,16 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * A save refused because what it replaces changed since the screen showed it.
+ * `newer` is what is there now; action() answers it as stale() (lib/result.ts).
+ */
+export class ChangedSince extends HttpError {
+  constructor(readonly newer: string) {
+    super(409, REASON.changed);
+  }
+}
+
 export const badRequest = (message = 'Bad request') => new HttpError(400, message);
 export const notFound = (message = 'Not found') => new HttpError(404, message);
 export const forbidden = (message = 'Forbidden') => new HttpError(403, message);

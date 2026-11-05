@@ -43,8 +43,8 @@ export const updateLanguages = action(async (user, home: string, learning: Learn
   revalidatePath('/', 'layout');
 });
 
-export const updateMemory = action(async (user, memory: string) => {
-  await saveMemory(user.id, memory);
+export const updateMemory = action(async (user, memory: string, was: string) => {
+  await saveMemory(user.id, memory, was);
   revalidatePath('/me');
 });
 
