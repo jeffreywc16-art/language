@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import DragonFlight from '@/components/ui/DragonFlight';
+import Measure from '@/components/ui/Measure';
 import RegisterSW from '@/components/ui/RegisterSW';
 import UpdateBanner from '@/components/ui/UpdateBanner';
 import { NavMemory } from '@/components/ui/BackLink';
@@ -25,11 +26,15 @@ export const metadata: Metadata = {
   description: brand.tagline,
   manifest: '/manifest.json',
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: brand.name },
+  // The dragon's face (scripts/make-icons.mjs). Search may index the public
+  // pages (Jack, 2026-11-05); app/robots.ts keeps every other crawler out.
   icons: {
-    icon: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
-    apple: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
-  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = { viewportFit: 'cover' };
@@ -46,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <UpdateBanner build={process.env.APP_BUILD ?? null} />
         {children}
         <DragonFlight />
+        <Measure />
       </body>
     </html>
   );
