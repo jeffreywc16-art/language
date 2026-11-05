@@ -5,18 +5,13 @@
 // the build on a page this does not list. Kept free of React.
 
 export type Route =
-  | { kind: 'place'; name: string }
-  | {
-      kind: 'screen';
-      name: string;
-      parent: string;
-      /** Its wait shows no head: the screen's own head is its controls (the cards). */
-      bare?: boolean;
-    };
+  { kind: 'place'; name: string } | { kind: 'screen'; name: string; parent: string };
 
 export const ROUTES: Record<string, Route> = {
   '/': { kind: 'place', name: 'Talk' },
-  '/cards': { kind: 'screen', name: 'Cards', parent: '/', bare: true },
+  // Talk and Cards are two places side by side, each one tap from the other
+  // (Jack, 2026-11-05: cards had only a way back, not a way across).
+  '/cards': { kind: 'place', name: 'Cards' },
   '/cards/deck': { kind: 'screen', name: 'Deck', parent: '/cards' },
   '/settings': { kind: 'screen', name: 'Settings', parent: '/' },
   '/credit': { kind: 'screen', name: 'Credit', parent: '/settings' },

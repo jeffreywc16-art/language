@@ -11,7 +11,7 @@ import Dragon from '@/components/ui/Dragon';
 
 export function RouteWait({ route }: { route: string }) {
   const r = ROUTES[route];
-  if (!r || r.kind === 'place' || r.bare)
+  if (!r || r.kind === 'place')
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <DragonWait />

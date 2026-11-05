@@ -74,6 +74,8 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
   const sit = useRef<Sitting | null>(null);
   const run = useRef(0);
   const skip = useRef<AbortController | null>(null);
+  /** A tap on the mic: they're done talking. */
+  const doneTalking = useRef<AbortController | null>(null);
   /**
    * What the button asked for, whenever it was pressed (Jack, 2026-10-16: it
    * only worked while the mic was open, so a press during speech was lost).
@@ -182,6 +184,7 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
       setStep('listening');
       setThinking(true);
       skip.current = new AbortController();
+      doneTalking.current = new AbortController();
       // "Tell me" during the cue skips the listening altogether.
       const clip =
         want.current === 'tell'
@@ -189,6 +192,7 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
           : await mic
               .current!.listen({
                 signal: skip.current.signal,
+                finish: doneTalking.current.signal,
                 onLevel: setSpeaking,
                 onSpeech: () => setThinking(false),
                 noSpeechMs: thinkingMs,
@@ -228,9 +232,11 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
       setStep('echo');
       for (let i = 0; i < MAX_ECHOES && live() && want.current !== 'next'; i++) {
         skip.current = new AbortController();
+        doneTalking.current = new AbortController();
         const again = await mic
           .current!.listen({
             signal: skip.current.signal,
+            finish: doneTalking.current.signal,
             onLevel: setSpeaking,
             noSpeechMs: ECHO_WAIT_MS,
           })
@@ -306,6 +312,8 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
     start,
     resume,
     pause,
+    /** A tap on the open mic: done talking, check what was said. */
+    done: () => doneTalking.current?.abort(),
     /** "Tell me" while thinking, "Next" while repeating. */
     skip: () => {
       want.current = asking.current ? 'tell' : 'next';

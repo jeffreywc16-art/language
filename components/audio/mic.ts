@@ -24,6 +24,12 @@ export type ListenOpts = {
   noSpeechMs?: number | null;
   maxMs?: number;
   signal?: AbortSignal;
+  /**
+   * They tapped the mic to say they're done (Jack, 2026-11-05: background
+   * noise kept the answer open and the card never moved on). Ends the answer
+   * now and keeps what was recorded, even if the noise gate never heard them.
+   */
+  finish?: AbortSignal;
   onLevel?: (speaking: boolean) => void;
   /** Called once, the moment they start talking (stops the thinking ring). */
   onSpeech?: () => void;
@@ -76,7 +82,15 @@ export class Mic {
 
   /** Waits for them to speak and stops after a quiet; null if nothing was said. */
   async listen(opts: ListenOpts = {}): Promise<Clip | null> {
-    const { quietMs = 1600, noSpeechMs = 7000, maxMs = 30000, signal, onLevel, onSpeech } = opts;
+    const {
+      quietMs = 1600,
+      noSpeechMs = 7000,
+      maxMs = 30000,
+      signal,
+      finish,
+      onLevel,
+      onSpeech,
+    } = opts;
     if (this.ctx.state !== 'running') await this.ctx.resume();
     const threshold = Math.max(0.01, this.floor() * 3);
     this.chunks = [];
@@ -96,6 +110,7 @@ export class Mic {
         const silentTooLong = !heard && noSpeechMs !== null && now - began > noSpeechMs;
         if (
           signal?.aborted ||
+          finish?.aborted ||
           (heard && now - began > maxMs) ||
           (heard && now - lastLoud > quietMs) ||
           silentTooLong
@@ -107,7 +122,7 @@ export class Mic {
     });
     const blocks = this.chunks;
     this.chunks = null;
-    if (!heard || signal?.aborted || !blocks.length) return null;
+    if (signal?.aborted || !blocks.length || !(heard || finish?.aborted)) return null;
     return pcmToWav(blocks, this.ctx.sampleRate);
   }
 
