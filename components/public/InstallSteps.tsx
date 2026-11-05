@@ -31,7 +31,7 @@ function Step({
   picture: React.ReactNode;
 }) {
   return (
-    <li className="flex items-center gap-4 rounded-2xl border border-line bg-card p-3">
+    <li className="flex items-center gap-4 panel p-3">
       {picture}
       <div className="flex flex-col gap-1">
         <p className="text-sm text-ink-faint">Step {n}</p>

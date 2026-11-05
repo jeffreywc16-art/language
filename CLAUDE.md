@@ -45,6 +45,15 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
   every attempt is kept with its audio. Test card changes with the fake Chrome mic
   before calling them fixed.
 
+## The look
+
+Blethery is the playful one of Jack's apps, on purpose (Jack, 2026-11-04: "funner ...
+kidsy Duolingo style"): Nunito, white by day and slate by night, a bright jade accent,
+chunky buttons that press into their lip, and a round dino-dragon who flies in when
+the app opens and waits with you while screens load. The mic, the waits and the
+cards stay as simple as they were. The app icon is drawn from the dragon
+(`npx tsx scripts/make-icons.mjs`).
+
 ## Code shape
 
 - Folders by feature: `lib/<feature>/`, `components/<feature>/`. Keep files small
@@ -62,26 +71,28 @@ the build on a hand-made copy: `scripts/check-one-way.mjs` on the shared engine
 (`scripts/one-way.mjs`, from `one-way-kit`; never edit it here), knip, jscpd, eslint
 `--max-warnings 0`, prettier. To do a job a new way, change its owner.
 
-| Job                             | The one way                                                                        |
-| ------------------------------- | ---------------------------------------------------------------------------------- |
-| Refusing (bad input, not yours) | throw an `HttpError` helper from `lib/http.ts`                                     |
-| Something that can fail         | `Result` = `{ ok: true, data }` or `{ ok: false, reason, code? }`, `lib/result.ts` |
-| Turning a throw into an answer  | `route()` / `open()` / `action()` in `lib/auth/wrap.ts`, nowhere else              |
-| A call from the browser         | an action inside `settled(...)`; the app's API through `reach()` (`lib/result.ts`) |
-| Who is signed in                | `lib/auth/session.ts` (`currentUser`, `requireUser`, `requireAdmin`), `pageUser()` |
-| What a request may reach        | `lib/door.ts`, held to every route and page by `tests/door.test.ts`                |
-| The database                    | only `lib/`, each file starting `import 'server-only'` (eslint + the check)        |
-| Days, zones, clocks, date words | `lib/day.ts`: the person's day in `users.timeZone`, shared things in UTC           |
-| Money in words, prices          | `formatUsd()` and `priced()` in `lib/money/math.ts`; amounts from the constants    |
-| Layers                          | `lib` never imports `app` or `components` (eslint)                                 |
-| Where a screen sits, its parent | `ROUTES` in `components/ui/nav.ts`; every page must be in it                       |
-| The way back                    | `components/ui/BackLink.tsx`: a step back, else the parent; keeps history too      |
-| A screen's head                 | `components/ui/PageHead.tsx` (the way back comes with it); `<h1>` nowhere else     |
-| A section's head                | `components/ui/SectionHead.tsx`                                                    |
-| Basic mode resting              | `resting()` raises a code; `refusal()` in `lib/result.ts` gives the sentence       |
-| Showing a failure               | `Problem` (`components/ui/Problem.tsx`); a whole screen: `ProblemScreen.tsx`       |
-| A screen's wait                 | every `loading.tsx` is `<RouteWait>` (`components/ui/Waiting.tsx`)                 |
-| Asking first                    | `components/ui/Confirm.tsx`, in place; never the browser's `confirm()`             |
+| Job                             | The one way                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Refusing (bad input, not yours) | throw an `HttpError` helper from `lib/http.ts`                                                         |
+| Something that can fail         | `Result` = `{ ok: true, data }` or `{ ok: false, reason, code? }`, `lib/result.ts`                     |
+| Turning a throw into an answer  | `route()` / `open()` / `action()` in `lib/auth/wrap.ts`, nowhere else                                  |
+| A call from the browser         | an action inside `settled(...)`; the app's API through `reach()` (`lib/result.ts`)                     |
+| Who is signed in                | `lib/auth/session.ts` (`currentUser`, `requireUser`, `requireAdmin`), `pageUser()`                     |
+| What a request may reach        | `lib/door.ts`, held to every route and page by `tests/door.test.ts`                                    |
+| The database                    | only `lib/`, each file starting `import 'server-only'` (eslint + the check)                            |
+| Days, zones, clocks, date words | `lib/day.ts`: the person's day in `users.timeZone`, shared things in UTC                               |
+| Money in words, prices          | `formatUsd()` and `priced()` in `lib/money/math.ts`; amounts from the constants                        |
+| Layers                          | `lib` never imports `app` or `components` (eslint)                                                     |
+| Where a screen sits, its parent | `ROUTES` in `components/ui/nav.ts`; every page must be in it                                           |
+| The way back                    | `components/ui/BackLink.tsx`: a step back, else the parent; keeps history too                          |
+| A screen's head                 | `components/ui/PageHead.tsx` (the way back comes with it); `<h1>` nowhere else                         |
+| A section's head                | `components/ui/SectionHead.tsx`                                                                        |
+| Basic mode resting              | `resting()` raises a code; `refusal()` in `lib/result.ts` gives the sentence                           |
+| Showing a failure               | `Problem` (`components/ui/Problem.tsx`); a whole screen: `ProblemScreen.tsx`                           |
+| A screen's wait                 | every `loading.tsx` is `<RouteWait>` (`components/ui/Waiting.tsx`)                                     |
+| Asking first                    | `components/ui/Confirm.tsx`, in place; never the browser's `confirm()`                                 |
+| A button, panel, choice, field  | `btn` (+ `btn-quiet`, `-sm`, `-lg`, `-round`, `-rec`), `panel`, `choice`, `field` in `app/globals.css` |
+| The dragon                      | `components/ui/Dragon.tsx` (moods); the opening flight lands on a `perch` one                          |
 
 ## Environments
 

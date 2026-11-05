@@ -83,7 +83,7 @@ function OutOfCredit({ onClose }: { onClose: () => void }) {
       ref={ref}
       onClose={onClose}
       aria-labelledby="out-of-credit"
-      className="m-auto w-[calc(100%-32px)] max-w-sm rounded-3xl border border-line bg-card p-6 text-ink shadow-lift backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-32px)] max-w-sm panel p-6 text-ink shadow-lift backdrop:bg-black/40"
     >
       <h2 id="out-of-credit" className="text-xl font-semibold">
         Your credit has run out
@@ -93,18 +93,10 @@ function OutOfCredit({ onClose }: { onClose: () => void }) {
         to get the full voices back.
       </p>
       <div className="mt-6 flex flex-col gap-3">
-        <Link
-          href="/credit"
-          onClick={close}
-          className="flex h-12 items-center justify-center rounded-full bg-accent font-medium text-accent-ink"
-        >
+        <Link href="/credit" onClick={close} className="btn">
           Top up
         </Link>
-        <button
-          type="button"
-          onClick={close}
-          className="h-12 rounded-full border border-line font-medium"
-        >
+        <button type="button" onClick={close} className="btn btn-quiet">
           Keep going in basic
         </button>
       </div>

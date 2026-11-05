@@ -22,10 +22,7 @@ export default function InviteJoin({ code }: { code: string }) {
   return (
     <div className="flex flex-col items-start gap-5">
       <form action={signInWithInvite.bind(null, code)}>
-        <button
-          type="submit"
-          className="h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift transition-transform active:scale-[0.98]"
-        >
+        <button type="submit" className="btn px-8">
           Sign in with Google
         </button>
       </form>
@@ -54,7 +51,7 @@ function OpenElsewhere() {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-card p-5">
+    <div className="flex flex-col gap-4 panel p-5">
       <p className="font-medium">Open this link in Safari or Chrome to sign in</p>
       <p className="text-sm text-ink-soft">
         Google doesn’t allow signing in from inside this app. Copy the link, then paste it into your
@@ -63,11 +60,7 @@ function OpenElsewhere() {
       <p className="rounded-lg bg-sunk px-3 py-2 font-mono text-sm break-all text-ink-soft select-all">
         {url}
       </p>
-      <button
-        type="button"
-        onClick={copy}
-        className="flex h-11 items-center justify-center gap-2 self-start rounded-full bg-accent px-6 font-medium text-accent-ink"
-      >
+      <button type="button" onClick={copy} className="btn self-start">
         <Icon name={copied === 'yes' ? 'check' : 'link'} size={18} />
         {copied === 'yes' ? 'Copied' : 'Copy link'}
       </button>

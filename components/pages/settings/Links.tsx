@@ -5,7 +5,7 @@ type Item = { href: string; icon: string; label: string; detail?: string };
 
 export default function Links({ items }: { items: Item[] }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
+    <ul className="divide-y divide-line overflow-hidden panel">
       {items.map((i) => (
         <li key={i.href}>
           <Link href={i.href} className="flex items-center gap-3 px-4 py-3">

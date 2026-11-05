@@ -1,23 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Mono, IBM_Plex_Sans, Literata } from 'next/font/google';
+import { IBM_Plex_Mono, Nunito } from 'next/font/google';
+import DragonFlight from '@/components/ui/DragonFlight';
 import RegisterSW from '@/components/ui/RegisterSW';
 import UpdateBanner from '@/components/ui/UpdateBanner';
 import { NavMemory } from '@/components/ui/BackLink';
 import { brand } from '@/lib/brand';
 import './globals.css';
 
-// The three faces shared with Jack's other apps. CJK falls back to the
-// phone's own fonts (globals.css).
-const literata = Literata({
-  variable: '--font-literata',
+// Nunito: round and chunky, for a playful app (Jack, 2026-11-04: Blethery
+// should be "funner" than his other apps, so it leaves their Literata and
+// Plex). Plex Mono stays for the few figures. CJK falls back to the phone's
+// own fonts (globals.css).
+const nunito = Nunito({
+  variable: '--font-nunito',
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500'],
-  display: 'swap',
-});
-const plexSans = IBM_Plex_Sans({
-  variable: '--font-plex-sans',
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600'],
+  weight: ['600', '700', '800', '900'],
   display: 'swap',
 });
 const plexMono = IBM_Plex_Mono({
@@ -28,7 +25,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 // Day or night by the clock, before anything paints; the status bar follows.
-const PAPER_SCRIPT = `try{var h=new Date().getHours(),p=(h>=19||h<6)?"night":"day";document.documentElement.setAttribute("data-paper",p);var m=document.createElement("meta");m.name="theme-color";m.content=p==="night"?"#13120f":"#f3eee5";document.head.appendChild(m)}catch(e){}`;
+const PAPER_SCRIPT = `try{var h=new Date().getHours(),p=(h>=19||h<6)?"night":"day";document.documentElement.setAttribute("data-paper",p);var m=document.createElement("meta");m.name="theme-color";m.content=p==="night"?"#15222b":"#ffffff";document.head.appendChild(m)}catch(e){}`;
 
 export const metadata: Metadata = {
   title: brand.name,
@@ -49,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="mul"
       suppressHydrationWarning
-      className={`${literata.variable} ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${nunito.variable} ${plexMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: PAPER_SCRIPT }} />
@@ -59,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NavMemory />
         <UpdateBanner build={process.env.APP_BUILD ?? null} />
         {children}
+        <DragonFlight />
       </body>
     </html>
   );

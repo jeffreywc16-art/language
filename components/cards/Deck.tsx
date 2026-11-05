@@ -62,7 +62,7 @@ export default function Deck({ lang, cards: initial }: { lang: Language; cards: 
             <SectionHead>
               {title} · {group.length}
             </SectionHead>
-            <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
+            <ul className="divide-y divide-line panel">
               {group.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 px-4 py-3">
                   <button

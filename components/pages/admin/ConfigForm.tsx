@@ -66,7 +66,7 @@ export default function ConfigForm({
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-4"
+      className="flex flex-col gap-3 panel p-4"
       onSubmit={(e) => {
         e.preventDefault();
         save();
@@ -91,11 +91,7 @@ export default function ConfigForm({
       />
       <Choice label="Default friend" value={partner} onChange={setPartner} options={partners} />
       <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-ink disabled:opacity-50"
-        >
+        <button type="submit" disabled={pending} className="btn btn-sm">
           {pending ? 'Saving…' : 'Save settings'}
         </button>
         {saved && <span className="text-sm text-accent">Saved</span>}

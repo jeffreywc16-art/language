@@ -46,7 +46,7 @@ export default function WantToSay({ lang, onAdded }: { lang: Language; onAdded: 
         e.preventDefault();
         if (text.trim()) void send(text.trim());
       }}
-      className="mb-8 flex items-center gap-2 rounded-2xl border border-line bg-card p-2"
+      className="mb-8 flex items-center gap-2 panel p-2"
     >
       <input
         value={text}
@@ -64,11 +64,7 @@ export default function WantToSay({ lang, onAdded }: { lang: Language; onAdded: 
       >
         <Icon name={rec.recording ? 'stop' : 'mic'} size={20} />
       </button>
-      <button
-        type="submit"
-        className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-40"
-        disabled={state === 'writing' || !text.trim()}
-      >
+      <button type="submit" className="btn btn-sm" disabled={state === 'writing' || !text.trim()}>
         {state === 'writing' ? <span className="spinner !h-4 !w-4" /> : 'Add'}
       </button>
       {state === 'error' && <span className="text-sm text-warn">Try again</span>}

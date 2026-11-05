@@ -5,6 +5,7 @@ import type { Word } from '@/lib/db/schema';
 import type { Language } from '@/lib/languages';
 import { newConversation } from '@/app/actions/talk';
 import Icon from '@/components/ui/Icon';
+import Dragon from '@/components/ui/Dragon';
 import { useStanding } from '@/components/ui/Standing';
 import { useRecorder } from '@/components/audio/recorder';
 import { speaker } from '@/components/audio/speaker';
@@ -40,6 +41,8 @@ export default function Talk({
   const clips = useRef(new Map<string, Blob>());
   const rec = useRecorder();
   const end = useRef<HTMLDivElement | null>(null);
+  // Lines already there when the screen opened don't land again.
+  const [opened] = useState(() => new Set(initial?.lines.map((l) => l.key)));
   const { saw } = useStanding();
   const byCode = useMemo(() => new Map(languages.map((l) => [l.code, l])), [languages]);
   const languageOf = useCallback(
@@ -152,11 +155,14 @@ export default function Talk({
       <div className="flex min-h-dvh flex-col">
         {header}
         <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6 pb-24">
-          <p className="font-display text-5xl">{lang.label}</p>
+          <div className="flex flex-col items-center gap-2">
+            <Dragon mood="idle" size={132} perch />
+            <p className="font-display text-5xl font-black">{lang.label}</p>
+          </div>
           <button
             type="button"
             onClick={() => void start(lang.code)}
-            className="flex h-28 w-28 items-center justify-center rounded-full bg-accent text-accent-ink shadow-lift transition-transform active:scale-95"
+            className="btn btn-round h-28 w-28"
             aria-label="start"
           >
             <Icon name="play" size={40} />
@@ -177,6 +183,7 @@ export default function Talk({
                 line={l}
                 lang={lang.code}
                 speaking={speaking === l.key}
+                arrive={!opened.has(l.key)}
                 onTap={tap}
                 onRetry={() => retry(l)}
                 onDiscard={() => void discard(l)}

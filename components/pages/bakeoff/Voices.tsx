@@ -60,7 +60,7 @@ export default function Voices() {
             key={l.code}
             type="button"
             onClick={() => choose(l.code)}
-            className={`rounded-full px-3.5 py-1.5 text-sm ${code === l.code ? 'bg-accent text-accent-ink' : 'bg-sunk'}`}
+            className={`choice ${code === l.code ? 'choice-on' : ''}`}
           >
             {l.label}
           </button>
@@ -70,16 +70,13 @@ export default function Voices() {
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={2}
-        className="mb-4 w-full rounded-xl border border-line bg-card p-3 font-display text-lg"
+        className="field mb-4 w-full font-display text-lg"
       />
       <ul className="grid gap-2 sm:grid-cols-2">
         {options.map((o) => {
           const key = `audition|${o.pick.provider}|${o.pick.model}|${o.pick.voice}`;
           return (
-            <li
-              key={key}
-              className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2"
-            >
+            <li key={key} className="flex items-center gap-2 panel px-3 py-2">
               <button
                 type="button"
                 onClick={() => play(key, o.pick)}

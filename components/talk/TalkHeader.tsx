@@ -26,15 +26,13 @@ export default function TalkHeader({
       className="sticky top-0 z-20 flex items-center gap-2 bg-paper/90 px-4 pb-2 backdrop-blur"
       style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
     >
-      <div className="flex min-w-0 gap-1 overflow-x-auto rounded-full bg-sunk p-1">
+      <div className="flex min-w-0 gap-1.5 overflow-x-auto py-1">
         {languages.map((l) => (
           <button
             key={l.code}
             type="button"
             onClick={() => onPick(l.code)}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-              current === l.code ? 'bg-card text-ink shadow-sm' : 'text-ink-faint'
-            }`}
+            className={`choice ${current === l.code ? 'choice-on' : ''}`}
           >
             {l.label}
           </button>

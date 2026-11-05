@@ -20,11 +20,7 @@ export default function OpenInvite({ code }: { code: string }) {
   return (
     <div className="flex shrink-0 flex-col items-end">
       <div className="flex gap-1.5">
-        <button
-          type="button"
-          onClick={() => void copy()}
-          className="rounded-full bg-sunk px-3 py-1 text-xs"
-        >
+        <button type="button" onClick={() => void copy()} className="btn btn-quiet btn-sm">
           {copied ? 'Copied' : 'Copy'}
         </button>
         <button
@@ -36,7 +32,7 @@ export default function OpenInvite({ code }: { code: string }) {
               setError(r.ok ? null : r.reason);
             })
           }
-          className="rounded-full bg-sunk px-3 py-1 text-xs disabled:opacity-50"
+          className="btn btn-quiet btn-sm"
         >
           {pending ? 'Revoking…' : 'Revoke'}
         </button>

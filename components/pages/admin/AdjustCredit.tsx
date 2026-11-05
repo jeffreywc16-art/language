@@ -17,11 +17,7 @@ export default function AdjustCredit({ userId }: { userId: string }) {
 
   if (!open)
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="rounded-full bg-sunk px-3 py-1 text-xs"
-      >
+      <button type="button" onClick={() => setOpen(true)} className="btn btn-quiet btn-sm">
         Adjust
       </button>
     );
@@ -68,11 +64,7 @@ export default function AdjustCredit({ userId }: { userId: string }) {
         >
           Cancel
         </button>
-        <button
-          type="submit"
-          disabled={!valid || pending}
-          className="rounded-full bg-accent px-3 py-1 text-xs text-accent-ink disabled:opacity-40"
-        >
+        <button type="submit" disabled={!valid || pending} className="btn btn-sm">
           Save
         </button>
       </div>
