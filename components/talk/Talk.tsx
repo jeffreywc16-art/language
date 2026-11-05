@@ -38,6 +38,11 @@ export default function Talk({
   const [card, setCard] = useState<Word | null>(null);
   const [speaking, setSpeaking] = useState<string | null>(null);
   const [resting, setResting] = useState<Resting | null>(null);
+  // A new conversation that couldn't be started: the language it was for,
+  // shown as the screen's failure icon with a retry (Lines.tsx), where a
+  // failed tap used to look like nothing happened.
+  const [startFailed, setStartFailed] = useState<string | null>(null);
+  const starting = useRef(false);
   const clips = useRef(new Map<string, Blob>());
   const rec = useRecorder();
   const end = useRef<HTMLDivElement | null>(null);
@@ -90,11 +95,16 @@ export default function Talk({
   }, [conv]);
 
   async function start(code: string) {
+    // A second tap while the first is on its way would start a second conversation.
+    if (starting.current) return;
+    starting.current = true;
     speaker.unlock();
     speaker.stop();
     setCard(null);
+    setStartFailed(null);
     const r = await settled(newConversation(code));
-    if (!r.ok) return;
+    starting.current = false;
+    if (!r.ok) return setStartFailed(code);
     setConv(r.data);
     setChoice(r.data.language);
     setLines([]);
@@ -140,6 +150,18 @@ export default function Talk({
     await forget(line.keptId ?? line.key);
   }
 
+  const failedStart = startFailed && (
+    <LineView
+      line={{ key: 'start', role: 'partner', text: '', failed: 'reply' }}
+      lang={lang.code}
+      speaking={false}
+      arrive={false}
+      onTap={tap}
+      onRetry={() => void start(startFailed)}
+      onDiscard={() => setStartFailed(null)}
+    />
+  );
+
   const header = (
     <TalkHeader
       languages={languages}
@@ -167,6 +189,7 @@ export default function Talk({
           >
             <Icon name="play" size={40} />
           </button>
+          {startFailed && failedStart}
         </div>
       </div>
     );
@@ -189,6 +212,7 @@ export default function Talk({
                 onDiscard={() => void discard(l)}
               />
             ))}
+            {startFailed && failedStart}
             {resting && <RestingCard why={resting} onClose={() => setResting(null)} />}
           </div>
           <div ref={end} />

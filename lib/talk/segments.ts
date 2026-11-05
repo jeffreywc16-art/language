@@ -29,3 +29,23 @@ export function toSegments(
   if (cursor < line.length) segments.push({ t: line.slice(cursor), w: null });
   return { segments, missed };
 }
+
+/**
+ * Stored segments as a line can show them: every segment a piece of text, and
+ * a tappable word only where it names one. Anything else (a row written by an
+ * older version, or broken some other way) comes back null, so the line shows
+ * as plain text instead of taking the whole conversation down with it
+ * (code-quality 16).
+ */
+export function shownSegments(stored: unknown): Segment[] | null {
+  if (!Array.isArray(stored) || !stored.length) return null;
+  const seg = (s: unknown): s is Segment => {
+    if (!s || typeof s !== 'object') return false;
+    const { t, w } = s as { t?: unknown; w?: unknown };
+    if (typeof t !== 'string') return false;
+    return (
+      w == null || (typeof w === 'object' && typeof (w as { lemma?: unknown }).lemma === 'string')
+    );
+  };
+  return stored.every(seg) ? stored : null;
+}

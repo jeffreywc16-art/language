@@ -4,6 +4,7 @@ import type { Segment, Word } from '@/lib/db/schema';
 import Icon from '@/components/ui/Icon';
 import { speaker } from '@/components/audio/speaker';
 import type { Line } from '@/components/talk/types';
+import { shownSegments } from '@/lib/talk/segments';
 
 // The conversation as subtitles. Any word with a meaning can be tapped (the
 // word sheet says it); nothing here is in the home language except what they
@@ -18,10 +19,11 @@ function Words({
   segments?: Segment[] | null;
   onTap: (w: Word, said: string) => void;
 }) {
-  if (!segments?.length) return <>{text}</>;
+  const shown = shownSegments(segments);
+  if (!shown) return <>{text}</>;
   return (
     <>
-      {segments.map((s, i) =>
+      {shown.map((s, i) =>
         s.w ? (
           <button
             key={i}

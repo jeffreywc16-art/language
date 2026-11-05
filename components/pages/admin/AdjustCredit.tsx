@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { adjustCredit } from '@/app/actions/admin';
 import { MICROS } from '@/lib/money/math';
 import { settled } from '@/lib/result';
@@ -14,6 +14,9 @@ export default function AdjustCredit({ userId }: { userId: string }) {
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // One adjustment, one key: a Save tried again after no answer can't add it
+  // twice (code-quality 21). Changing the amount or the note makes it a new one.
+  const key = useRef<string | null>(null);
 
   if (!open)
     return (
@@ -31,8 +34,10 @@ export default function AdjustCredit({ userId }: { userId: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const r = await settled(adjustCredit(userId, micros, note));
+          key.current ??= crypto.randomUUID();
+          const r = await settled(adjustCredit(userId, micros, note, key.current));
           if (r.ok) {
+            key.current = null;
             setOpen(false);
             setUsd('');
             setNote('');
@@ -45,13 +50,19 @@ export default function AdjustCredit({ userId }: { userId: string }) {
         autoFocus
         inputMode="decimal"
         value={usd}
-        onChange={(e) => setUsd(e.target.value)}
+        onChange={(e) => {
+          setUsd(e.target.value);
+          key.current = null;
+        }}
         placeholder="$ e.g. 5 or -2.50"
         className="w-36 rounded-lg border border-line bg-paper px-2 py-1 text-right"
       />
       <input
         value={note}
-        onChange={(e) => setNote(e.target.value)}
+        onChange={(e) => {
+          setNote(e.target.value);
+          key.current = null;
+        }}
         placeholder="Why"
         maxLength={300}
         className="w-36 rounded-lg border border-line bg-paper px-2 py-1"

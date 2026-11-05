@@ -1,4 +1,5 @@
 import { DrizzleQueryError } from 'drizzle-orm';
+import { PgDatabase } from 'drizzle-orm/pg-core';
 import { SERVER_DOWN } from '@/lib/result';
 
 // The database could not be reached: server down is its own state, worded
@@ -44,6 +45,35 @@ export function unreached(e: unknown, depth = 0): boolean {
   if (Array.isArray(errors) && errors.some((x) => unreached(x, depth + 1))) return true;
   return unreached(cause, depth + 1);
 }
+
+/** `e`, carrying the SERVER_DOWN digest when it means the database was not
+ *  reached and it carries no digest of its own yet. */
+function tagged(e: unknown): unknown {
+  if (unreached(e) && !(e as { digest?: unknown }).digest)
+    Object.defineProperty(e, 'digest', {
+      value: SERVER_DOWN,
+      writable: true,
+      configurable: true,
+      enumerable: true,
+    });
+  return e;
+}
+
+// A transaction opens with the driver's own begin, outside drizzle's query
+// error, so one that could not reach the database threw the driver's error
+// bare: no digest, and the screen called it a bug (Balance, 2026-11-05).
+// Every transaction's failure goes through tagged() instead, so no caller
+// has to remember to.
+const transaction = PgDatabase.prototype.transaction;
+Object.defineProperty(PgDatabase.prototype, 'transaction', {
+  configurable: true,
+  writable: true,
+  value: function (this: PgDatabase<never>, ...args: Parameters<typeof transaction>) {
+    return transaction.apply(this, args).catch((e: unknown) => {
+      throw tagged(e);
+    });
+  },
+});
 
 // A page that throws keeps its error's digest on the way to the browser
 // (Next respects one already set), while the message is hidden there. Every

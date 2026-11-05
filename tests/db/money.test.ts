@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { metered } from '@/lib/money/meter';
 import type { Bill } from '@/lib/money/math';
+import { adjustCredit } from '@/lib/admin/credit';
 import { apply, refundedOn } from '@/lib/stripe/ledger';
 import { disputeFrom, refundFrom, topUpFrom } from '@/lib/stripe/decide';
 import { balanceOf, cleanUp, person } from './people';
@@ -87,5 +88,19 @@ describe('Stripe money in, once', async () => {
     expect(dispute.micros).toBe(-7_000_000);
     expect(await apply(dispute)).toBe(true);
     expect(await balanceOf(p.id)).toBe(0);
+  });
+});
+
+describe('a credit adjustment, once', async () => {
+  afterAll(cleanUp);
+
+  it('sent again with its key (a retry after no answer), it moves the balance once', async () => {
+    const p = await person();
+    const key = randomUUID();
+    await adjustCredit(p.id, 2_000_000, 'walk', key);
+    await adjustCredit(p.id, 2_000_000, 'walk', key);
+    expect(await balanceOf(p.id)).toBe(2_000_000);
+    await adjustCredit(p.id, 2_000_000, 'another', randomUUID());
+    expect(await balanceOf(p.id)).toBe(4_000_000);
   });
 });
