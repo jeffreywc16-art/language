@@ -60,7 +60,8 @@ describe('a database that could not be reached', () => {
 
 // Local sockets only, nothing past this machine: a port nobody listens on
 // stands for a database that never answers (both close without connecting),
-// and a server that resets each connection for one that is there.
+// and a server that hears each sign-in and says it is starting up for one
+// that is there.
 describe('a connect that never reached the database', () => {
   const servers: Server[] = [];
   const listening = (onConnect: (s: Socket) => void = () => {}) =>
@@ -75,6 +76,10 @@ describe('a connect that never reached the database', () => {
     await new Promise((r) => servers.pop()!.close(r));
     return port;
   };
+  // Postgres's own refusal of a sign-in: "the database system is starting up".
+  const fields = Buffer.from('SFATAL\0C57P03\0Mthe database system is starting up\0\0');
+  const startingUp = Buffer.concat([Buffer.from('E'), Buffer.alloc(4), fields]);
+  startingUp.writeInt32BE(4 + fields.length, 1);
   const client = (port: number) =>
     postgres(`postgres://walk:dead@127.0.0.1:${port}/none`, { ...CLIENT_OPTIONS, max: 1 });
   const codes = async (sql: ReturnType<typeof client>, n: number) =>
@@ -99,14 +104,14 @@ describe('a connect that never reached the database', () => {
   });
 
   it('tries again after a few seconds, so a database that has come back is found', async () => {
-    const port = await listening((s) => s.resetAndDestroy());
+    const port = await listening((s) => s.once('data', () => s.end(startingUp)));
     const sql = client(port);
     expect(await codes(sql, 1)).toEqual([DOWN_JUST_NOW]);
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(Date.now() + DOWN_FOR_MS + 1);
     // It is reached now, so its own refusal comes back, and reaching it
     // means the next query tries again too.
-    expect(await codes(sql, 2)).toEqual(['ECONNRESET', 'ECONNRESET']);
+    expect(await codes(sql, 2)).toEqual(['57P03', '57P03']);
     await sql.end();
   });
 
