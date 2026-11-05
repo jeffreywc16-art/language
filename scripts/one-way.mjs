@@ -13,6 +13,12 @@
 //   waits         every loading.tsx says its wait the repo's one way
 //   pageWaits     every page has its own wait, or is built ahead of time
 //   errorScreens  error.tsx and not-found.tsx re-export the one screen
+//   scrollRoom    the page keeps room for the scrollbar, so nothing sways
+//   dialogs       never the browser's own confirm, alert or prompt
+//   fonts         none of the faces the owner has ruled out
+//   gate          the deploy runs `npm run check` before it builds
+//   schema        no tool that changes tables by guessing (drizzle-kit push)
+//   crons         no background job more often than hourly without a reason
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 
@@ -29,6 +35,12 @@ import { dirname, join, relative, sep } from 'node:path';
  *   waits?: (route: string) => string,
  *   pageWaits?: { allow?: Record<string, string> },
  *   errorScreens?: { files: string[], from: string },
+ *   scrollRoom?: string,
+ *   dialogs?: { allow?: Record<string, string> },
+ *   fonts?: boolean,
+ *   gate?: boolean,
+ *   schema?: boolean,
+ *   crons?: { allow?: Record<string, string> },
  * }} Config
  */
 
@@ -200,6 +212,92 @@ export function findings(/** @type {Config} */ config) {
     for (const file of config.errorScreens.files) {
       if (!byPath.get(file)?.text.includes(`from '${config.errorScreens.from}'`))
         out.push(`${file}  missing: re-export it from ${config.errorScreens.from}.`);
+    }
+  }
+
+  // 7. Nothing sways sideways: the page keeps room for the scrollbar, so a
+  //    row opening or a page finishing loading never shifts the layout.
+  if (
+    config.scrollRoom &&
+    !/scrollbar-gutter:\s*stable/.test(byPath.get(config.scrollRoom)?.text ?? '')
+  )
+    out.push(
+      `${config.scrollRoom}  no room kept for the scrollbar: html { scrollbar-gutter: stable }.`,
+    );
+
+  // 8. The app's own confirm sheet, never the browser's. A method someone
+  //    else declares (an install event's `prompt(): Promise<void>`) is not one.
+  if (config.dialogs) {
+    const allow = config.dialogs.allow ?? {};
+    const dialog = /(?<![\w.$])(?:window\.)?(confirm|alert|prompt)\((?!\)\s*:)/g;
+    for (const f of files) {
+      if (!/\.tsx?$/.test(f.path) || f.path in allow) continue;
+      const lines = f.text.split('\n');
+      for (const m of f.text.matchAll(dialog)) {
+        const line = lineOf(f.text, m.index);
+        if (/^\s*(\/\/|\/?\*)/.test(lines[line - 1])) continue;
+        out.push(`${f.path}:${line}  the browser's own ${m[1]}(): use the app's sheet.`);
+      }
+    }
+  }
+
+  // 9. Type: Literata and IBM Plex, never the faces ruled out, served from
+  //    the repo's own files: a build that fetches its fonts from Google fails
+  //    whenever Google doesn't answer (Protocol's and Studio's production
+  //    builds, 2026-11-04).
+  if (config.fonts) {
+    const banned = /\b(Inter|Geist(?:_Mono)?|Space[_ ]Grotesk|Instrument[_ ]Serif|Fraunces)\b/;
+    for (const f of files) {
+      for (const m of f.text.matchAll(/from 'next\/font\/google'/g))
+        out.push(
+          `${f.path}:${lineOf(f.text, m.index)}  fonts fetched at build: use next/font/local.`,
+        );
+      const fromFont = [
+        ...f.text.matchAll(/import \{([^}]+)\} from 'next\/font\/(?:google|local)'/g),
+      ];
+      const faces = [...f.text.matchAll(/font-family:([^;]+);/g)];
+      for (const m of [...fromFont, ...faces])
+        if (banned.test(m[1]))
+          out.push(
+            `${f.path}:${lineOf(f.text, m.index)}  a face ruled out: ${m[1].match(banned)[1]}.`,
+          );
+    }
+  }
+
+  // The last three read the repo's own config files.
+  const rootJson = (name) => {
+    try {
+      return JSON.parse(readFileSync(join(root, name), 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  const vercel = rootJson('vercel.json');
+
+  // 10. Nothing ships around the checks.
+  if (config.gate && !/^npm run check\b/.test(vercel?.buildCommand ?? ''))
+    out.push(`vercel.json  the build must start with npm run check.`);
+
+  // 11. Tables change by explicit SQL only: drizzle-kit push guesses and can
+  //     drop what it doesn't know (generate, read, then migrate instead).
+  if (config.schema) {
+    for (const [name, script] of Object.entries(rootJson('package.json')?.scripts ?? {}))
+      if (/drizzle-kit(\/bin\.cjs)? push|prisma db push/.test(script))
+        out.push(`package.json  "${name}" changes tables by guessing: generate SQL, then migrate.`);
+  }
+
+  // 12. Let the database sleep: a job more often than hourly needs a reason
+  //     (it checks something outside the database first). Protocol's
+  //     5-minute cron once kept it awake into an outage.
+  if (config.crons) {
+    const allow = config.crons.allow ?? {};
+    for (const { path, schedule } of vercel?.crons ?? []) {
+      const [minute, hour] = schedule.split(/\s+/);
+      if (/^\d+$/.test(minute) && hour !== undefined) continue;
+      if (path in allow) continue;
+      out.push(
+        `vercel.json  ${path} runs "${schedule}", more often than hourly: say why in crons.allow.`,
+      );
     }
   }
 

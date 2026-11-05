@@ -198,4 +198,15 @@ check({
     files: ['app/error.tsx', 'app/not-found.tsx'],
     from: '@/components/ui/ProblemScreen',
   },
+  scrollRoom: 'app/globals.css',
+  dialogs: {},
+  fonts: true,
+  gate: true,
+  schema: true,
+  crons: {
+    allow: {
+      '/api/cron/memory':
+        'reads its markers in R2 first and opens the database only when a conversation is due, or once a day (lib/memory/due.ts)',
+    },
+  },
 });

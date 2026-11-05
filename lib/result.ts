@@ -21,6 +21,12 @@ export type Result<T = undefined> = { ok: true; data: T } | Failure;
 export const REASON = {
   signedOut: 'Sign in first',
   offline: 'Couldn’t reach Blethery. Check your connection and try again.',
+  // The server was reached but could not answer: it, or its database, is
+  // down. Kept apart from offline so a friend knows their connection is fine.
+  serverDown: 'The server didn’t answer. Try again in a moment.',
+  // No answer in time. It may still have gone through, so a retry is not
+  // offered blind (owner, 2026-11-04).
+  noAnswer: 'Still no answer. It may have gone through, so look before trying again.',
   unexpected: 'Something went wrong. Try again.',
   resting: {
     'your-day': 'You’ve used today’s basic mode. It comes back at midnight your time.',
@@ -68,36 +74,78 @@ export function caught(e: unknown, reason: string = REASON.unexpected): Failure 
   return fail(reason);
 }
 
+/** How long a call from the browser may take before its wait ends. */
+const PATIENCE_MS = 45_000;
+
+/**
+ * The slow calls' patience: each is its route's maxDuration plus 15 seconds,
+ * since by then the platform has stopped the call and no answer is coming.
+ * A turn and its voice wait on the models; writing cards waits on a model
+ * writing a whole set.
+ */
+export const PATIENCE = {
+  turn: 315_000,
+  voice: 75_000,
+  cardCheck: 75_000,
+  cardWrite: 315_000,
+  clipSave: 75_000,
+  clipRun: 135_000,
+} as const;
+
 /**
  * A server action called from the browser, which may never answer (the
- * connection drops, the deployment changed under an open tab): turned into a
- * Result, so every caller ends its wait and has something to say. A
- * redirect (signing out after deleting the account) is not a failure: Next
- * rejects with it so its boundary can navigate, so it is passed on.
+ * connection drops, the deployment changed under an open tab, a cold
+ * database hangs): turned into a Result, so every caller ends its wait and
+ * has something true to say. A redirect (signing out after deleting the
+ * account) is not a failure: Next rejects with it so its boundary can
+ * navigate, so it is passed on.
  */
-export function settled<T>(call: Promise<Result<T>>): Promise<Result<T>> {
-  return call.catch((e: unknown) => {
-    unstable_rethrow(e);
-    return fail(REASON.offline);
+export function settled<T>(call: Promise<Result<T>>, patience = PATIENCE_MS): Promise<Result<T>> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<Result<T>>((resolve) => {
+    timer = setTimeout(() => resolve(fail(REASON.noAnswer)), patience);
   });
+  const answered = call.catch((e: unknown) => {
+    unstable_rethrow(e);
+    return fail(unreached(e));
+  });
+  return Promise.race([answered, late]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Why a call got no answer: fetch rejects with a TypeError when the network
+ * is gone; anything else came back from a server that could not answer.
+ */
+function unreached(e: unknown): string {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  return offline || e instanceof TypeError ? REASON.offline : REASON.serverDown;
 }
 
 /**
  * A browser call to the app's own API: the response when the route answered
  * OK, else the route's reason (with a resting code when basic mode is used
- * up), or REASON.offline when the connection dropped.
+ * up), REASON.offline when the connection dropped, REASON.serverDown when the
+ * server could not answer, or REASON.noAnswer when nothing came in time.
  */
-export async function reach(url: string, init?: RequestInit): Promise<Result<Response>> {
+export async function reach(
+  url: string,
+  init?: RequestInit,
+  patience = PATIENCE_MS,
+): Promise<Result<Response>> {
+  const late = new AbortController();
+  const timer = setTimeout(() => late.abort(), patience);
   let res: Response;
   try {
-    res = await fetch(url, init);
-  } catch {
-    return fail(REASON.offline);
+    res = await fetch(url, { ...init, signal: late.signal });
+  } catch (e) {
+    return fail(late.signal.aborted ? REASON.noAnswer : unreached(e));
+  } finally {
+    clearTimeout(timer);
   }
   if (res.ok) return ok(res);
   const said = await res.text().catch(() => '');
   // A platform error page is HTML, not a reason anyone wrote.
-  if (!said || said.trimStart().startsWith('<')) return fail(REASON.unexpected);
+  if (!said || said.trimStart().startsWith('<')) return fail(REASON.serverDown);
   // Basic mode is resting only when the app said so exactly (a platform's
   // rate limit says something else).
   return refusal(said);
