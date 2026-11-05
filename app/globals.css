@@ -10,10 +10,15 @@
    coral is the mic recording, amber is a warning. Buttons are chunky: a lip
    underneath that they press down into. */
 
+/* Each face's extended letters come first: they are limited to those
+   letters, and the sized fallback behind the face would otherwise catch them
+   (lib/fonts.ts). */
 @theme {
-  --font-display: var(--font-alegreya), 'Noto Serif SC', 'Songti SC', Georgia, serif;
-  --font-sans: var(--font-nunito), 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display:
+    var(--font-alegreya-ext), var(--font-alegreya), 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  --font-sans:
+    var(--font-nunito-ext), var(--font-nunito), 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono-ext), var(--font-plex-mono), ui-monospace, monospace;
 
   --color-paper: var(--paper);
   --color-card: var(--card);
@@ -77,6 +82,12 @@ body {
   font-family: var(--font-sans);
   font-weight: 600;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Room for the scrollbar on every page, so a page growing past the screen on
+   a computer never shifts everything sideways. The strip shows the paper. */
+html {
+  scrollbar-gutter: stable;
 }
 
 @layer base {

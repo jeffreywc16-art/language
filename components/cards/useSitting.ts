@@ -14,7 +14,7 @@ import type { Tier } from '@/lib/ai/stacks';
 import { Mic } from '@/components/audio/mic';
 import { speaker } from '@/components/audio/speaker';
 import type { Resting } from '@/lib/money/math';
-import { reach, restingOf, settled } from '@/lib/result';
+import { PATIENCE, reach, restingOf, settled } from '@/lib/result';
 
 // Call and response, hands-free (ported from Echo): the cue is said in their
 // home language, the mic opens by itself, they answer with whatever they have,
@@ -48,7 +48,7 @@ async function check(clip: Blob, cardId: string): Promise<Checked> {
   const form = new FormData();
   form.append('audio', clip, 'answer.wav');
   form.append('cardId', cardId);
-  const r = await reach('/api/cards/attempt', { method: 'POST', body: form });
+  const r = await reach('/api/cards/attempt', { method: 'POST', body: form }, PATIENCE.cardCheck);
   if (!r.ok) return restingOf(r.code);
   // `ok` here is whether it was heard right, not whether the call worked.
   return r.data.json().catch(() => null) as Promise<{
@@ -94,11 +94,15 @@ export function useSitting(lang: string, thinkingMs: number | null, sawTier: (t:
   /** More cards written; the failure when they couldn't be. */
   const refill = useCallback(
     () =>
-      reach('/api/cards/write', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang }),
-      }),
+      reach(
+        '/api/cards/write',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang }),
+        },
+        PATIENCE.cardWrite,
+      ),
     [lang],
   );
 

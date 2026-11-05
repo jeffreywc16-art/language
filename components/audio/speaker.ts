@@ -2,7 +2,7 @@
 
 import type { VoicePick } from '@/lib/ai/prefs';
 import type { Tier } from '@/lib/ai/stacks';
-import { reach } from '@/lib/result';
+import { PATIENCE, reach } from '@/lib/result';
 
 // The friend's voice in the browser (ported from Echo). One <audio> element for
 // the whole session: the first tap unlocks it on mobile, later lines reuse it.
@@ -78,11 +78,15 @@ class Speaker {
     let p = this.cache.get(key);
     if (!p) {
       p = slot(async () => {
-        const res = await reach('/api/voice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, lang, pick }),
-        });
+        const res = await reach(
+          '/api/voice',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, lang, pick }),
+          },
+          PATIENCE.voice,
+        );
         if (!res.ok) throw new Error(res.reason);
         const r = res.data;
         const tier = r.headers.get('X-Tier');

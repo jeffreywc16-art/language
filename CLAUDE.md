@@ -81,6 +81,7 @@ the build on a hand-made copy: `scripts/check-one-way.mjs` on the shared engine
 | Something that can fail         | `Result` = `{ ok: true, data }` or `{ ok: false, reason, code? }`, `lib/result.ts`                     |
 | Turning a throw into an answer  | `route()` / `open()` / `action()` in `lib/auth/wrap.ts`, nowhere else                                  |
 | A call from the browser         | an action inside `settled(...)`; the app's API through `reach()` (`lib/result.ts`)                     |
+| How long a call may take        | `settled()` / `reach()` wait 45 s; a slow AI call passes its `PATIENCE`                                |
 | Who is signed in                | `lib/auth/session.ts` (`currentUser`, `requireUser`, `requireAdmin`), `pageUser()`                     |
 | What a request may reach        | `lib/door.ts`, held to every route and page by `tests/door.test.ts`                                    |
 | The database                    | only `lib/`, each file starting `import 'server-only'` (eslint + the check)                            |
@@ -97,6 +98,8 @@ the build on a hand-made copy: `scripts/check-one-way.mjs` on the shared engine
 | Asking first                    | `components/ui/Confirm.tsx`, in place; never the browser's `confirm()`                                 |
 | A button, panel, choice, field  | `btn` (+ `btn-quiet`, `-sm`, `-lg`, `-round`, `-rec`), `panel`, `choice`, `field` in `app/globals.css` |
 | The dragon                      | `components/ui/Dragon.tsx` (moods); the opening flight lands on a `perch` one                          |
+| Faces                           | `lib/fonts.ts`, from `assets/fonts` (never fetched at build); each slice a family                      |
+| Tables changing                 | `drizzle/*.sql` by `db:generate`, applied by `db:migrate`; never `drizzle-kit push`                    |
 
 ## Environments
 
@@ -119,8 +122,12 @@ Build on `staging`; merge to `main` only when staging passes its end-to-end chec
 - Tests need Node 22 on this machine: `npx -y node@22.12.0 ./node_modules/vitest/vitest.mjs run`
   - database tests (blethery_test): `npx -y node@22.12.0 --env-file=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.db.config.mts`
   - the language gate (live providers, costs a little): `npx -y node@22.12.0 --env-file=.env.local ./node_modules/vitest/vitest.mjs run --config vitest.live.config.mts`
-- `npm run db:push` pushes the schema to `.env.local`'s database (the test one). Production:
-  `DATABASE_URL_UNPOOLED=<production url> npx drizzle-kit push`, deliberately.
+- Schema changes: edit `lib/db/schema/`, `npm run db:generate` writes the SQL into `drizzle/`;
+  read it, then `npm run db:migrate` applies it to `.env.local`'s database (blethery_test, which
+  staging reads too). Production applies it itself on deploy (`vercel.json`, production only).
+  Never `drizzle-kit push`: it changes tables by guessing (the build refuses a push script).
+  `drizzle/0000_baseline.sql` is the schema as it stood on 2026-11-04, recorded as already
+  applied in both databases.
 - `node --env-file=.env.test scripts/seed-e2e.mjs`: the two staging test people.
 - `scripts/import-echo.mjs`: moves Jack's Echo history in (instructions at its top).
 - Gateway auth locally: `VERCEL_OIDC_TOKEN` from `vercel env pull` (about 12 h); never
