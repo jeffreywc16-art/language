@@ -12,9 +12,20 @@ import type { Resting } from '@/lib/money/math';
  * used up for today (lib/money/tier.ts) travels as this code, so a screen
  * can rest instead of failing; its reason is already the sentence.
  */
-export type FailCode = `resting:${Resting}`;
+export type FailCode =
+  | `resting:${Resting}`
+  // It changed somewhere else since the screen showed it (stale()): the
+  // screen offers Keep mine and Show the newer one (components/ui/Problem.tsx).
+  | 'stale';
 
-export type Failure = { ok: false; reason: string; code?: FailCode };
+export type Failure = {
+  ok: false;
+  reason: string;
+  code?: FailCode;
+  /** With 'stale': what it says now. A Keep mine save names it as what it
+   *  replaces, so a third change in between is refused again. */
+  newer?: string;
+};
 export type Result<T = undefined> = { ok: true; data: T } | Failure;
 
 /** The reasons said in more than one place, so they are said one way. */
@@ -29,6 +40,9 @@ export const REASON = {
   noAnswer: 'Still no answer. It may have gone through, so look before trying again.',
   unexpected: 'Something went wrong. Try again.',
   notSaved: 'Could not save that.',
+  // A save over something changed since the screen showed it (your friend
+  // rewriting the note after a conversation, another tab): nothing saved.
+  changed: 'This changed somewhere else since this page opened, so yours wasn’t saved.',
   resting: {
     'your-day': 'You’ve used today’s basic mode. It comes back at midnight your time.',
     everyone: 'Basic mode is resting for everyone today. It comes back at midnight UTC.',
@@ -67,6 +81,11 @@ export function refusal(said: string): Failure {
 
 export function ok<T>(data: T): { ok: true; data: T } {
   return { ok: true, data };
+}
+
+/** Refused: it changed since the screen showed it, and `newer` is what it says now. */
+export function stale(reason: string, newer: string): Failure {
+  return { ok: false, reason, code: 'stale', newer };
 }
 
 export function fail(reason: string, code?: FailCode): Failure {

@@ -3,28 +3,59 @@
 import { useState, useTransition } from 'react';
 import { updateMemory } from '@/app/actions/me';
 import Icon from '@/components/ui/Icon';
+import { MineBeside, useMine } from '@/components/ui/Mine';
 import { Problem } from '@/components/ui/Problem';
 import Confirm from '@/components/ui/Confirm';
 import { settled } from '@/lib/result';
 
-// Their friend's note about them, theirs to read, correct or wipe.
+// Their friend's note about them, theirs to read, correct or wipe. Their
+// friend rewrites it after each conversation, so a save names the note it
+// replaces, and one made over a newer note is refused with a way on: Keep
+// mine, or Show the newer one with their words kept beside it.
 export default function MemoryEditor({ initial }: { initial: string }) {
   const [note, setNote] = useState(initial);
   const [draft, setDraft] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A refusal over a newer note: what it says now, and what they tried to save.
+  const [newer, setNewer] = useState<{ note: string; theirs: string } | null>(null);
   const [pending, start] = useTransition();
+  const { mine, keep, drop } = useMine('memory');
 
-  const save = (text: string) =>
+  const save = (text: string, over: string = note) =>
     start(async () => {
-      const r = await settled(updateMemory(text));
+      setNewer(null);
+      const r = await settled(updateMemory(text, over));
       if (r.ok) {
         setNote(text);
         setDraft(null);
         setClearing(false);
+        drop();
+      } else if (r.code === 'stale' && r.newer !== undefined) {
+        setNewer({ note: r.newer, theirs: text });
+        setClearing(false);
       }
       setError(r.ok ? null : r.reason);
     });
+
+  const showNewer = (now: { note: string; theirs: string }) => {
+    keep(now.theirs);
+    setNote(now.note);
+    if (draft !== null) setDraft(now.note);
+    setNewer(null);
+    setError(null);
+  };
+
+  const problem = (
+    <Problem
+      reason={error}
+      stale={
+        newer
+          ? { keep: () => save(newer.theirs, newer.note), show: () => showNewer(newer) }
+          : undefined
+      }
+    />
+  );
 
   if (draft !== null)
     return (
@@ -48,13 +79,18 @@ export default function MemoryEditor({ initial }: { initial: string }) {
           </button>
           <button
             type="button"
-            onClick={() => setDraft(null)}
+            onClick={() => {
+              setDraft(null);
+              setNewer(null);
+              setError(null);
+            }}
             className="px-3 py-2 text-sm text-ink-faint"
           >
             Cancel
           </button>
         </div>
-        <Problem reason={error} />
+        {problem}
+        <MineBeside mine={mine} onDrop={drop} />
       </div>
     );
 
@@ -96,7 +132,8 @@ export default function MemoryEditor({ initial }: { initial: string }) {
           )}
         </div>
       )}
-      {!clearing && <Problem reason={error} />}
+      {!clearing && problem}
+      <MineBeside mine={mine} onDrop={drop} />
     </div>
   );
 }

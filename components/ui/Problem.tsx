@@ -5,17 +5,39 @@
 // scripts/check-one-way.mjs keeps the warn ink on a reason and role="alert"
 // in here; a whole screen that can't be shown is ProblemScreen.tsx.
 
+/**
+ * The way on from a save refused because it changed somewhere else since the
+ * page opened (lib/result.ts stale()), worded the same in every one of Jack's
+ * apps (Jack, 2026-11-05): Keep mine saves theirs over the newer version,
+ * naming it, so a third change in between is refused again; Show the newer
+ * one puts the newer version on screen with their words kept beside it
+ * (components/ui/Mine.tsx).
+ */
+export type StaleChoices = { keep: () => void; show: () => void };
+
 export function Problem({
   reason,
+  stale,
   className = 'mt-2',
 }: {
   reason: string | null | undefined;
+  stale?: StaleChoices;
   className?: string;
 }) {
   if (!reason) return null;
   return (
-    <p role="alert" className={`text-sm text-warn ${className}`}>
-      {reason}
-    </p>
+    <div role="alert" className={className}>
+      <p className="text-sm text-warn">{reason}</p>
+      {stale && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" onClick={stale.keep} className="btn btn-sm">
+            Keep mine
+          </button>
+          <button type="button" onClick={stale.show} className="btn btn-quiet btn-sm">
+            Show the newer one
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

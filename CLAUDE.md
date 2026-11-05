@@ -30,6 +30,16 @@ Stripe. Grew out of Echo (`../echo`), Jack's single-user version; the design is
 - **Every query that takes an id from the client filters by the user.** A mismatch is
   a 404. Stored file paths (R2, `lib/r2.ts`) start with the user id (the memory cron's
   markers are the one exception).
+- **A stranger gets one answer for every private address**, real or made up: `proxy.ts`
+  rewrites a signed-out page request to home with a 404 (the landing page), before any
+  page can stream; only home and the open pages in `lib/door.ts` (`strangerMaySee`) pass.
+  `pageUser()` answers anyone else with `notFound()`. `app/not-found.tsx` stays static: it
+  is every static page's boundary too.
+- **A save over something that changed since the screen showed it is refused**, not
+  written: the store throws `ChangedSince` with what is there now, `action()` answers
+  `stale()`, and `Problem` offers Keep mine (saves, naming the newer version) and Show the
+  newer one (their words kept beside it, `components/ui/Mine.tsx`). The memory note works
+  this way, since their friend rewrites it after each conversation.
 - **Prompts follow Jack's rules:** one strong goal, named frameworks, no examples, no
   word counts, no rule lists. Never post-process a reply with another model.
 - **One turn = one streamed structured call**, reply first, so the voice starts on the

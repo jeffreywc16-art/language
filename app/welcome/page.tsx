@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth/session';
 import Welcome from '@/components/pages/welcome/Welcome';
 import Done from '@/components/pages/welcome/Done';
@@ -17,7 +17,7 @@ const justOnboarded = (at: Date) => Date.now() - at.getTime() < DONE_GRACE_MS;
 
 export default async function WelcomePage() {
   const user = await currentUser();
-  if (!user) redirect('/');
+  if (!user) notFound();
   if (user.onboardedAt && needsCard(user))
     return (
       <Frame>
