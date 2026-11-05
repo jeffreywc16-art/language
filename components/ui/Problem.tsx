@@ -17,10 +17,13 @@ export type StaleChoices = { keep: () => void; show: () => void };
 
 export function Problem({
   reason,
+  again,
   stale,
   className = 'mt-2',
 }: {
   reason: string | null | undefined;
+  /** Where sending it again can help: a Try again beside the reason. */
+  again?: () => void;
   stale?: StaleChoices;
   className?: string;
 }) {
@@ -28,6 +31,11 @@ export function Problem({
   return (
     <div role="alert" className={className}>
       <p className="text-sm text-warn">{reason}</p>
+      {again && (
+        <button type="button" onClick={again} className="btn btn-quiet btn-sm mt-2">
+          Try again
+        </button>
+      )}
       {stale && (
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" onClick={stale.keep} className="btn btn-sm">

@@ -38,10 +38,15 @@ export const updateName = action(async (user, callName: string) => {
   revalidatePath('/settings');
 });
 
-export const updateLanguages = action(async (user, home: string, learning: Learning[]) => {
-  await saveLanguages(user.id, home, learning);
-  revalidatePath('/', 'layout');
-});
+export const updateLanguages = action(
+  async (user, home: string, learning: Learning[], was: { home: string; learning: Learning[] }) => {
+    if (!was || typeof was.home !== 'string' || !Array.isArray(was.learning))
+      throw badRequest('Missing the languages this replaces');
+    const saved = await saveLanguages(user.id, home, learning, was);
+    revalidatePath('/', 'layout');
+    return saved;
+  },
+);
 
 export const updateMemory = action(async (user, memory: string, was: string) => {
   await saveMemory(user.id, memory, was);

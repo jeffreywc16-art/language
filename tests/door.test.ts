@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DOORS, GUARD_CALL, strangerMaySee } from '@/lib/door';
+import { adminOnly, DOORS, GUARD_CALL, strangerMaySee } from '@/lib/door';
 
 // lib/door.ts is the list of what a request may reach. It cannot drift from
 // the code: every route and page is on it, every handler a route exports
@@ -93,8 +93,15 @@ describe('what a stranger may see', () => {
       expect(strangerMaySee(p), p).toBe(false);
   });
 
-  it('proxy.ts asks it, before any page streams', () => {
-    expect(code('proxy.ts')).toMatch(/strangerMaySee\(req\.nextUrl\.pathname\)/);
+  it("Jack's pages are his alone; a friend's pages are not", () => {
+    for (const p of ['/admin', '/bakeoff/']) expect(adminOnly(p), p).toBe(true);
+    for (const p of ['/', '/cards', '/settings', '/admin/x', '/made-up'])
+      expect(adminOnly(p), p).toBe(false);
+  });
+
+  it('proxy.ts asks both, before any page streams', () => {
+    expect(code('proxy.ts')).toMatch(/strangerMaySee\(path\)/);
+    expect(code('proxy.ts')).toMatch(/adminOnly\(path\) && !person\.isAdmin/);
     // Files are left out by a literal dot; a lost backslash once made the
     // matcher leave out every page, and the proxy answered nobody.
     expect(code('proxy.ts')).toContain(String.raw`|.*\\.[^/]*$).*)'`);
