@@ -39,6 +39,10 @@ export const REASON = {
   // offered blind (owner, 2026-11-04).
   noAnswer: 'Still no answer. It may have gone through, so look before trying again.',
   unexpected: 'Something went wrong. Try again.',
+  // The AI services refuse every call when Jack's account with them runs dry
+  // (2026-11-05: every turn failed as "Something went wrong").
+  aiUnpaid:
+    'Blethery can’t reach its AI right now: Jack needs to top up the account. Try again later.',
   notSaved: 'Could not save that.',
   // A save over something changed since the screen showed it (your friend
   // rewriting the note after a conversation, another tab): nothing saved.
@@ -100,7 +104,16 @@ export function caught(e: unknown, reason: string = REASON.unexpected): Failure 
   console.error(`[failed] ${reason}`, e);
   // A database that could not be reached is said as such, not as the
   // write's own reason, so the owner knows to wait rather than fix it.
-  return fail(serverDown(e) ? REASON.serverDown : reason);
+  return fail(serverDown(e) ? REASON.serverDown : aiUnpaid(e) ? REASON.aiUnpaid : reason);
+}
+
+/** The AI Gateway refusing for want of credit (402), anywhere in the cause chain. */
+function aiUnpaid(e: unknown): boolean {
+  for (let c = e as { statusCode?: number; cause?: unknown } | undefined, i = 0; c && i < 5; i++) {
+    if (c.statusCode === 402) return true;
+    c = c.cause as typeof c;
+  }
+  return false;
 }
 
 /** How long a call from the browser may take before its wait ends. */
