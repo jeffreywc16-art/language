@@ -24,7 +24,7 @@ export default async function InvitesPage() {
       {rows.length > 0 && (
         <section>
           <SectionHead>Your invites</SectionHead>
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
+          <ul className="divide-y divide-line overflow-hidden panel">
             {rows.map((r) => (
               <li key={r.code} className="flex items-center gap-3 px-4 py-3">
                 <span className="hidden font-mono text-sm text-ink-faint sm:inline">

@@ -43,12 +43,7 @@ export default function TopUp({ card }: { card: string | null }) {
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <button
-        type="button"
-        disabled={pending}
-        onClick={tap}
-        className="h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift disabled:opacity-50"
-      >
+      <button type="button" disabled={pending} onClick={tap} className="btn px-8">
         {pending
           ? 'One moment…'
           : card

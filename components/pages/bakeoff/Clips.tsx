@@ -91,9 +91,7 @@ export default function Clips({
         type="button"
         onClick={() => void record()}
         disabled={saving}
-        className={`mb-2 flex h-14 items-center gap-3 rounded-full px-6 font-medium shadow-lift ${
-          rec.recording ? 'bg-rec text-white' : 'bg-accent text-accent-ink'
-        }`}
+        className={`btn btn-lg mb-2 ${rec.recording ? 'btn-rec' : ''}`}
       >
         <Icon name={rec.recording ? 'stop' : 'mic'} />
         {saving ? 'Saving…' : rec.recording ? `Stop (${rec.seconds}s)` : 'Record a clip'}

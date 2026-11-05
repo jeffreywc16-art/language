@@ -9,7 +9,7 @@ const day = (d: Date) => shortDay(d, 'UTC', { year: true });
 // what that cost us, and what their basic use cost Jack.
 export default function People({ rows }: { rows: PersonRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-card">
+    <div className="overflow-x-auto panel">
       <table className="w-full min-w-[640px] text-sm">
         <thead className="text-left text-xs text-ink-faint">
           <tr>

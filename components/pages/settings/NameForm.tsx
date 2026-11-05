@@ -30,12 +30,12 @@ export default function NameForm({ initial }: { initial: string }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={60}
-          className="min-w-0 flex-1 rounded-xl border border-line bg-card px-4 py-2.5"
+          className="field min-w-0 flex-1"
         />
         <button
           type="submit"
           disabled={pending || name.trim() === saved || !name.trim()}
-          className="rounded-full bg-accent px-5 text-sm font-medium text-accent-ink disabled:opacity-40"
+          className="btn btn-sm"
         >
           Save
         </button>

@@ -25,7 +25,7 @@ export default function Totals({
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {tiles.map(([label, micros, note]) => (
-          <div key={label} className="rounded-xl border border-line bg-card p-3">
+          <div key={label} className="panel p-3">
             <p className="text-xs text-ink-faint">{label}</p>
             <p className={`font-display text-2xl ${micros < 0 ? 'text-warn' : ''}`}>
               {formatUsd(micros)}
@@ -34,7 +34,7 @@ export default function Totals({
           </div>
         ))}
       </div>
-      <div className="rounded-xl border border-line bg-card p-3">
+      <div className="panel p-3">
         <p className="mb-2 text-sm">
           Free credit granted: {formatUsd(granted)} of {formatUsd(budget)}
         </p>

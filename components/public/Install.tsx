@@ -81,7 +81,7 @@ export default function Install() {
   if (way === 'in-app')
     return (
       <div className="flex flex-col gap-6">
-        <p className="rounded-2xl border border-line bg-card p-5 text-ink-soft">
+        <p className="panel p-5 text-ink-soft">
           This app’s browser can’t add things to your home screen. Open this page in Safari or
           Chrome first.
         </p>
@@ -94,11 +94,7 @@ export default function Install() {
   if (way === 'prompt')
     return (
       <div className="flex flex-col gap-3">
-        <button
-          type="button"
-          onClick={install}
-          className="h-14 rounded-full bg-accent px-8 text-lg font-medium text-accent-ink shadow-lift transition-transform active:scale-[0.98]"
-        >
+        <button type="button" onClick={install} className="btn btn-lg px-8">
           Install {brand.name}
         </button>
         <p className="text-sm text-ink-faint">
@@ -121,7 +117,7 @@ function EitherPhone({ title }: { title: string }) {
   return (
     <section className="flex flex-col gap-4">
       <h2 className="font-medium text-ink">{title}</h2>
-      <div role="tablist" className="flex self-start rounded-full bg-sunk p-1">
+      <div role="tablist" className="flex gap-1.5 self-start">
         {(
           [
             ['iphone', 'iPhone'],
@@ -134,9 +130,7 @@ function EitherPhone({ title }: { title: string }) {
             role="tab"
             aria-selected={phone === k}
             onClick={() => setPhone(k)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-              phone === k ? 'bg-card text-ink shadow-lift' : 'text-ink-soft'
-            }`}
+            className={`choice ${phone === k ? 'choice-on' : ''}`}
           >
             {label}
           </button>

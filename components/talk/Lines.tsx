@@ -81,7 +81,7 @@ function Failed({
       <button
         type="button"
         onClick={onRetry}
-        className="rounded-full bg-sunk p-2.5 active:scale-95"
+        className="btn btn-quiet btn-round btn-sm w-9"
         aria-label="↻"
       >
         <Icon name="retry" />
@@ -104,6 +104,7 @@ export function LineView({
   line,
   lang,
   speaking,
+  arrive,
   onTap,
   onRetry,
   onDiscard,
@@ -111,6 +112,8 @@ export function LineView({
   line: Line;
   lang: string;
   speaking: boolean;
+  /** New in this sitting, so it lands; lines already there when the screen opened sit still. */
+  arrive: boolean;
   onTap: (w: Word, said: string) => void;
   onRetry: () => void;
   onDiscard: () => void;
@@ -119,14 +122,16 @@ export function LineView({
 
   if (line.role === 'user')
     return (
-      <div className="flex flex-col items-end gap-1.5 pl-10 text-right">
+      <div
+        className={`flex flex-col items-end gap-1.5 pl-10 text-right ${arrive ? 'land-you' : ''}`}
+      >
         {line.pending && !line.text ? (
           <span className="dots text-ink-faint" />
         ) : (
           <p className="text-[15px] leading-snug text-ink-faint">{line.text}</p>
         )}
         {line.recast && (
-          <p className="font-display text-xl leading-relaxed text-ink-soft">
+          <p className="font-display text-xl leading-relaxed font-bold text-ink-soft">
             <Words text={line.recast} segments={line.recastSegments} onTap={onTap} />
             <Controls text={line.recast} k={`${line.key}|recast`} lang={lang} />
           </p>
@@ -135,12 +140,14 @@ export function LineView({
     );
 
   return (
-    <div className="pr-6">
-      <p className="font-display text-[26px] leading-[1.45]">
+    <div className={`pr-6 ${arrive ? 'land-friend' : ''}`}>
+      <p className="font-display text-[26px] leading-[1.45] font-bold">
         <Words text={line.text} segments={line.segments} onTap={onTap} />
         {!line.pending && <Controls text={line.text} k={line.key} lang={lang} />}
       </p>
-      {speaking && <span className="mt-1 block h-0.5 w-10 animate-pulse rounded bg-accent" />}
+      {speaking && (
+        <span className="mt-1.5 block h-1.5 w-12 animate-pulse rounded-full bg-accent" />
+      )}
     </div>
   );
 }

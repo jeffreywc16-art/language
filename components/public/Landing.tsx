@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { signInWithGoogle } from '@/app/actions/auth';
 import { brand } from '@/lib/brand';
+import Dragon from '@/components/ui/Dragon';
 
 // What a signed-out visitor sees at `/` (after Echo's SignIn). Signing in here
 // only works for people who already have an account: new people come in
@@ -10,7 +11,8 @@ export default function Landing() {
     <main className="flex min-h-dvh flex-col items-center px-6 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
       <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-10">
         <div className="flex flex-col items-center gap-4">
-          <h1 className="font-display text-6xl leading-none">
+          <Dragon mood="wave" size={150} perch />
+          <h1 className="font-display text-6xl leading-none font-black text-accent">
             {brand.name}
             {/* Marks the name as claimed (terms, "The name"). */}
             <sup className="ml-0.5 align-super text-base text-ink-faint">™</sup>
@@ -21,10 +23,7 @@ export default function Landing() {
           </p>
         </div>
         <form action={signInWithGoogle} className="flex flex-col items-center gap-4">
-          <button
-            type="submit"
-            className="h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift transition-transform active:scale-[0.98]"
-          >
+          <button type="submit" className="btn px-8">
             Sign in with Google
           </button>
           <p className="text-sm text-balance text-ink-faint">

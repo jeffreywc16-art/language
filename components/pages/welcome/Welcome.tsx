@@ -61,13 +61,14 @@ export default function Welcome({
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div className="flex gap-1.5" aria-hidden>
-        {Array.from({ length: STEPS }, (_, i) => (
-          <span
-            key={i}
-            className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-sunk'}`}
-          />
-        ))}
+      {/* How far along: one chunky bar that springs forward with each answer. */}
+      <div className="h-4 rounded-full bg-sunk" aria-hidden>
+        <div
+          className="relative h-full rounded-full bg-accent transition-[width] duration-500 ease-[var(--ease-spring)]"
+          style={{ width: `${((step + 1) / STEPS) * 100}%` }}
+        >
+          <span className="absolute inset-x-3 top-1 h-1 rounded-full bg-white/30" />
+        </div>
       </div>
 
       {step === 0 && (
@@ -78,7 +79,7 @@ export default function Welcome({
             onChange={(e) => setCallName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && ready && next()}
             maxLength={60}
-            className="w-full rounded-xl border border-line bg-card px-4 py-3 text-lg"
+            className="field w-full text-lg"
           />
         </Question>
       )}
@@ -109,7 +110,7 @@ export default function Welcome({
             onChange={(e) => setAbout(e.target.value)}
             rows={6}
             maxLength={2000}
-            className="w-full rounded-xl border border-line bg-card p-3"
+            className="field w-full"
           />
         </Question>
       )}
@@ -129,7 +130,7 @@ export default function Welcome({
           type="button"
           onClick={next}
           disabled={!ready || pending}
-          className="ml-auto h-12 rounded-full bg-accent px-8 font-medium text-accent-ink shadow-lift disabled:opacity-40"
+          className="btn ml-auto px-8"
         >
           {pending
             ? 'Saving…'

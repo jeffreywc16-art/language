@@ -37,7 +37,7 @@ export default function PrefPick({
 
   return (
     <div>
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
+      <ul className="divide-y divide-line overflow-hidden panel">
         {options.map((o) => {
           const on = o.value === value;
           return (

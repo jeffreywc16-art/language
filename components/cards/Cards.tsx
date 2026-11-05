@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import type { Language } from '@/lib/languages';
 import Icon from '@/components/ui/Icon';
+import Dragon from '@/components/ui/Dragon';
+import { DragonWait } from '@/components/ui/Waiting';
 import { BasicMark } from '@/components/ui/BasicSweep';
 import { useStanding } from '@/components/ui/Standing';
 import RestingCard from '@/components/talk/RestingCard';
@@ -38,12 +40,12 @@ export default function Cards({
     >
       <header className="flex items-center gap-2 pb-4">
         <BackLink onBack={() => s.pause()} />
-        <div className="flex min-w-0 gap-1 overflow-x-auto rounded-full bg-sunk p-1">
+        <div className="flex min-w-0 gap-1.5 overflow-x-auto py-1">
           {languages.map((l) => (
             <Link
               key={l.code}
               href={`/cards?lang=${l.code}`}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm ${l.code === lang.code ? 'bg-card text-ink shadow-sm' : 'text-ink-faint'}`}
+              className={`choice ${l.code === lang.code ? 'choice-on' : ''}`}
             >
               {l.label}
             </Link>
@@ -78,21 +80,23 @@ export default function Cards({
       <main className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
         {s.resting && <RestingCard why={s.resting} onClose={() => s.resume()} />}
         {s.step === 'start' && (
-          <button
-            type="button"
-            onClick={() => void s.start()}
-            className="flex h-28 w-28 items-center justify-center rounded-full bg-accent text-accent-ink shadow-lift active:scale-95"
-            aria-label="Start"
-          >
-            <Icon name="play" size={40} />
-          </button>
+          <>
+            <Dragon mood="idle" size={120} perch />
+            <button
+              type="button"
+              onClick={() => void s.start()}
+              className="btn btn-round h-28 w-28"
+              aria-label="Start"
+            >
+              <Icon name="play" size={40} />
+            </button>
+          </>
         )}
-        {s.step === 'loading' && <span className="spinner text-ink-faint" />}
+        {s.step === 'loading' && <DragonWait />}
         {s.step === 'writing' && (
-          <div className="flex flex-col items-center gap-4 text-ink-faint">
-            <span className="spinner" />
+          <DragonWait>
             <p>Writing your cards… about a minute.</p>
-          </div>
+          </DragonWait>
         )}
         {s.step === 'error' && (
           <button
@@ -105,14 +109,8 @@ export default function Cards({
         )}
         {s.step === 'done' && (
           <div className="flex flex-col items-center gap-6">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-accent-soft text-accent">
-              <Icon name="check" size={36} />
-            </span>
-            <button
-              type="button"
-              onClick={() => void s.start()}
-              className="rounded-full bg-sunk px-6 py-3"
-            >
+            <Dragon mood="cheer" size={120} />
+            <button type="button" onClick={() => void s.start()} className="btn btn-quiet">
               More cards
             </button>
           </div>
@@ -153,11 +151,7 @@ export default function Cards({
       {s.card && !['start', 'done', 'writing', 'loading'].includes(s.step) && !s.resting && (
         <footer className="flex gap-3">
           {s.step === 'paused' ? (
-            <button
-              type="button"
-              onClick={() => void s.resume()}
-              className="h-14 flex-1 rounded-full bg-accent text-lg font-medium text-accent-ink"
-            >
+            <button type="button" onClick={() => void s.resume()} className="btn btn-lg flex-1">
               Resume
             </button>
           ) : (
@@ -165,7 +159,7 @@ export default function Cards({
               <button
                 type="button"
                 onClick={s.pause}
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-sunk text-ink-soft"
+                className="btn btn-quiet btn-round h-14 w-14"
                 aria-label="Pause"
               >
                 <Icon name="stop" size={20} />
@@ -174,7 +168,7 @@ export default function Cards({
                 type="button"
                 onClick={s.skip}
                 disabled={!['call', 'listening', 'answer', 'echo'].includes(s.step)}
-                className="h-14 flex-1 rounded-full bg-card text-lg shadow-sm disabled:opacity-40"
+                className="btn btn-quiet btn-lg flex-1"
               >
                 {s.step === 'echo' || s.step === 'answer' ? 'Next' : 'Tell me'}
               </button>
