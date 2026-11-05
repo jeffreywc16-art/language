@@ -12,12 +12,11 @@ import { useStanding } from '@/components/ui/Standing';
 import RestingCard from '@/components/talk/RestingCard';
 import Ring from '@/components/cards/Ring';
 import { ECHO_WAIT_MS, useSitting } from '@/components/cards/useSitting';
-import BackLink from '@/components/ui/BackLink';
 import { Problem } from '@/components/ui/Problem';
 
 // The cards screen: the cue, a ring for thinking time, the phrase and how it
-// sounds, then the repeat window. No back button (Jack, 2026-10-15); the deck
-// is one tap away.
+// sounds, then the repeat window. No back button (Jack, 2026-10-15): talk sits
+// where the cards button sits on talk, and the deck is one tap away.
 
 export default function Cards({
   lang,
@@ -50,7 +49,6 @@ export default function Cards({
       }}
     >
       <header className="flex items-center gap-2 pb-4">
-        <BackLink onBack={() => s.pause()} />
         <div className="flex min-w-0 gap-1.5 overflow-x-auto py-1">
           {languages.map((l) => (
             <Link
@@ -76,6 +74,9 @@ export default function Cards({
             aria-label="deck"
           >
             <Icon name="list" />
+          </Link>
+          <Link href="/" onClick={() => s.pause()} className="rounded-full p-2" aria-label="talk">
+            <Icon name="talk" />
           </Link>
           <Link
             href="/settings"
@@ -131,7 +132,12 @@ export default function Cards({
           <div className="flex flex-col items-center gap-10">
             <p className="font-display text-4xl leading-tight">{s.card.cue}</p>
             {s.step === 'listening' ? (
-              <Ring ms={thinkingMs} running={s.thinking} speaking={s.speaking} />
+              <div className="flex flex-col items-center gap-3">
+                <Ring ms={thinkingMs} running={s.thinking} speaking={s.speaking} onDone={s.done} />
+                <p className={'text-sm text-ink-faint ' + (s.thinking ? 'invisible' : '')}>
+                  Tap the mic when you’re done
+                </p>
+              </div>
             ) : (
               <div className="flex h-28 w-28 items-center justify-center rounded-full bg-sunk text-ink-faint">
                 <Icon name="mic" size={34} />
@@ -151,7 +157,13 @@ export default function Cards({
             </span>
             {s.step === 'echo' && (
               <div className="mt-2 flex flex-col items-center gap-2 text-ink-faint">
-                <Ring ms={ECHO_WAIT_MS} running={!s.speaking} speaking={s.speaking} size={56} />
+                <Ring
+                  ms={ECHO_WAIT_MS}
+                  running={!s.speaking}
+                  speaking={s.speaking}
+                  size={56}
+                  onDone={s.done}
+                />
                 <p className="text-sm">Say it back as many times as you like</p>
               </div>
             )}
