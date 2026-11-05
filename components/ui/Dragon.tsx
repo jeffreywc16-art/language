@@ -133,14 +133,11 @@ export default function Dragon({
   className = '',
   perch = false,
   face = 'calm',
-  still = false,
 }: {
   mood?: Mood;
   size?: number;
   className?: string;
   face?: Feeling;
-  /** Drawn without moving (an older line's dragon, so only the latest one breathes). */
-  still?: boolean;
   /** Where the opening flight lands (components/ui/DragonFlight.tsx). */
   perch?: boolean;
 }) {
@@ -151,7 +148,7 @@ export default function Dragon({
       height={size}
       data-mood={mood}
       data-dragon-perch={perch || undefined}
-      className={`dragon ${still ? 'dragon-still' : ''} ${className}`}
+      className={`dragon ${className}`}
       aria-hidden
     >
       <g className="dragon-whole">
