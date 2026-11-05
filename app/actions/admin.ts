@@ -18,8 +18,8 @@ export const updateConfig = action(
 
 /** A manual grant or correction (also how a won dispute is put back). */
 export const adjustCredit = action(
-  async (_user, userId: string, micros: number, note: string) => {
-    await adjust(userId, micros, note);
+  async (_user, userId: string, micros: number, note: string, key: string) => {
+    await adjust(userId, micros, note, key);
     revalidatePath('/admin');
   },
   { admin: true },
